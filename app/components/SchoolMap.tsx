@@ -256,11 +256,13 @@ export default function SchoolMap({ locale }: { locale: Locale }) {
               </div>
             ) : (
               <iframe
-                src={iframeSrc}
+                src={SCHOOL.googleMapsEmbed}
                 width="100%"
                 height="100%"
                 style={{ border:'none', minHeight:480, display:'block' }}
                 allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
                 title={t.mapTitle}
               />
             )}

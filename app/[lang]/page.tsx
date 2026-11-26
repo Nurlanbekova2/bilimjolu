@@ -845,18 +845,6 @@ export default function MainPage() {
 
             {/* Right panel — xl only */}
             <aside className="hidden xl:flex flex-col gap-4 w-[260px] min-w-[260px]">
-              {/* Address compact */}
-              <div className="flex items-center gap-3 px-4 py-3 rounded-2xl"
-                style={{ background:th.card, border:`1px solid ${th.cardBorder}` }}>
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: th.navActiveBg }}>
-                  <MapPin className="w-4 h-4" style={{ color: th.accent }}/>
-                </div>
-                <div>
-                  <div className="text-xs font-black" style={{ color:th.text }}>{t.school}</div>
-                  <div className="text-[10px] mt-0.5" style={{ color:th.muted }}>{t.address}</div>
-                </div>
-              </div>
             </aside>
           </div>
         </div>
