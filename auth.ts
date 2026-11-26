@@ -1,7 +1,9 @@
 import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
-import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+
+// Use the inferred transaction client type to avoid Prisma import issues
+type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 
 const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
   student: { ru: 'Ученик', kg: 'Окуучу', en: 'Student' },
@@ -9,7 +11,7 @@ const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
 }
 
 async function ensureRole(
-  tx: Prisma.TransactionClient,
+  tx: TxClient,
   userId: string,
   code: keyof typeof roleNames,
 ) {
@@ -28,7 +30,7 @@ async function ensureRole(
 }
 
 async function linkMatchedProfile(
-  tx: Prisma.TransactionClient,
+  tx: TxClient,
   userId: string,
   code: keyof typeof roleNames,
   profiles: Array<{ id: string; userId: string | null }>,
@@ -42,7 +44,7 @@ async function linkMatchedProfile(
 }
 
 async function linkMatchingProfiles(
-  tx: Prisma.TransactionClient,
+  tx: TxClient,
   userId: string,
   email: string,
 ) {
@@ -110,7 +112,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         // Try to link profiles — but never fail sign-in if this errors
         try {
-          await prisma.$transaction(tx =>
+          await prisma.$transaction((tx: TxClient) =>
             linkMatchingProfiles(tx, localUser.id, email),
           )
         } catch (linkErr) {

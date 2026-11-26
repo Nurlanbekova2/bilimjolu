@@ -84,7 +84,11 @@ export async function GET() {
       },
     })
 
-    const result = students.map(s => {
+    const result = students.map((s: {
+      id: string; firstName: string; lastName: string; middleName: string | null;
+      studentCode: string | null; gender: string | null; notes: string | null;
+      createdAt: Date;
+    }) => {
       let extra: Record<string, unknown> = {}
       try { extra = JSON.parse(s.notes ?? '{}') } catch { /* ignore */ }
       return {

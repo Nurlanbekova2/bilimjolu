@@ -91,7 +91,10 @@ export async function GET() {
       },
     })
 
-    const result = teachers.map(t => {
+    const result = teachers.map((t: {
+      id: string; firstName: string; lastName: string; middleName: string | null;
+      positionTitle: string | null; address: string | null; createdAt: Date;
+    }) => {
       let extra: Record<string, unknown> = {}
       try { extra = JSON.parse(t.address ?? '{}') } catch {}
       return {

@@ -90,7 +90,7 @@ export default async function SubjectDetailPage({
 
   if (!student) redirect(`/${lang}/dashboard/student`)
 
-  const classIds = student.classEnrollments.map(e => e.classId)
+  const classIds = student.classEnrollments.map((e: { classId: string }) => e.classId)
 
   /* ── Find the subject by code (slug) ─────────────────────────────────── */
   // The slug may be a known config key (biology) or a DB code.
@@ -124,7 +124,7 @@ export default async function SubjectDetailPage({
         subject: { select: { id: true, code: true, name: true } },
       },
     })
-    const match = allClassSubjects.find(cs => {
+    const match = allClassSubjects.find((cs: { id: string; subject: { id: string; code: string; name: unknown } }) => {
       const name = resolveName(cs.subject.name, locale)
       return guessSubjectCode(name) === slug || cs.subject.code === slug
     })
@@ -205,7 +205,7 @@ export default async function SubjectDetailPage({
 
   /* ── Shape data for client component ────────────────────────────────── */
   const data: SubjectContentData = {
-    lessons: lessons.map(l => ({
+    lessons: lessons.map((l: { id: string; lessonDate: Date; startTime: Date | null; endTime: Date | null; topic: string | null; homeworkSummary: string | null; status: string }) => ({
       id:        l.id,
       date:      fmtDate(l.lessonDate),
       startTime: fmtTime(l.startTime),
@@ -214,20 +214,20 @@ export default async function SubjectDetailPage({
       homework:  l.homeworkSummary ?? '',
       status:    l.status,
     })),
-    assignments: assignments.map(a => ({
+    assignments: assignments.map((a: { id: string; title: string; description: string | null; dueAt: Date | null; submissions: { id: string }[] }) => ({
       id:          a.id,
       title:       a.title,
       description: a.description ?? '',
       dueDate:     a.dueAt ? fmtDate(a.dueAt) : '',
       submitted:   a.submissions.length > 0,
     })),
-    grades: grades.map(g => ({
+    grades: grades.map((g: { id: string; valueDisplay: string; comment: string | null; gradedAt: Date }) => ({
       id:      g.id,
       value:   g.valueDisplay,
       comment: g.comment ?? '',
       date:    fmtDate(g.gradedAt),
     })),
-    attendance: attendance.map(a => ({
+    attendance: attendance.map((a: { id: string; status: string; lateMinutes: number | null; reason: string | null; lesson: { lessonDate: Date; topic: string | null } }) => ({
       id:          a.id,
       date:        fmtDate(a.lesson.lessonDate),
       status:      a.status,

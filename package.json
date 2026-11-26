@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "telegram:setup": "node --env-file=.env scripts/setup-telegram-webhook.mjs"
@@ -12,6 +12,7 @@
   "dependencies": {
     "@mancho.devs/authorizer": "^2.12.8",
     "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@types/pg": "^8.23.1",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.18",
@@ -27,7 +28,6 @@
     "swiper": "^14.4.0"
   },
   "devDependencies": {
-    "@prisma/client": "^7.10.1",
     "@prisma/config": "^7.10.1",
     "@prisma/prisma7": "^7.10.1",
     "@tailwindcss/turbopack": "4.3.3",
