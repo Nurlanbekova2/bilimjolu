@@ -104,6 +104,15 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 - Для **prod** окружения приватный ключ ОБЯЗАТЕЛЕН
 - `NEXTAUTH_URL` или `NEXT_PUBLIC_APP_URL` используется для формирования webhook URL
 
+
+
+
+
+
+
+
+
+
 ---
 
 ## 📁 Структура файлов
@@ -140,6 +149,11 @@ let isInitialized = false;
 
 // Типизация для RequestData
 type Body = Record<string, unknown> | string | undefined;
+
+
+
+
+
 
 interface RequestData {
   httpMethod: string;
@@ -180,6 +194,9 @@ const FINIK_PRIVATE_KEY = (() => {
   }
   return undefined;
 })();
+
+
+
 
 // Публичные ключи Finik для верификации webhook
 const FINIK_PUBLIC_KEYS = {
@@ -241,6 +258,8 @@ export interface FinikWebhookData {
     [key: string]: unknown;
   };
 }
+
+
 
 /**
  * Создает платеж в Finik Acquiring API
