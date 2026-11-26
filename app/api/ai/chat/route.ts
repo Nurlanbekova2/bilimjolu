@@ -1,0 +1,245 @@
+import { NextRequest } from 'next/server'
+import { hasLocale, type Locale } from '@/app/i18n/config'
+
+type ChatMessage = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== 'object') return false
+  const message = value as Record<string, unknown>
+  return (
+    (message.role === 'user' || message.role === 'assistant') &&
+    typeof message.content === 'string' &&
+    message.content.trim().length > 0 &&
+    message.content.length <= 2000
+  )
+}
+
+function getOfflineReply(message: string, locale: Locale): string {
+  const question = message.toLocaleLowerCase()
+  const russianCases =
+    /(скольк[оа]|сколько).*(падеж|падежей|падежа)|падеж.*(русск|язык)/.test(question)
+  if (russianCases) {
+    const replies: Record<Locale, string> = {
+      ru: 'В русском языке 6 падежей:\n1. Именительный — кто? что?\n2. Родительный — кого? чего?\n3. Дательный — кому? чему?\n4. Винительный — кого? что?\n5. Творительный — кем? чем?\n6. Предложный — о ком? о чём?\n\nПример со словом «школа»: школа → школы → школе → школу → школой → о школе.',
+      kg: 'Орус тилинде 6 падеж бар:\n1. Атооч — ким? эмне?\n2. Илик — кимдин? эмненин?\n3. Багыт — кимге? эмнеге?\n4. Табыш — кимди? эмнени?\n5. Жаратуу — ким менен? эмне менен?\n6. Жөндөө — ким жөнүндө? эмне жөнүндө?\n\nМисал: школа → школы → школе → школу → школой → о школе.',
+      en: 'Russian has 6 grammatical cases:\n1. Nominative — who? what?\n2. Genitive — whose? of what?\n3. Dative — to whom? to what?\n4. Accusative — whom? what?\n5. Instrumental — by whom? with what?\n6. Prepositional — about whom? about what?\n\nExample with “школа”: школа → школы → школе → школу → школой → о школе.',
+    }
+    return replies[locale]
+  }
+  const hello = /привет|здравств|салам|саламат|hello|hi\b|hey\b/.test(question)
+  const school = /школ|school|мектеп|оступлен|адрес|телефон|кабинет|регистрац|каттал/.test(question)
+  const homework = /домашн|үй тапшырма|homework|assignment/.test(question)
+  const lesson = /урок|lesson|сабак|расписан|график/.test(question)
+  const isGraphQuestion =
+    /граф|graph|координат|функц|y\s*=|x\s*[,;]\s*y/.test(question)
+
+  if (hello) {
+    const replies: Record<Locale, string> = {
+      ru: 'Здравствуйте! Я готов помочь с учебными вопросами: объяснить тему, решить пример, составить краткий план или подсказать, как выполнить задание.',
+      kg: 'Салам! Окуу боюнча суроо берсеңиз болот: теманы түшүндүрүү, мисал чыгаруу, план түзүү же тапшырманы аткаруу боюнча жардам берүү.',
+      en: 'Hello! I can help with study questions: explain a topic, solve an example, make a short plan, or suggest how to complete an assignment.',
+    }
+    return replies[locale]
+  }
+  if (school) {
+    const replies: Record<Locale, string> = {
+      ru: 'Bilim AI отвечает по общим вопросам о школе. Точные сведения о поступлении, адресе, телефонном номере и расписании можно уточнить в разделе «Контакты» на главной странице или позвонив в школу.',
+      kg: 'Bilim AI мектептин жалпы суроолору боюнча жардам берет. Кабыл алуу, дарек, телефон жана график тууралуу так маалыматты башкы беттин «Байланыш» бөлүмүнөн же мектепке чалуу аркылуу билсеңиз болот.',
+      en: 'Bilim AI can help with general school questions. Confirm admissions, address, phone number, and schedule in the Contacts section on the homepage or by calling the school.',
+    }
+    return replies[locale]
+  }
+  if (homework) {
+    const replies: Record<Locale, string> = {
+      ru: 'Для выполнения домашнего задания сначала прочитайте тему урока, выделите условие и известные данные, затем решайте по шагам. Укажите предмет или прикрепите текст задания — я помогу с объяснением.',
+      kg: 'Үй тапшырмасын аткаруудан мурун сабактын темасын окуп, шарт жана белгилүү маалыматтарды бөлүп алыңыз. Андан кийин кадам сайын чечиңиз. Предметти же тапшырманы жазыңыз — түшүндүрүүгө жардам берем.',
+      en: 'Before homework, read the lesson topic and identify the known information. Then solve it step by step. Send the subject or task text and I can explain it.',
+    }
+    return replies[locale]
+  }
+  if (lesson) {
+    const replies: Record<Locale, string> = {
+      ru: 'Актуальный урок или расписание создаёт и обновляет учитель в своём личном кабинете. Ученику и родителю список уроков доступен в соответствующем кабинете.',
+      kg: 'Күнүмдүк сабактардын жана графиктин актуалдуу тизмесин мугалим жеке кабинетте түзөт жана жаңыртат. Окуучу жана ата-эне өз кабинеттеринен көрө алат.',
+      en: 'The teacher creates and updates lessons from the teacher dashboard. Students and parents can view the lesson list in their dashboards.',
+    }
+    return replies[locale]
+  }
+
+  if (isGraphQuestion) {
+    const replies: Record<Locale, string> = {
+      ru: 'График показывает, как значение y зависит от x:\n• x — горизонтальная ось, y — вертикальная.\n• Каждая точка записывается как (x; y).\n• Для примера возьмём y = 2x + 1. При x = −1 получаем y = −1; при x = 0 — y = 1; при x = 1 — y = 3.\n• Отметьте точки (−1; −1), (0; 1), (1; 3) и соедините их прямой.\n\nВ формуле y = kx + b число k задаёт наклон прямой, а b — место пересечения с осью y.',
+      kg: 'График y мааниси x өзгөргөндө кандай өзгөрөрүн көрсөтөт:\n• x — туурасынан кеткен огу, y — тик огу.\n• Ар бир чекит (x; y) түрүндө жазылат.\n• Мисалы, y = 2x + 1. x = −1 болсо, y = −1; x = 0 болсо, y = 1; x = 1 болсо, y = 3.\n• (−1; −1), (0; 1), (1; 3) чекиттерин белгилеп, түз сызык менен туташтырыңыз.\n\ny = kx + b формуласында k түз сызыктын жантайышын, b болсо y огу менен кесилишкен жерин көрсөтөт.',
+      en: 'A graph shows how y changes with x:\n• x is the horizontal axis; y is the vertical axis.\n• Write each point as (x, y).\n• For example, with y = 2x + 1: when x = −1, y = −1; when x = 0, y = 1; when x = 1, y = 3.\n• Plot (−1, −1), (0, 1), and (1, 3), then connect them with a straight line.\n\nIn y = kx + b, k controls the line’s slope and b is where it crosses the y-axis.',
+    }
+    return replies[locale]
+  }
+
+  const arithmetic = question.match(/(-?\d+(?:[.,]\d+)?)\s*([+*/×÷-])\s*(-?\d+(?:[.,]\d+)?)/)
+  if (arithmetic) {
+    const left = Number(arithmetic[1].replace(',', '.'))
+    const right = Number(arithmetic[3].replace(',', '.'))
+    const operations: Record<string, (a: number, b: number) => number> = {
+      '+': (a, b) => a + b,
+      '-': (a, b) => a - b,
+      '*': (a, b) => a * b,
+      '×': (a, b) => a * b,
+      '/': (a, b) => a / b,
+      '÷': (a, b) => a / b,
+    }
+    const answer =
+      (arithmetic[2] === '/' || arithmetic[2] === '÷') && right === 0
+        ? null
+        : operations[arithmetic[2]](left, right)
+
+    if (answer !== null) {
+      const calculation = `${arithmetic[1]} ${arithmetic[2]} ${arithmetic[3]} = ${answer}`
+      const replies: Record<Locale, string> = {
+        ru: `Решение: ${calculation}`,
+        kg: `Чыгарылышы: ${calculation}`,
+        en: `Solution: ${calculation}`,
+      }
+      return replies[locale]
+    }
+
+    const divisionByZero: Record<Locale, string> = {
+      ru: 'На ноль делить нельзя.',
+      kg: 'Нөлгө бөлүүгө болбойт.',
+      en: 'Division by zero is undefined.',
+    }
+    return divisionByZero[locale]
+  }
+
+  const definitions: Array<{ pattern: RegExp; ru: string; kg: string; en: string }> = [
+    {
+      pattern: /фотосинтез|photosynthesis|фотосинтезд/,
+      ru: 'Фотосинтез — процесс, при котором зелёные растения используют световую энергию, воду и углекислый газ для образования органических веществ и кислорода.',
+      kg: 'Фотосинтез — жашыл өсүмдүктөр жарык энергиясын, сууну жана көмүр кычкыл газын колдонуп органикалык заттар жана кычкылтек түзгөн процесс.',
+      en: 'Photosynthesis is the process in which green plants use light energy, water, and carbon dioxide to produce organic substances and oxygen.',
+    },
+    {
+      pattern: /гравитац|gravity|тартыл/,
+      ru: 'Гравитация — сила взаимного притяжения тел за счёт их массы. Именно она удерживает планеты на орбитах и заставляет предметы падать на Землю.',
+      kg: 'Гравитация — денелердин массасына байланыштуу бири-бирин тартуу күчү. Ал планеталарды орбитада сактап, нерселердин Жерге түшүүсүн камсыздайт.',
+      en: 'Gravity is the force of attraction between objects because of their mass. It keeps planets in orbit and makes objects fall toward Earth.',
+    },
+    {
+      pattern: /квадратн|quadratic|квадраттык/,
+      ru: 'Квадратное уравнение имеет вид ax² + bx + c = 0. Сначала найдите дискриминант D = b² - 4ac, затем корни x = (-b ± √D) / 2a.',
+      kg: 'Квадраттык теңдеме ax² + bx + c = 0 түрүндө болот. Алгач дискриминант D = b² - 4ac табылып, андан кийин x = (-b ± √D) / 2a формуласы колдонулат.',
+      en: 'A quadratic equation has the form ax² + bx + c = 0. Find the discriminant D = b² - 4ac, then use x = (-b ± √D) / 2a.',
+    },
+  ]
+  for (const definition of definitions) {
+    if (definition.pattern.test(question)) {
+      return definition[locale]
+    }
+  }
+
+  const replies: Record<Locale, string> = {
+    ru: `Я понял вопрос: «${message.trim()}».\n\nДайте уточнение одним предложением: какой предмет, какой класс и что именно нужно решить или объяснить. Например: «Объясни уравнение 2x + 5 = 15» или «Составь краткое правило по дробям».`,
+    kg: `Сиздин сурооңуз: «${message.trim()}».\n\nБир тактоочу маалымат кошуңуз: предмет, класс жана эмне чечүүнү же түшүндүрүүнү каалайсыз. Мисалы: «2x + 5 = 15 теңдемесин түшүндүр» же «Бөлчөктөр жөнүндө кыскача эреже түз».`,
+    en: `I understood your question: "${message.trim()}".\n\nPlease add one detail: the subject, grade level, and whether you want an explanation or a solution. For example: "Explain 2x + 5 = 15" or "Summarize rules for fractions".`,
+  }
+  return replies[locale]
+}
+
+export async function GET() {
+  const configured = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)
+  return Response.json({ configured })
+}
+
+export async function POST(request: NextRequest) {
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return Response.json({ error: 'Запрос должен содержать корректный JSON.' }, { status: 400 })
+  }
+
+  if (!body || typeof body !== 'object') {
+    return Response.json({ error: 'Некорректный запрос.' }, { status: 400 })
+  }
+
+  const input = body as Record<string, unknown>
+  let locale: Locale = 'ru'
+  if (input.locale !== undefined) {
+    if (typeof input.locale !== 'string' || !hasLocale(input.locale)) {
+      return Response.json({ error: 'Некорректный язык интерфейса.' }, { status: 400 })
+    }
+    locale = input.locale
+  }
+  if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 2000) {
+    return Response.json({ error: 'Введите вопрос длиной до 2000 символов.' }, { status: 400 })
+  }
+
+  const history = Array.isArray(input.history) ? input.history.slice(-10) : []
+  if (!history.every(isChatMessage)) {
+    return Response.json({ error: 'История сообщений содержит некорректные данные.' }, { status: 400 })
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
+  if (!apiKey) {
+    return Response.json({
+      reply: getOfflineReply(input.message, locale),
+      mode: 'offline',
+    })
+  }
+  const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'
+  const systemPrompt: Record<Locale, string> = {
+    ru: 'Ты Bilim AI — помощник частной школы Bilimjolu. Отвечай на том же языке, на котором задан вопрос. Если вопрос на кыргызском — отвечай грамотно и естественно на кыргызском. Не повторяй прошлые шаблонные фразы. Не отвечай общими шаблонами: дай конкретный ответ или объясни по шагам. Не выдумывай факты о школе и личные данные.',
+    kg: 'Сен Bilimjolu жеке мектебинин Bilim AI жардамчысысың. Суроо кайсы тилде берилсе, ошол тилде жооп бер. Кыргызча суроого кыргызча, орусча суроого орусча, англисче суроого англисче жооп бер. Жалпы шаблондарды кайталабай, так жана кадам сайын түшүндүр.',
+    en: 'You are Bilim AI, an assistant for Bilimjolu private school. Respond in the same language as the question. Give a specific answer or a clear step-by-step explanation. Do not repeat generic fallback phrases or invent school facts or personal information.',
+  }
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt[locale] }] },
+        contents: [
+          ...history.map(item => ({
+            role: item.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: item.content }],
+          })),
+          { role: 'user', parts: [{ text: input.message.trim() }] },
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1000,
+        },
+      }),
+      signal: AbortSignal.timeout(25000),
+      cache: 'no-store',
+      },
+    )
+
+    if (!response.ok) {
+      console.error('[ai/chat] Provider request failed with status', response.status)
+      return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
+    }
+
+    const result = await response.json()
+    const reply = result?.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: string }) => part.text ?? '')
+      .filter((text: string) => text)
+      .join('\n')
+    if (typeof reply !== 'string' || !reply.trim()) {
+      console.error('[ai/chat] Provider returned an empty or invalid response')
+      return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
+    }
+
+    return Response.json({ reply: reply.trim(), mode: 'gemini' })
+  } catch (error) {
+    console.error('[ai/chat] Provider request failed', error)
+    return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
+  }
+}

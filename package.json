@@ -6,20 +6,35 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "telegram:setup": "node --env-file=.env scripts/setup-telegram-webhook.mjs"
   },
   "dependencies": {
+    "@mancho.devs/authorizer": "^2.12.8",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.2.18",
+    "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.77.0",
     "next": "16.4.6",
+    "next-auth": "^5.0.0-beta.32",
+    "node-telegram-bot-api": "^2.4.0",
+    "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "recharts": "^3.11.0",
+    "swiper": "^14.4.0"
   },
   "devDependencies": {
     "@prisma/client": "^7.10.1",
     "@prisma/config": "^7.10.1",
     "@prisma/prisma7": "^7.10.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
+    "@types/node-telegram-bot-api": "^0.64.15",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

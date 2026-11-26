@@ -1163,3 +1163,36 @@ model EventParticipant {
 }
 
 
+
+// =============================================================================
+// БЛОК 9. Администраторы и двухфакторная аутентификация
+// =============================================================================
+
+/// Аккаунт администратора (отдельная таблица, не связана с users)
+model AdminAccount {
+  id           String   @id @default(uuid())
+  login        String   @unique @db.VarChar(100)
+  passwordHash String   @map("password_hash")
+  /// Telegram chat_id для отправки OTP
+  telegramChatId String @map("telegram_chat_id") @db.VarChar(64)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  otpCodes AdminOtpCode[]
+
+  @@map("admin_accounts")
+}
+
+/// Временные OTP-коды для двухфакторной аутентификации администратора
+model AdminOtpCode {
+  id          String   @id @default(uuid())
+  adminId     String   @map("admin_id")
+  code        String   @db.VarChar(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz()
+  usedAt      DateTime? @map("used_at") @db.Timestamptz()
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  admin AdminAccount @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@map("admin_otp_codes")
+}

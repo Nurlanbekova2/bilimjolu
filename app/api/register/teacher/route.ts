@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+export async function POST(req: NextRequest) {
+  try {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Некорректный JSON запроса' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: 'Некорректные данные регистрации' }, { status: 400 })
+    }
+
+    const input = body as Record<string, unknown>
+    const stringField = (key: string) => typeof input[key] === 'string' ? input[key].trim() : ''
+    const firstName = stringField('firstName')
+    const lastName = stringField('lastName')
+    const middleName = stringField('middleName')
+    const subject = stringField('subject')
+    const category = stringField('category')
+    const phone = stringField('phone')
+    const normalizedEmail = stringField('email').toLowerCase()
+    const experienceInput = input.experienceYears
+    const experienceYears = typeof experienceInput === 'number'
+      ? experienceInput
+      : typeof experienceInput === 'string'
+        ? Number(experienceInput)
+        : Number.NaN
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (
+      !firstName ||
+      !lastName ||
+      !subject ||
+      !Number.isInteger(experienceYears) ||
+      experienceYears < 0 ||
+      experienceYears > 60 ||
+      !emailPattern.test(normalizedEmail)
+    ) {
+      return NextResponse.json({ success: false, message: 'Заполните все обязательные поля корректно' }, { status: 400 })
+    }
+
+    const existingTeacher = await prisma.employee.findFirst({
+      where: { address: { contains: `"email":${JSON.stringify(normalizedEmail)}` } },
+      select: { id: true },
+    })
+    if (existingTeacher) {
+      return NextResponse.json(
+        { success: false, message: 'Этот email уже использован для регистрации учителя' },
+        { status: 409 },
+      )
+    }
+
+    // Create employee record (teacher)
+    const teacher = await prisma.employee.create({
+      data: {
+        firstName,
+        lastName,
+        middleName: middleName || null,
+        positionTitle: subject,
+        department: 'Педагогический состав',
+        isTeacher: true,
+        status: 'active',
+        hireDate: new Date(),
+        address: JSON.stringify({ experienceYears, category: category || 'I категория', phone, email: normalizedEmail }),
+      },
+    })
+
+    return NextResponse.json({ success: true, id: teacher.id, message: 'Учитель успешно зарегистрирован!' })
+  } catch (err) {
+    console.error('[register/teacher]', err)
+    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
+  }
+}
+
+export async function GET() {
+  try {
+    const teachers = await prisma.employee.findMany({
+      where: { isTeacher: true, status: 'active' },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        middleName: true,
+        positionTitle: true,
+        address: true,
+        createdAt: true,
+      },
+    })
+
+    const result = teachers.map(t => {
+      let extra: Record<string, unknown> = {}
+      try { extra = JSON.parse(t.address ?? '{}') } catch {}
+      return {
+        id: t.id,
+        name: `${t.lastName} ${t.firstName}${t.middleName ? ' ' + t.middleName : ''}`,
+        subject: t.positionTitle ?? '',
+        experienceYears: extra.experienceYears ?? 0,
+        category: extra.category ?? 'I категория',
+        createdAt: t.createdAt,
+      }
+    })
+
+    return NextResponse.json({ success: true, teachers: result })
+  } catch (err) {
+    console.error('[register/teacher GET]', err)
+    return NextResponse.json({ success: false, teachers: [] }, { status: 500 })
+  }
+}

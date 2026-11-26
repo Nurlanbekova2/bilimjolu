@@ -1,0 +1,226 @@
+{
+  "navbar": {
+    "features": "Features",
+    "about": "About the school",
+    "roles": "Who it's for",
+    "how": "How it works",
+    "admission": "Admissions",
+    "contact": "Contact",
+    "register": "Register",
+    "dashboard": "My account",
+    "login": "Log in",
+    "apply": "Apply now"
+  },
+  "hero": {
+    "badge": "Private school in Bishkek",
+    "title_1": "Bilim Joloo School",
+    "title_2": "knowledge and national values",
+    "description": "Education is in Kyrgyz and follows the AEM methodology. Students can study in grades 1–11; graduates receive a diploma.",
+    "cta_primary": "Admissions information",
+    "cta_secondary": "About the school",
+    "trust_security": "Data security",
+    "trust_languages": "3 interface languages",
+    "trust_pwa": "PWA app",
+    "trust_telegram": "Telegram bot"
+  },
+  "school_identity": {
+    "badge": "Bilim Joloo School",
+    "title": "A school that values national traditions",
+    "lead": "Bilim Joloo School teaches entirely in Kyrgyz, celebrating the native language, national traditions, and moral values.",
+    "mission_title": "Our mission",
+    "mission": "We aim to nurture not only an educated generation, but also ethical, honest, and patriotic people who love their people and homeland and respect national values.",
+    "vision_title": "For every child",
+    "vision": "May every child learn about their people, language, history, and culture, and grow up eager to serve their community.",
+    "motto": "Bilim Joloo — a path to knowledge, service to the nation, and direction for the future!",
+    "closing": "Our roots are in our values; our future is in knowledge!",
+    "grades": "Education from grades 1 through 11. Graduates receive a diploma.",
+    "methodology": "Lessons follow the AEM methodology."
+  },
+  "dashboard_preview": {
+    "students": "Students",
+    "teachers": "Teachers",
+    "classes": "Classes",
+    "attendance": "Attendance",
+    "schedule_title": "Today's schedule",
+    "schedule": [
+      ["08:00", "Mathematics", "5A", "Room 201"],
+      ["09:00", "Physics", "9B", "Room 304"],
+      ["10:00", "History", "7C", "Room 115"]
+    ],
+    "notifications_title": "Notifications",
+    "notifications": [
+      ["New grade recorded", "2 min ago"],
+      ["Payment confirmed", "1 hr ago"],
+      ["Schedule updated", "Yesterday"]
+    ],
+    "floating_title": "Payment accepted",
+    "floating_desc": "3 500 som · just now",
+    "grade_title": "New grade recorded",
+    "grade_desc": "Mathematics · 5A · Score 95",
+    "online_label": "24 online"
+  },
+  "school_stats": {
+    "title": "School facts",
+    "subtitle": "Key information about the school",
+    "items": [
+      { "value": "Kyrgyz", "label": "Language of instruction", "sub": "Education is fully in Kyrgyz", "icon": "language" },
+      { "value": "AEM", "label": "Methodology", "sub": "Lessons follow the AEM methodology", "icon": "methodology" },
+      { "value": "1–11", "label": "Grades", "sub": "Education from grade 1 through 11", "icon": "grades" },
+      { "value": "Diploma", "label": "Graduates", "sub": "Graduates receive a diploma", "icon": "diploma" }
+    ]
+  },
+  "courses": {
+    "badge": "Our programmes",
+    "title": "Courses & Clubs",
+    "subtitle": "Extracurricular education for all-round development",
+    "student_count": "students",
+    "items": [
+      { "name": "Programming",      "teacher": "Almaz Toktosunov",  "students": 24, "age": "Gr 7–11", "schedule": "Tue, Thu 15:00",    "color": "purple" },
+      { "name": "Advanced Maths",   "teacher": "Gulzar Mamytova",   "students": 18, "age": "Gr 5–8",  "schedule": "Mon, Wed 14:30",    "color": "blue" },
+      { "name": "Robotics",         "teacher": "Bakyt Usenov",      "students": 15, "age": "Gr 6–9",  "schedule": "Sat 10:00",         "color": "green" },
+      { "name": "English Language", "teacher": "Ainura Ergeshova",  "students": 32, "age": "Gr 1–11", "schedule": "Mon, Wed, Fri 14:00","color": "orange" },
+      { "name": "Chess",            "teacher": "Marat Djalilov",    "students": 20, "age": "Gr 2–7",  "schedule": "Tue, Fri 15:00",    "color": "red" },
+      { "name": "Drawing",          "teacher": "Nurgul Asanova",    "students": 22, "age": "Gr 1–6",  "schedule": "Wed, Fri 14:30",    "color": "pink" }
+    ]
+  },
+  "teachers_section": {
+    "badge": "Our teachers",
+    "title": "Professional teaching staff",
+    "subtitle": "28 experienced teachers with higher education and state certificates",
+    "items": [
+      { "name": "Nurbek Akmatov",     "subject": "Mathematics",     "exp": "15 yrs", "students": 87, "rating": 4.9, "category": "Highest category" },
+      { "name": "Gulzar Mamytova",    "subject": "Algebra & Geometry","exp": "12 yrs","students": 72, "rating": 4.8, "category": "1st category" },
+      { "name": "Ainura Ergeshova",   "subject": "English Language", "exp": "9 yrs",  "students": 95, "rating": 4.9, "category": "Highest category" },
+      { "name": "Almaz Toktosunov",   "subject": "Computer Science", "exp": "8 yrs",  "students": 68, "rating": 4.7, "category": "1st category" },
+      { "name": "Eliza Satyvaldiyeva","subject": "Physics",          "exp": "18 yrs", "students": 60, "rating": 5.0, "category": "Highest category" },
+      { "name": "Meerim Toktogulova", "subject": "Kyrgyz Language",  "exp": "11 yrs", "students": 90, "rating": 4.8, "category": "1st category" }
+    ]
+  },
+  "stats": [
+    { "value": "10+",  "label": "Platform modules" },
+    { "value": "9",    "label": "Access roles" },
+    { "value": "3",    "label": "Interface languages" },
+    { "value": "100%", "label": "Digital process" }
+  ],
+  "features": {
+    "badge": "School website",
+    "title": "What you can do on this website",
+    "description": "Learn about the school, register a profile, open an account and find contact information.",
+    "items": [
+      {
+        "title": "About the school",
+        "desc": "Kyrgyz-language education, AEM methodology and grades 1–11."
+      },
+      {
+        "title": "Student registration",
+        "desc": "The form saves student and parent information and provides a student code."
+      },
+      {
+        "title": "Teacher registration",
+        "desc": "The form creates a teacher profile with subject and experience."
+      },
+      {
+        "title": "Personal accounts",
+        "desc": "After signing in with Google, the student, parent or teacher profile is available."
+      },
+      {
+        "title": "Address and phone",
+        "desc": "Open the route to the school in 2GIS or call the listed phone number."
+      },
+      {
+        "title": "Lessons and homework",
+        "desc": "Teachers add lesson topics and assignments; students view and submit work, while parents monitor completion."
+      }
+    ]
+  },
+  "roles": {
+    "badge": "Who it's for",
+    "title": "Separate pages for each role",
+    "description": "Students, parents and teachers have separate profiles and account pages.",
+    "items": [
+      {
+        "title": "Student",
+        "features": ["Student profile", "Grade", "Student code"]
+      },
+      {
+        "title": "Parent",
+        "features": ["Linked student profile", "Student name and grade"]
+      },
+      {
+        "title": "Teacher",
+        "features": ["Teacher profile", "Subject", "Experience"]
+      }
+    ]
+  },
+  "how": {
+    "badge": "How it works",
+    "title": "How to register",
+    "description": "Website registration creates a profile. Contact the school by phone with questions about admission.",
+    "steps": [
+      {
+        "title": "Choose a role",
+        "desc": "Open the separate registration page for a student, parent or teacher."
+      },
+      {
+        "title": "Fill in the form",
+        "desc": "Enter accurate information and the Google email address you will use to sign in."
+      },
+      {
+        "title": "Sign in with Google",
+        "desc": "Use the same email address you entered during registration."
+      },
+      {
+        "title": "Open your account",
+        "desc": "Your account displays the saved profile information."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Testimonials",
+    "title": "What users say",
+    "subtitle": "Real feedback from parents, teachers and school administration.",
+    "items": [
+      {
+        "name": "Aigul Bekova",
+        "role": "Mother of a 7th-grade student",
+        "rating": 5,
+        "text": "Now I see my child's grades in real time and get instant Telegram notifications. No need to call the school — everything is transparent."
+      },
+      {
+        "name": "Nurlan Osmonov",
+        "role": "Mathematics teacher",
+        "rating": 5,
+        "text": "Recording grades, reviewing work, uploading materials — all from my phone in 5 minutes. That leaves more time for actual teaching."
+      },
+      {
+        "name": "Eliza Satyvaldiyeva",
+        "role": "School principal",
+        "rating": 5,
+        "text": "Analytics gives me the real picture: performance, attendance, finances. Now I make decisions based on data, not gut feeling."
+      }
+    ],
+    "summary_stats": [
+      { "value": "487", "label": "Students in the system" },
+      { "value": "34",  "label": "Teachers" },
+      { "value": "96%", "label": "Attendance rate" },
+      { "value": "4.9", "label": "Average platform rating" }
+    ]
+  },
+  "admission_cta": {
+    "badge": "School admissions",
+    "title": "Ask about admissions",
+    "description": "Call the school to confirm admission requirements and get answers to your questions.",
+    "cta_primary": "Apply now",
+    "cta_secondary": "Contact us"
+  },
+  "footer": {
+    "description": "Bilim Joloo private school: Kyrgyz-language education with the AEM methodology for grades 1–11.",
+    "platform_title": "Website",
+    "platform_links": ["About the school", "Who it's for", "How to register", "Register", "My account"],
+    "school_title": "School",
+    "school_links": ["About the school", "Admissions", "Register", "My account", "Contact"],
+    "copyright": "© 2026 Bilimjolu. All rights reserved.",
+    "privacy": "Privacy policy",
+    "lang_switcher": "KY · RU · EN"
+  }
+}

@@ -1,0 +1,73 @@
+import { NextRequest } from 'next/server'
+import { sendOtpCode } from '@/lib/telegram'
+
+// Временные учётные данные (потом перенести в БД)
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'admin123'
+const ADMIN_TELEGRAM_CHAT_ID = process.env.ADMIN_TELEGRAM_CHAT_ID ?? ''
+
+// Хранилище OTP кодов в памяти (для разработки)
+// Ключ = email, значение = { code, expiresAt }
+export const otpStore = new Map<string, { code: string; expiresAt: number }>()
+
+function generateOtp(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString()
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { email, password } = body
+
+    if (!email || !password) {
+      return Response.json(
+        { success: false, message: 'Email и пароль обязательны' },
+        { status: 400 }
+      )
+    }
+
+    // Проверка учётных данных
+    if (
+      email.trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+      password !== ADMIN_PASSWORD
+    ) {
+      return Response.json(
+        { success: false, message: 'Неверный email или пароль' },
+        { status: 401 }
+      )
+    }
+
+    if (!ADMIN_TELEGRAM_CHAT_ID) {
+      return Response.json(
+        {
+          success: false,
+          message: 'Telegram chat_id не настроен. Добавьте ADMIN_TELEGRAM_CHAT_ID в .env',
+        },
+        { status: 500 }
+      )
+    }
+
+    // Генерация и сохранение OTP (5 минут)
+    const code = generateOtp()
+    const expiresAt = Date.now() + 5 * 60 * 1000
+    otpStore.set(email.toLowerCase(), { code, expiresAt })
+
+    // Отправка в Telegram
+    const sent = await sendOtpCode(ADMIN_TELEGRAM_CHAT_ID, code)
+
+    if (!sent) {
+      return Response.json(
+        { success: false, message: 'Не удалось отправить код в Telegram. Проверьте токен бота и chat_id.' },
+        { status: 500 }
+      )
+    }
+
+    return Response.json({ success: true, message: 'Код отправлен в Telegram' })
+  } catch (err) {
+    console.error('[admin/login]', err)
+    return Response.json(
+      { success: false, message: 'Внутренняя ошибка сервера' },
+      { status: 500 }
+    )
+  }
+}

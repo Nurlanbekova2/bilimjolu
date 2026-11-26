@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- White circle background -->
+  <circle cx="200" cy="200" r="195" fill="white" stroke="#1a4fa0" stroke-width="8"/>
+
+  <!-- Globe (top half only, sitting above book) -->
+  <g transform="translate(200,110)">
+    <!-- Outer circle of globe -->
+    <circle cx="0" cy="0" r="78" fill="none" stroke="#1a4fa0" stroke-width="4"/>
+
+    <!-- Longitude lines -->
+    <ellipse cx="0" cy="0" rx="30" ry="78" fill="none" stroke="#1a4fa0" stroke-width="2.5"/>
+    <ellipse cx="0" cy="0" rx="58" ry="78" fill="none" stroke="#1a4fa0" stroke-width="2.5"/>
+    <line x1="-78" y1="0" x2="78" y2="0" stroke="#1a4fa0" stroke-width="2.5"/>
+
+    <!-- Latitude lines (upper half emphasis) -->
+    <ellipse cx="0" cy="-38" rx="68" ry="20" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+    <ellipse cx="0" cy="-62" rx="44" ry="11" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+    <ellipse cx="0" cy="-18" rx="77" ry="12" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+    <ellipse cx="0" cy="18" rx="77" ry="12" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+    <ellipse cx="0" cy="38" rx="68" ry="12" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+    <ellipse cx="0" cy="58" rx="52" ry="10" fill="none" stroke="#1a4fa0" stroke-width="2"/>
+
+    <!-- Vertical center line -->
+    <line x1="0" y1="-78" x2="0" y2="78" stroke="#1a4fa0" stroke-width="2.5"/>
+  </g>
+
+  <!-- Open Book -->
+  <g transform="translate(200,245)">
+    <!-- Left page -->
+    <path d="M-120,-18 C-120,-22 -60,-30 0,-20 L0,30 C-60,20 -120,14 -120,10 Z"
+      fill="#1a4fa0" opacity="0.9"/>
+    <!-- Right page -->
+    <path d="M120,-18 C120,-22 60,-30 0,-20 L0,30 C60,20 120,14 120,10 Z"
+      fill="#1a4fa0" opacity="0.9"/>
+    <!-- Book spine shine -->
+    <line x1="-5" y1="-20" x2="-5" y2="30" stroke="white" stroke-width="2" opacity="0.4"/>
+    <line x1="5"  y1="-20" x2="5"  y2="30" stroke="white" stroke-width="2" opacity="0.4"/>
+
+    <!-- Green stripe on left page -->
+    <path d="M-118,2 C-80,-3 -40,-5 -2,0 L-2,8 C-40,3 -80,1 -118,10 Z"
+      fill="#2e7d32" opacity="0.9"/>
+    <!-- Green stripe on right page -->
+    <path d="M118,2 C80,-3 40,-5 2,0 L2,8 C40,3 80,1 118,10 Z"
+      fill="#2e7d32" opacity="0.9"/>
+
+    <!-- White highlight strips -->
+    <path d="M-118,-8 C-80,-13 -40,-15 -2,-10 L-2,-4 C-40,-9 -80,-7 -118,-2 Z"
+      fill="white" opacity="0.25"/>
+    <path d="M118,-8 C80,-13 40,-15 2,-10 L2,-4 C40,-9 80,-7 118,-2 Z"
+      fill="white" opacity="0.25"/>
+
+    <!-- Bottom curl of pages -->
+    <path d="M-120,10 C-80,16 -40,20 0,30 C40,20 80,16 120,10 L120,18 C80,24 40,28 0,38 C-40,28 -80,24 -120,18 Z"
+      fill="#1a4fa0" opacity="0.6"/>
+  </g>
+
+  <!-- Text: «БИЛИМ ЖОЛУ» -->
+  <text x="200" y="315"
+    font-family="Arial Black, Arial, sans-serif"
+    font-size="32"
+    font-weight="900"
+    fill="#2e7d32"
+    text-anchor="middle"
+    letter-spacing="2">«БИЛИМ ЖОЛУ»</text>
+
+  <!-- Text: ЖАЛПЫ БИЛИМ БЕРҮҮ УЮМУ -->
+  <text x="200" y="345"
+    font-family="Arial, sans-serif"
+    font-size="14"
+    font-weight="700"
+    fill="#1a4fa0"
+    text-anchor="middle"
+    letter-spacing="1.5">ЖАЛПЫ БИЛИМ БЕРҮҮ УЮМУ</text>
+</svg>

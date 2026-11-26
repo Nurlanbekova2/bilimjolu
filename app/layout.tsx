@@ -1,25 +1,28 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next'
+import { Geist } from 'next/font/google'
+import './globals.css'
+import { SessionProvider } from 'next-auth/react'
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+})
 
 export const metadata: Metadata = {
-  title: "Bilimjolu — Цифровая платформа управления школой",
+  title: 'Билим жолу — частная школа на кыргызском языке',
   description:
-    "Bilimjolu объединяет учеников, родителей, учителей и администрацию в единой цифровой экосистеме. Автоматизация учебных, административных и финансовых процессов частной школы.",
-  keywords: "school management, LMS, bilimjolu, цифровая школа, электронный журнал",
-};
+    'Частная школа «Билим жолу» в Бишкеке: обучение на кыргызском языке по методике АЭМ для учеников 1–11 классов.',
+  keywords: 'Билим жолу, частная школа, кыргызский язык, АЭМ',
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ru" className={`${geistSans.variable} h-full antialiased`}>
+    <html className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-slate-900">
-        {children}
+        <SessionProvider>
+          {children}
+        </SessionProvider>
       </body>
     </html>
-  );
+  )
 }
