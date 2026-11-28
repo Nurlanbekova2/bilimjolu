@@ -294,12 +294,20 @@ export default async function SubjectDetailPage({
 
         {/* Back link */}
         <div className="relative z-10 max-w-4xl mx-auto px-4 pt-6">
-          <Link href={`/${lang}/subjects`}
-            className="inline-flex items-center gap-2 text-white/70 hover:text-white
-              text-sm font-semibold transition-colors duration-200">
-            <ArrowLeft className="w-4 h-4"/>
-            Все предметы
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href={`/${lang}`}
+              className="inline-flex items-center gap-2 text-white/60 hover:text-white
+                text-sm font-semibold transition-colors duration-200 px-3 py-1.5 rounded-xl hover:bg-white/10">
+              <ArrowLeft className="w-4 h-4"/>
+              {lang === 'kg' ? 'Башкы' : lang === 'en' ? 'Home' : 'Главная'}
+            </Link>
+            <span className="text-white/20 text-sm">/</span>
+            <Link href={`/${lang}/subjects`}
+              className="inline-flex items-center gap-2 text-white/70 hover:text-white
+                text-sm font-semibold transition-colors duration-200">
+              {lang === 'kg' ? 'Бардык предметтер' : lang === 'en' ? 'All subjects' : 'Все предметы'}
+            </Link>
+          </div>
         </div>
 
         {/* Hero content */}

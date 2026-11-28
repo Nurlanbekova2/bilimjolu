@@ -1,148 +1,264 @@
 'use client'
 
-import { GraduationCap, Users, BookOpen, BarChart3, CreditCard, Bell, Settings, LogOut, Calendar, TrendingUp, CheckCircle2, AlertCircle } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import React, { useEffect, useState } from 'react'
+import {
+  GraduationCap, Users, BookOpen, Search,
+  Hash, ChevronRight, RefreshCw, Loader2, UserCheck,
+} from 'lucide-react'
+
+interface Student {
+  id: string
+  name: string
+  studentCode: string
+  grade: string
+  gender: string
+  createdAt: string
+}
 
 export default function AdminDashboardPage() {
-  const router = useRouter()
+  const [students,     setStudents]     = useState<Student[]>([])
+  const [loading,      setLoading]      = useState(true)
+  const [search,       setSearch]       = useState('')
+  const [filterGrade,  setFilterGrade]  = useState('')
 
-  async function handleLogout() {
-    await fetch('/api/admin/logout', { method: 'POST' })
-    router.push('/admin')
+  async function fetchStudents() {
+    setLoading(true)
+    try {
+      const res  = await fetch('/api/register/student')
+      const data = await res.json()
+      if (data.success) setStudents(data.students ?? [])
+    } finally {
+      setLoading(false)
+    }
   }
 
+  useEffect(() => { fetchStudents() }, [])
+
+  /* Derived lists */
+  const grades = Array.from(new Set(students.map(s => s.grade).filter(Boolean))).sort()
+
+  const filtered = students.filter(s => {
+    const matchSearch = !search ||
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.studentCode.toLowerCase().includes(search.toLowerCase()) ||
+      s.grade.toLowerCase().includes(search.toLowerCase())
+    const matchGrade = !filterGrade || s.grade === filterGrade
+    return matchSearch && matchGrade
+  })
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Sidebar */}
-      <aside className="fixed top-0 left-0 h-full w-64 bg-white border-r border-slate-200 flex flex-col z-40">
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center">
-            <GraduationCap className="w-5 h-5 text-white" strokeWidth={2} />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-slate-900">Bilimjolu</div>
-            <div className="text-xs text-slate-400">Администратор</div>
-          </div>
+    <div className="space-y-6">
+
+      {/* Page header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-black text-[#17172F]">Ученики</h1>
+          <p className="text-sm text-slate-400 mt-0.5">
+            Всего: <span className="font-semibold text-slate-600">{students.length}</span>
+            {filterGrade && ` · Класс: ${filterGrade}`}
+          </p>
         </div>
+        <button
+          onClick={fetchStudents}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all"
+        >
+          <RefreshCw className="w-4 h-4" />
+          Обновить
+        </button>
+      </div>
 
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {[
-            { icon: BarChart3, label: 'Дашборд', active: true },
-            { icon: Users, label: 'Ученики', active: false },
-            { icon: BookOpen, label: 'Учителя', active: false },
-            { icon: Calendar, label: 'Расписание', active: false },
-            { icon: CreditCard, label: 'Финансы', active: false },
-            { icon: Bell, label: 'Уведомления', active: false },
-            { icon: Settings, label: 'Настройки', active: false },
-          ].map(({ icon: Icon, label, active }) => (
-            <button
-              key={label}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-left ${
-                active
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              <Icon className="w-4.5 h-4.5 shrink-0" strokeWidth={2} />
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Logout */}
-        <div className="px-3 py-4 border-t border-slate-100">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
-          >
-            <LogOut className="w-4.5 h-4.5 shrink-0" strokeWidth={2} />
-            Выйти
-          </button>
-        </div>
-      </aside>
-
-      {/* Main */}
-      <main className="ml-64 p-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Добро пожаловать 👋</h1>
-          <p className="text-slate-500 mt-1">Панель управления школой Bilimjolu</p>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-4 gap-5 mb-8">
-          {[
-            { label: 'Учеников', value: '487', icon: Users, color: 'text-indigo-600 bg-indigo-50', change: '+12' },
-            { label: 'Учителей', value: '34', icon: BookOpen, color: 'text-violet-600 bg-violet-50', change: '+2' },
-            { label: 'Посещаемость', value: '96%', icon: TrendingUp, color: 'text-emerald-600 bg-emerald-50', change: '+1%' },
-            { label: 'Платежей сегодня', value: '18', icon: CreditCard, color: 'text-sky-600 bg-sky-50', change: '+5' },
-          ].map(({ label, value, icon: Icon, color, change }) => (
-            <div key={label} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${color.split(' ')[1]}`}>
-                <Icon className={`w-5 h-5 ${color.split(' ')[0]}`} strokeWidth={2} />
-              </div>
-              <div className="text-2xl font-bold text-slate-900">{value}</div>
-              <div className="flex items-center justify-between mt-1">
-                <span className="text-sm text-slate-400">{label}</span>
-                <span className="text-xs text-emerald-600 font-medium">{change}</span>
-              </div>
+      {/* Quick stat cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {[
+          { label: 'Всего учеников', value: students.length, icon: Users,       color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Классов',        value: grades.length,   icon: BookOpen,     color: '#06b6d4', bg: '#ECFEFF' },
+          { label: 'Мальчиков',      value: students.filter(s => s.gender === 'male').length,   icon: UserCheck, color: '#3b82f6', bg: '#EFF6FF' },
+          { label: 'Девочек',        value: students.filter(s => s.gender === 'female').length, icon: UserCheck, color: '#ec4899', bg: '#FDF2F8' },
+        ].map(({ label, value, icon: Icon, color, bg }) => (
+          <div key={label} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
+              <Icon className="w-4.5 h-4.5" style={{ color }} strokeWidth={2} />
             </div>
-          ))}
+            <div className="text-2xl font-black text-[#17172F]">{value}</div>
+            <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row gap-3">
+          {/* Search */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Поиск по имени, коду или классу..."
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors"
+            />
+          </div>
+          {/* Grade filter */}
+          <select
+            value={filterGrade}
+            onChange={e => setFilterGrade(e.target.value)}
+            className="px-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 transition-colors min-w-[160px]"
+          >
+            <option value="">Все классы</option>
+            {grades.map(g => (
+              <option key={g} value={g}>{g} класс</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Students table */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        {/* Table header */}
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Ученик</div>
+          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Класс</div>
+          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Код / ID</div>
+          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Пол</div>
         </div>
 
-        {/* Content grid */}
-        <div className="grid grid-cols-3 gap-5">
-          {/* Recent activity */}
-          <div className="col-span-2 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900 mb-4">Последние события</h2>
-            <div className="space-y-3">
-              {[
-                { text: 'Новая заявка на поступление — Айгерим К.', time: '10 мин назад', type: 'success' },
-                { text: 'Оплата за обучение — 5 000 KGS', time: '25 мин назад', type: 'success' },
-                { text: 'Расписание 7Б изменено на вторник', time: '1 час назад', type: 'warn' },
-                { text: 'Добавлен новый учитель — Марат А.', time: '2 часа назад', type: 'success' },
-                { text: '3 ученика отсутствуют без причины', time: '3 часа назад', type: 'warn' },
-              ].map(({ text, time, type }) => (
-                <div key={text} className="flex items-start gap-3 py-2.5 border-b border-slate-50 last:border-0">
-                  {type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" strokeWidth={2} />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" strokeWidth={2} />
-                  )}
-                  <div className="flex-1">
-                    <div className="text-sm text-slate-700">{text}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">{time}</div>
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span className="text-sm">Загрузка учеников...</span>
+          </div>
+        )}
+
+        {/* Empty */}
+        {!loading && filtered.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <Users className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">
+              {students.length === 0 ? 'Ученики ещё не зарегистрированы' : 'Ничего не найдено'}
+            </div>
+            {search && (
+              <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#7856D9] hover:underline">
+                Сбросить поиск
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Rows */}
+        {!loading && filtered.map((student, i) => {
+          const initials = student.name.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase()
+          const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6']
+          const color = COLORS[(student.name.charCodeAt(0) + (student.name.charCodeAt(1) || 0)) % COLORS.length]
+
+          return (
+            <div
+              key={student.id}
+              className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors group"
+            >
+              {/* Name + initials avatar */}
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black text-white flex-shrink-0 shadow-sm"
+                  style={{ background: color }}
+                >
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[#17172F] truncate">{student.name}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">
+                    Зарег. {new Date(student.createdAt).toLocaleDateString('ru-RU')}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
 
-          {/* Quick actions */}
-          <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900 mb-4">Быстрые действия</h2>
-            <div className="space-y-2">
-              {[
-                { label: 'Добавить ученика', icon: Users },
-                { label: 'Создать расписание', icon: Calendar },
-                { label: 'Выставить счёт', icon: CreditCard },
-                { label: 'Отправить уведомление', icon: Bell },
-                { label: 'Создать отчёт', icon: BarChart3 },
-              ].map(({ label, icon: Icon }) => (
-                <button
-                  key={label}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-left"
-                >
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  {label}
-                </button>
-              ))}
+              {/* Grade */}
+              <div className="flex items-center">
+                {student.grade ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold"
+                    style={{ background: '#F3EFFF', color: '#7856D9' }}>
+                    <GraduationCap className="w-3 h-3" />
+                    {student.grade} класс
+                  </span>
+                ) : (
+                  <span className="text-xs text-slate-300">—</span>
+                )}
+              </div>
+
+              {/* Code */}
+              <div className="flex items-center">
+                {student.studentCode ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-bold"
+                    style={{ background: '#F0FDF4', color: '#16a34a' }}>
+                    <Hash className="w-3 h-3" />
+                    {student.studentCode}
+                  </span>
+                ) : (
+                  <span className="text-xs text-slate-300">—</span>
+                )}
+              </div>
+
+              {/* Gender */}
+              <div className="flex items-center">
+                {student.gender ? (
+                  <span className="text-xs font-semibold text-slate-500">
+                    {student.gender === 'male' ? '👦 Мальчик' : student.gender === 'female' ? '👧 Девочка' : '—'}
+                  </span>
+                ) : (
+                  <span className="text-xs text-slate-300">—</span>
+                )}
+              </div>
             </div>
+          )
+        })}
+
+        {/* Footer count */}
+        {!loading && filtered.length > 0 && (
+          <div className="px-6 py-3 bg-[#F7F8FC] border-t border-[#EEF0F8] flex items-center justify-between">
+            <span className="text-xs text-slate-400">
+              Показано {filtered.length} из {students.length}
+            </span>
+            {filterGrade && (
+              <button
+                onClick={() => setFilterGrade('')}
+                className="text-xs text-[#7856D9] hover:underline font-semibold"
+              >
+                Сбросить фильтр
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Stats breakdown by class */}
+      {!loading && grades.length > 0 && (
+        <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
+          <h2 className="text-sm font-black text-[#17172F] mb-4">Распределение по классам</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {grades.map(grade => {
+              const count = students.filter(s => s.grade === grade).length
+              const pct   = Math.round((count / students.length) * 100)
+              return (
+                <button
+                  key={grade}
+                  onClick={() => setFilterGrade(filterGrade === grade ? '' : grade)}
+                  className={`flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02] ${
+                    filterGrade === grade
+                      ? 'bg-[#F3EFFF] border-[#7856D9]/30 text-[#7856D9]'
+                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#7856D9]/20'
+                  }`}
+                >
+                  <div>
+                    <div className="text-sm font-black">{grade} класс</div>
+                    <div className="text-xs opacity-60 mt-0.5">{count} уч. · {pct}%</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-40" />
+                </button>
+              )
+            })}
           </div>
         </div>
-      </main>
+      )}
     </div>
   )
 }

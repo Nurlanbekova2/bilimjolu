@@ -486,7 +486,7 @@ function KyrgyzScene({ c }: { c: SubjectConfig['colors'] }) {
       </g>
 
       {/* Open book — left */}
-      <g className="animate-book-open" style={{ transformOrigin: '160px 170px' }}>
+      <g style={{ transformOrigin: '160px 170px' }}>
         <path d="M80,120 C120,110 160,115 160,120 L160,220 C160,220 120,215 80,225 Z"
           fill={c.bg} stroke={c.primary} strokeWidth="2" opacity="0.7"/>
         <path d="M240,120 C200,110 160,115 160,120 L160,220 C160,220 200,215 240,225 Z"
@@ -794,7 +794,7 @@ function LiteratureScene({ c }: { c: SubjectConfig['colors'] }) {
       </g>
 
       {/* Open book — center */}
-      <g className="animate-book-open" style={{ transformOrigin: '400px 170px' }}>
+      <g style={{ transformOrigin: '400px 170px' }}>
         <path d="M220,100 C300,88 395,92 400,98 L400,250 C395,250 300,245 220,258 Z"
           fill={c.bg} stroke={c.primary} strokeWidth="2" opacity="0.8"/>
         <path d="M580,100 C500,88 405,92 400,98 L400,250 C405,250 500,245 580,258 Z"

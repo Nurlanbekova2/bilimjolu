@@ -1,0 +1,75 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url)
+    const academicYearId = searchParams.get('academicYearId')
+
+    const classes = await prisma.class.findMany({
+      where: academicYearId ? { academicYearId } : {},
+      orderBy: [{ gradeLevel: 'asc' }, { name: 'asc' }],
+      include: {
+        academicYear: { select: { id: true, name: true, isCurrent: true } },
+        homeroomTeacher: { select: { id: true, firstName: true, lastName: true } },
+        _count: { select: { classEnrollments: true } },
+      },
+    })
+
+    const result = classes.map((c) => ({
+      id: c.id,
+      name: c.name,
+      gradeLevel: c.gradeLevel,
+      academicYear: c.academicYear,
+      homeroomTeacher: c.homeroomTeacher
+        ? { id: c.homeroomTeacher.id, name: `${c.homeroomTeacher.lastName} ${c.homeroomTeacher.firstName}` }
+        : null,
+      studentCount: c._count.classEnrollments,
+      maxCapacity: c.maxCapacity,
+      languageTrack: c.languageTrack,
+    }))
+
+    return NextResponse.json({ success: true, classes: result, total: result.length })
+  } catch (err) {
+    console.error('[admin/classes GET]', err)
+    return NextResponse.json({ success: false, classes: [], total: 0 }, { status: 500 })
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json() as Record<string, unknown>
+    const { name, gradeLevel, academicYearId, homeroomTeacherId, maxCapacity, languageTrack } = body as {
+      name: string; gradeLevel: number; academicYearId: string;
+      homeroomTeacherId?: string; maxCapacity?: number; languageTrack?: string
+    }
+    if (!name || !gradeLevel || !academicYearId) {
+      return NextResponse.json({ success: false, message: 'Название, уровень и учебный год обязательны' }, { status: 400 })
+    }
+    const cls = await prisma.class.create({
+      data: {
+        name, gradeLevel, academicYearId,
+        homeroomTeacherId: homeroomTeacherId || null,
+        maxCapacity: maxCapacity || null,
+        languageTrack: languageTrack || 'ru',
+      },
+    })
+    return NextResponse.json({ success: true, id: cls.id })
+  } catch (err) {
+    console.error('[admin/classes POST]', err)
+    return NextResponse.json({ success: false, message: 'Ошибка при создании' }, { status: 500 })
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url)
+    const id = searchParams.get('id')
+    if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
+    await prisma.class.delete({ where: { id } })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error('[admin/classes DELETE]', err)
+    return NextResponse.json({ success: false, message: 'Ошибка при удалении' }, { status: 500 })
+  }
+}

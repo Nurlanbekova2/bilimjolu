@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  GraduationCap, LayoutDashboard, Users, UserCheck, BookOpen,
+  GraduationCap, LayoutDashboard, Users, BookOpen,
   Briefcase, Building2, BookMarked, CalendarDays, Clock,
   ClipboardList, BarChart3, FileText, FlaskConical, BookCopy,
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
@@ -26,7 +26,6 @@ const MENU = [
     section: 'Участники',
     items: [
       { icon: Users,       label: 'Ученики',      href: '/admin/students' },
-      { icon: UserCheck,   label: 'Родители',      href: '/admin/parents' },
       { icon: BookOpen,    label: 'Учителя',       href: '/admin/teachers' },
       { icon: Briefcase,   label: 'Сотрудники',    href: '/admin/employees' },
     ],
@@ -250,6 +249,14 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
 // ─── Layout ────────────────────────────────────────────────────────────────────
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const pathname = usePathname()
+
+  // Страницы входа и верификации — без сайдбара
+  const isAuthPage = pathname === '/admin' || pathname === '/admin/verify'
+
+  if (isAuthPage) {
+    return <>{children}</>
+  }
 
   return (
     <div className="flex h-screen bg-[#F7F8FC] overflow-hidden">

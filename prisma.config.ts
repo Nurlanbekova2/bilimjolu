@@ -1,9 +1,14 @@
 import "dotenv/config";
-import { defineConfig, env } from "@prisma/config";
+import { definePrismaConfig } from "@prisma/cli-engine";
 
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  datasource: {
-    url: env("DATABASE_URL"),
+export default definePrismaConfig({
+  orm: {
+    schema: "prisma/schema.prisma",
+    adapter: {
+      type: "pg",
+      url: process.env.DATABASE_URL!,
+    },
+    family: "node",
+    target: "esm",
   },
 });

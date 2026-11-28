@@ -16,7 +16,7 @@ import AIChat from '@/app/components/AIChat'
 import SchoolMapSection from '@/app/components/SchoolMap'
 
 type Locale = 'ru' | 'kg' | 'en'
-type NavId  = 'home' | 'progress' | 'schedule' | 'library' |
+type NavId  = 'home' | 'subjects' | 'progress' | 'schedule' | 'library' |
               'achievements' | 'map' | 'profile' | 'settings'
 type Theme  = 'dark' | 'light'
 
@@ -70,7 +70,7 @@ const T = {
     appSub: 'Частная школа',
     student: 'Ученик',
     nav: {
-      home:'Главная', progress:'Успеваемость', schedule:'Расписание',
+      home:'Главная', subjects:'Предметы', progress:'Успеваемость', schedule:'Расписание',
       library:'Библиотека', achievements:'Достижения',
       map:'Карта школы', profile:'Профиль', settings:'Настройки',
     },
@@ -111,7 +111,7 @@ const T = {
     appSub: 'Жеке мектеп',
     student: 'Окуучу',
     nav: {
-      home:'Башкы', progress:'Жетишүүлөр', schedule:'График',
+      home:'Башкы', subjects:'Сабактар', progress:'Жетишүүлөр', schedule:'График',
       library:'Китепкана', achievements:'Жетишкендиктер',
       map:'Мектеп картасы', profile:'Профиль', settings:'Жөндөөлөр',
     },
@@ -152,7 +152,7 @@ const T = {
     appSub: 'Private School',
     student: 'Student',
     nav: {
-      home:'Home', progress:'Progress', schedule:'Schedule',
+      home:'Home', subjects:'Subjects', progress:'Progress', schedule:'Schedule',
       library:'Library', achievements:'Achievements',
       map:'School Map', profile:'Profile', settings:'Settings',
     },
@@ -637,6 +637,74 @@ function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp
 }
 
 /* ══════════════════════════════════════════════════════
+   SUBJECTS GRID
+══════════════════════════════════════════════════════ */
+function SubjectsGrid({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
+  const t = T[lang]
+  
+  const subjects = [
+    { id: 'math', name: { ru: 'Математика', kg: 'Математика', en: 'Mathematics' }, icon: Calculator, color: '#3b82f6' },
+    { id: 'physics', name: { ru: 'Физика', kg: 'Физика', en: 'Physics' }, icon: Atom, color: '#8b5cf6' },
+    { id: 'chemistry', name: { ru: 'Химия', kg: 'Химия', en: 'Chemistry' }, icon: FlaskConical, color: '#10b981' },
+    { id: 'biology', name: { ru: 'Биология', kg: 'Биология', en: 'Biology' }, icon: Dna, color: '#84cc16' },
+    { id: 'cs', name: { ru: 'Информатика', kg: 'Информатика', en: 'Computer Science' }, icon: Monitor, color: '#64748b' },
+    { id: 'history', name: { ru: 'История', kg: 'Тарых', en: 'History' }, icon: Landmark, color: '#f59e0b' },
+    { id: 'language', name: { ru: 'Английский', kg: 'Англис тили', en: 'English' }, icon: Languages, color: '#06b6d4' },
+    { id: 'literature', name: { ru: 'Литература', kg: 'Адабият', en: 'Literature' }, icon: BookOpen, color: '#ef4444' },
+  ]
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {subjects.map((subject) => {
+        const Icon = subject.icon
+        return (
+          <div
+            key={subject.id}
+            className="group cursor-pointer rounded-2xl p-6 transition-all duration-300 hover:scale-105"
+            style={{
+              background: th.card,
+              border: `1px solid ${th.cardBorder}`,
+            }}
+          >
+            <div
+              className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
+              style={{ backgroundColor: `${subject.color}15` }}
+            >
+              <Icon className="w-7 h-7" style={{ color: subject.color }} />
+            </div>
+            <h3 className="font-bold text-lg mb-2" style={{ color: th.text }}>
+              {subject.name[lang]}
+            </h3>
+            <p className="text-sm" style={{ color: th.muted }}>
+              {t.questions}: 10
+            </p>
+            <div className="mt-4 flex items-center text-sm font-medium" style={{ color: subject.color }}>
+              <span>{lang === 'ru' ? 'Начать' : lang === 'kg' ? 'Баштоо' : 'Start'}</span>
+              <ArrowRight className="w-4 h-4 ml-1 transition-transform duration-300 group-hover:translate-x-1" />
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   SUBJECTS VIEW
+══════════════════════════════════════════════════════ */
+function SubjectsView({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
+  const t = T[lang]
+  return (
+    <div>
+      <h1 className="text-2xl font-black mb-6" style={{ color: th.text }}>
+        {t.nav.subjects}
+      </h1>
+      <SubjectsGrid lang={lang} th={th}/>
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
    COMING SOON VIEW
 ══════════════════════════════════════════════════════ */
 function SoonView({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
@@ -684,6 +752,7 @@ export default function MainPage() {
 
   const NAV: { id: NavId; icon: React.ElementType; label: string }[] = [
     { id:'home',         icon:Home,        label:t.nav.home         },
+    { id:'subjects',     icon:BookOpen,    label:t.nav.subjects     },
     { id:'progress',     icon:BarChart3,   label:t.nav.progress     },
     { id:'schedule',     icon:Calendar,    label:t.nav.schedule     },
     { id:'library',      icon:BookMarked,  label:t.nav.library      },
@@ -833,14 +902,15 @@ export default function MainPage() {
           {/* Content */}
           <div className="flex flex-1 gap-5 p-5 overflow-hidden">
             <main className="flex-1 overflow-y-auto min-w-0">
-              {active === 'home'    && <HomeView    lang={lang} th={th} xp={xp}/>}
-              {active === 'profile' && <ProfileView lang={lang} th={th} xp={xp}/>}
-              {active === 'map'     && (
+              {active === 'home'     && <HomeView    lang={lang} th={th} xp={xp}/>}
+              {active === 'subjects' && <SubjectsView lang={lang} th={th}/>}
+              {active === 'profile'  && <ProfileView lang={lang} th={th} xp={xp}/>}
+              {active === 'map'      && (
                 <div>
                   <SchoolMapSection locale={lang}/>
                 </div>
               )}
-              {!['home','profile','map'].includes(active) && <SoonView lang={lang} th={th}/>}
+              {!['home','subjects','profile','map'].includes(active) && <SoonView lang={lang} th={th}/>}
             </main>
 
             {/* Right panel — xl only */}

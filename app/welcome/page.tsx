@@ -1,0 +1,197 @@
+"use client"
+
+import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
+
+export default function WelcomePage() {
+  const router = useRouter()
+
+  const handleCardClick = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('hasVisited', 'true')
+    }
+    router.push('/auth/register')
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-6">
+      {/* Анимированный фон */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          className="absolute top-20 left-10 w-64 h-64 bg-purple-300/20 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.6, 0.3],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+          }}
+        />
+        <motion.div
+          className="absolute bottom-20 right-10 w-80 h-80 bg-blue-300/20 rounded-full blur-3xl"
+          animate={{
+            scale: [1.2, 1, 1.2],
+            opacity: [0.6, 0.3, 0.6],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+          }}
+        />
+      </div>
+
+      {/* Основной контент */}
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col items-center justify-center min-h-screen py-12">
+        {/* Карточка с картинкой школы */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-4xl mb-16"
+      >
+        <motion.div
+          onClick={handleCardClick}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-purple-200/60"
+        >
+          {/* Верхняя часть - Картинка школы */}
+          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500">
+            {/* Картинка школы (если есть) */}
+            <img 
+              src="/images/school-building.jpg" 
+              alt="Bilimjolu School"
+              className="w-full h-full object-cover absolute inset-0 opacity-90"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+            
+            {/* Декоративные элементы */}
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-600/70 via-indigo-600/60 to-blue-600/70" />
+            
+            {/* Иконка школы (показывается всегда или если нет картинки) */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.3, type: "spring" }}
+                className="text-9xl opacity-80"
+              >
+                🏫
+              </motion.div>
+            </div>
+
+            {/* Узоры */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-48 translate-x-48" />
+            <div className="absolute bottom-0 left-0 w-72 h-72 bg-white/5 rounded-full translate-y-36 -translate-x-36" />
+            
+            {/* Бейдж */}
+            <motion.div
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="absolute top-6 left-6 bg-white/20 backdrop-blur-md px-5 py-2 rounded-full border border-white/40"
+            >
+              <span className="text-white text-sm font-medium flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+                🎓 Private School · Bishkek
+              </span>
+            </motion.div>
+          </div>
+
+          {/* Нижняя часть - Контент */}
+          <div className="p-10 text-center bg-gradient-to-b from-white to-purple-50/30">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              {/* Заголовок */}
+              <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                Bilimjolu
+              </h1>
+
+              {/* Подзаголовок */}
+              <p className="text-3xl font-semibold text-gray-800 mb-3">
+                Частная школа
+              </p>
+
+              {/* Слоган */}
+              <p className="text-xl text-gray-600 mb-8">
+                Learn. Grow. Achieve more!
+              </p>
+
+              {/* Преимущества */}
+              <div className="flex flex-wrap justify-center gap-4 mb-8">
+                <div className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium">
+                  ✓ Опытные педагоги
+                </div>
+                <div className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium">
+                  ✓ Современные методики
+                </div>
+                <div className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium">
+                  ✓ Индивидуальный подход
+                </div>
+              </div>
+
+              {/* Кнопка с анимацией */}
+              <motion.div
+                className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <span>Нажмите для входа</span>
+                <motion.svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  animate={{ x: [0, 5, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </motion.svg>
+              </motion.div>
+
+              {/* Подсказка */}
+              <p className="mt-6 text-sm text-gray-500">
+                Нажмите на любое место карточки для продолжения
+              </p>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Декоративные элементы */}
+        <motion.div
+          animate={{
+            y: [0, -10, 0],
+            rotate: [0, 10, 0],
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+          }}
+          className="absolute top-8 right-8 text-6xl"
+        >
+          ⭐
+        </motion.div>
+        <motion.div
+          animate={{
+            y: [0, 10, 0],
+            rotate: [0, -10, 0],
+          }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+          }}
+          className="absolute top-24 left-8 text-5xl"
+        >
+          ✨
+        </motion.div>
+      </motion.div>
+      </div>
+    </div>
+  )
+}

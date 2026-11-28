@@ -24,10 +24,10 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }))
 }
 
-export async function generateMetadata({
+export function generateMetadata({
   params,
 }: LayoutProps<'/[lang]'>) {
-  const { lang } = await params
+  const { lang } = params
   if (!hasLocale(lang)) notFound()
 
   return localeMetadata[lang]

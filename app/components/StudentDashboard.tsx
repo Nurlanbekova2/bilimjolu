@@ -25,7 +25,7 @@ const T = {
     nav: {
       home: 'Главная', path: 'Мой путь', progress: 'Успеваемость',
       schedule: 'Расписание', library: 'Библиотека', news: 'Новости',
-      achievements: 'Достижения', map: 'Карта школы',
+      achievements: 'Информация', map: 'Карта школы',
       profile: 'Профиль', settings: 'Настройки',
     },
     hero: { title: 'Добро пожаловать в Bilimjolu!', sub: 'Учись. Развивайся. Достигай большего!', cta: 'Мой путь' },
@@ -45,7 +45,7 @@ const T = {
     nav: {
       home: 'Башкы', path: 'Менин жолум', progress: 'Жетишүүлөр',
       schedule: 'Сабак графиги', library: 'Китепкана', news: 'Жаңылыктар',
-      achievements: 'Жетишкендиктер', map: 'Мектеп картасы',
+      achievements: 'Маалымат', map: 'Мектеп картасы',
       profile: 'Профиль', settings: 'Жөндөөлөр',
     },
     hero: { title: 'Bilimjoluга кош келдиңиз!', sub: 'Оку. Өс. Жетише бер!', cta: 'Менин жолум' },
@@ -65,7 +65,7 @@ const T = {
     nav: {
       home: 'Home', path: 'My Path', progress: 'Progress',
       schedule: 'Schedule', library: 'Library', news: 'News',
-      achievements: 'Achievements', map: 'School Map',
+      achievements: 'Information', map: 'School Map',
       profile: 'Profile', settings: 'Settings',
     },
     hero: { title: 'Welcome to Bilimjolu!', sub: 'Learn. Grow. Achieve more!', cta: 'My Path' },
@@ -283,14 +283,14 @@ const SUBJECT_DATA = [
   },
 ]
 
-/* ── Badge definitions ───────────────────────────────────────────────────── */
-const BADGES = [
-  { icon: '⭐', name: { ru: 'Отличник', kg: 'Эң жакшы окуучу', en: 'Top Student' }, earned: true },
-  { icon: '🎯', name: { ru: '100% заданий', kg: '100% тапшырма', en: '100% Tasks' }, earned: true },
-  { icon: '🔥', name: { ru: '30 дней подряд', kg: '30 күн катары', en: '30-day Streak' }, earned: true },
-  { icon: '🏆', name: { ru: 'Олимпиец', kg: 'Олимпиадачы', en: 'Olympiad Winner' }, earned: false },
-  { icon: '🤝', name: { ru: 'Командный игрок', kg: 'Команда оюнчусу', en: 'Team Player' }, earned: false },
-  { icon: '🚀', name: { ru: 'Первопроходец', kg: 'Жаңычыл', en: 'Pioneer' }, earned: false },
+/* ── Badge definitions — earned computed at runtime from real stats ──────── */
+const BADGES_DEF = [
+  { icon: '⭐', name: { ru: 'Отличник',       kg: 'Эң жакшы окуучу', en: 'Top Student'   }, check: (_q:number,_s:number,g:number)         => g >= 4.5  },
+  { icon: '🎯', name: { ru: '100% заданий',   kg: '100% тапшырма',   en: '100% Tasks'    }, check: (_q:number,s:number)                   => s >= 10   },
+  { icon: '🔥', name: { ru: '30 дней подряд', kg: '30 күн катары',   en: '30-day Streak' }, check: (_q:number,_s:number,_g:number,st:number) => st >= 20 },
+  { icon: '🏆', name: { ru: 'Олимпиец',       kg: 'Олимпиадачы',    en: 'Olympiad Winner'}, check: (q:number)                            => q >= 20   },
+  { icon: '🤝', name: { ru: 'Командный игрок',kg: 'Команда оюнчусу', en: 'Team Player'   }, check: (_q:number,s:number)                   => s >= 1    },
+  { icon: '🚀', name: { ru: 'Первопроходец',  kg: 'Жаңычыл',        en: 'Pioneer'       }, check: (_q:number,_s:number,_g:number,st:number) => st >= 5  },
 ]
 
 /* ── Mini AI Chat ─────────────────────────────────────────────────────────── */
@@ -392,11 +392,26 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   const [sideOpen,   setSideOpen]   = useState(false)
   const [xp,         setXp]         = useState(0)
   const [search,     setSearch]     = useState('')
+  const [userAvatar, setUserAvatar] = useState<string | null>(null)
+  const [userName,   setUserName]   = useState<string>('user')
 
-  /* Load XP from localStorage */
+  /* Real stats from API */
+  const [quizStats, setQuizStats] = useState({ quizCount: 0, submissionCount: 0, gradeAvg: 0, streak: 0, rank: 0 })
+
+  /* Load XP and user profile from localStorage */
   useEffect(() => {
     const saved = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
     setXp(saved)
+    const avatar = localStorage.getItem('bilim_avatar')
+    const name   = localStorage.getItem('bilim_name')
+    if (avatar) setUserAvatar(avatar)
+    if (name)   setUserName(name)
+
+    // Load real achievements from API
+    fetch('/api/student/achievements')
+      .then(r => r.json())
+      .then(d => { if (d.success) setQuizStats({ quizCount: d.quizCount ?? 0, submissionCount: d.submissionCount ?? 0, gradeAvg: d.gradeAvg ?? 0, streak: d.streak ?? 0, rank: d.rank ?? 0 }) })
+      .catch(() => {/* silent */})
   }, [])
 
   const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [
@@ -610,25 +625,34 @@ export default function StudentDashboard({ lang }: DashboardProps) {
           {lang === 'kg' ? 'Жетишкендик белгилери' : lang === 'en' ? 'Achievement badges' : 'Значки достижений'}
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {BADGES.map((b, i) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {BADGES_DEF.map((b, i) => {
+            const earned = b.check(quizStats.quizCount, quizStats.submissionCount, quizStats.gradeAvg, quizStats.streak)
+            return (
             <div key={i}
               className="db-card flex items-center gap-3"
-              style={{ opacity: b.earned ? 1 : 0.4 }}>
+              style={{ opacity: earned ? 1 : 0.4 }}>
               <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                style={{ background: b.earned ? 'linear-gradient(135deg,#fbbf24,#f97316)' : 'rgba(100,100,120,0.15)' }}>
+                style={{ background: earned ? 'linear-gradient(135deg,#fbbf24,#f97316)' : 'rgba(100,100,120,0.15)' }}>
                 {b.icon}
               </div>
               <div>
                 <div className="text-xs font-black db-text">{b.name[lang]}</div>
-                {b.earned && (
+                {earned ? (
                   <div className="flex items-center gap-1 text-[10px] mt-0.5" style={{ color: '#10b981' }}>
                     <CheckCircle className="w-3 h-3"/>
                     {lang === 'kg' ? 'Алынды' : lang === 'en' ? 'Earned' : 'Получено'}
                   </div>
+                ) : (
+                  <div className="text-[10px] mt-0.5" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                    🔒 Не получен
+                  </div>
                 )}
               </div>
             </div>
-          ))}
+            )
+          })}
+        </div>
         </div>
       </div>
     </div>
@@ -640,10 +664,17 @@ export default function StudentDashboard({ lang }: DashboardProps) {
       <h2 className="text-xl font-black db-text">{t.nav.profile}</h2>
 
       <div className="db-card text-center">
-        <div className="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl font-black text-white"
-          style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>АК</div>
-        <div className="font-black text-lg db-text">Аружан Касымова</div>
-        <div className="db-muted text-sm mt-0.5">9А {lang === 'kg' ? 'класс' : lang === 'en' ? 'grade' : 'класс'} · BJ-0001</div>
+        {userAvatar ? (
+          <img src={userAvatar} alt={userName}
+            className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover ring-2 ring-white/20" />
+        ) : (
+          <div className="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl font-black text-white"
+            style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+            {userName.slice(0, 1).toUpperCase()}
+          </div>
+        )}
+        <div className="font-black text-lg db-text">{userName}</div>
+        <div className="db-muted text-xs mt-0.5">user</div>
         <div className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-xs font-bold"
           style={{ background: 'rgba(124,58,237,0.12)', color: '#7c3aed' }}>
           <Star className="w-3 h-3"/> {xp} {t.xp}
@@ -729,11 +760,18 @@ export default function StudentDashboard({ lang }: DashboardProps) {
             {/* Avatar */}
             <button onClick={() => setActive('profile')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-xl transition-colors hover:bg-white/5">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white"
-                style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>АК</div>
+              {userAvatar ? (
+                <img src={userAvatar} alt={userName}
+                  className="w-8 h-8 rounded-xl object-cover ring-2 ring-white/20 flex-shrink-0" />
+              ) : (
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white flex-shrink-0"
+                  style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+                  {userName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
               <div className="hidden sm:block text-left">
-                <div className="text-xs font-black db-text">Аружан</div>
-                <div className="text-[9px] db-muted">{t.student}</div>
+                <div className="text-xs font-black db-text">{userName}</div>
+                <div className="text-[9px] db-muted">user</div>
               </div>
             </button>
           </div>

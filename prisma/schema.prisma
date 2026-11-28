@@ -55,6 +55,7 @@ model User {
   sentMessages            ChatMessage[]
   inventoryMovements      InventoryMovement[]
   eventParticipants       EventParticipant[]
+  reviews                 Review[]
 
   @@map("users")
 }
@@ -1195,4 +1196,26 @@ model AdminOtpCode {
   admin AdminAccount @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@map("admin_otp_codes")
+}
+
+// =============================================================================
+// ОТЗЫВЫ ПОЛЬЗОВАТЕЛЕЙ (добавлено)
+// =============================================================================
+
+model Review {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  authorName String   @db.VarChar(120) @map("author_name")
+  initials   String   @default("") @db.VarChar(8)
+  color      String   @default("#7c3aed") @db.VarChar(32)
+  stars      Int      @default(5)
+  textRu     String   @map("text_ru")
+  textKg     String?  @map("text_kg")
+  textEn     String?  @map("text_en")
+  approved   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("reviews")
 }

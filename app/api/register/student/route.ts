@@ -84,6 +84,13 @@ export async function GET() {
       },
     })
 
+    const normalizeGender = (g: string | null): string => {
+      if (!g) return ''
+      if (g === 'Мужской' || g === 'MALE') return 'male'
+      if (g === 'Женский' || g === 'FEMALE') return 'female'
+      return g.toLowerCase() === 'male' ? 'male' : g.toLowerCase() === 'female' ? 'female' : g
+    }
+
     const result = students.map((s: {
       id: string; firstName: string; lastName: string; middleName: string | null;
       studentCode: string | null; gender: string | null; notes: string | null;
@@ -96,7 +103,7 @@ export async function GET() {
         name: `${s.lastName} ${s.firstName}${s.middleName ? ' ' + s.middleName : ''}`,
         studentCode: s.studentCode ?? '',
         grade: extra.grade ?? '',
-        gender: s.gender ?? '',
+        gender: normalizeGender(s.gender),
         createdAt: s.createdAt,
       }
     })

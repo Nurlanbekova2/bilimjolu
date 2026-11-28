@@ -1,0 +1,175 @@
+'use client'
+
+import React, { useEffect, useState, useCallback } from 'react'
+import { ClipboardList, RefreshCw, Loader2, ChevronDown } from 'lucide-react'
+
+interface AttendanceItem {
+  id: string; status: string; lateMinutes: number | null; reason: string | null; createdAt: string;
+  student: { id: string; name: string; studentCode: string };
+  lesson: { id: string; date: string; class: { id: string; name: string }; subject: string };
+}
+
+const STATUS_STYLE: Record<string, { label: string; bg: string; color: string; emoji: string }> = {
+  present:  { label: 'Присутствовал', bg: '#ECFDF5', color: '#16a34a', emoji: '✅' },
+  absent:   { label: 'Отсутствовал',  bg: '#FEF2F2', color: '#ef4444', emoji: '❌' },
+  late:     { label: 'Опоздал',       bg: '#FFFBEB', color: '#d97706', emoji: '🕐' },
+  excused:  { label: 'Уважит. причина', bg: '#EFF6FF', color: '#3b82f6', emoji: '📋' },
+}
+
+export default function AttendancePage() {
+  const [attendance, setAttendance] = useState<AttendanceItem[]>([])
+  const [loading, setLoading]       = useState(true)
+  const [filterStatus, setFilterStatus] = useState('')
+  const [filterFrom, setFilterFrom]     = useState('')
+  const [filterTo, setFilterTo]         = useState('')
+  const [stats, setStats]           = useState({ present: 0, absent: 0, late: 0 })
+
+  const fetchAttendance = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams()
+      if (filterStatus) params.set('status', filterStatus)
+      if (filterFrom)   params.set('from', filterFrom)
+      if (filterTo)     params.set('to', filterTo)
+      const res = await fetch(`/api/admin/attendance?${params}`)
+      const data = await res.json()
+      if (data.success) {
+        setAttendance(data.attendance ?? [])
+        setStats(data.stats ?? { present: 0, absent: 0, late: 0 })
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [filterStatus, filterFrom, filterTo])
+
+  useEffect(() => { fetchAttendance() }, [fetchAttendance])
+
+  const total = stats.present + stats.absent + stats.late
+  const presentPct = total ? Math.round((stats.present / total) * 100) : 0
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-xl font-black text-[#17172F]">Посещаемость</h1>
+          <p className="text-sm text-slate-400 mt-0.5">
+            Показатель: <span className="font-semibold text-[#16a34a]">{presentPct}%</span>
+          </p>
+        </div>
+        <button onClick={fetchAttendance}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          <RefreshCw className="w-4 h-4" /> Обновить
+        </button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {[
+          { label: 'Присутствовали', value: stats.present, color: '#16a34a', bg: '#ECFDF5' },
+          { label: 'Отсутствовали',  value: stats.absent,  color: '#ef4444', bg: '#FEF2F2' },
+          { label: 'Опоздали',       value: stats.late,    color: '#d97706', bg: '#FFFBEB' },
+          { label: '% посещаемости', value: `${presentPct}%`, color: '#7856D9', bg: '#F3EFFF' },
+        ].map(({ label, value, color, bg }) => (
+          <div key={label} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
+              <ClipboardList className="w-4 h-4" style={{ color }} />
+            </div>
+            <div className="text-2xl font-black text-[#17172F]">{value}</div>
+            <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative">
+            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[180px]">
+              <option value="">Все статусы</option>
+              <option value="present">Присутствовал</option>
+              <option value="absent">Отсутствовал</option>
+              <option value="late">Опоздал</option>
+              <option value="excused">Уважит. причина</option>
+            </select>
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500 whitespace-nowrap">С:</span>
+            <input value={filterFrom} onChange={e => setFilterFrom(e.target.value)} type="date"
+              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500 whitespace-nowrap">По:</span>
+            <input value={filterTo} onChange={e => setFilterTo(e.target.value)} type="date"
+              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+          </div>
+          <button onClick={fetchAttendance}
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            Применить
+          </button>
+          {(filterStatus || filterFrom || filterTo) && (
+            <button onClick={() => { setFilterStatus(''); setFilterFrom(''); setFilterTo('') }}
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-red-400 transition-colors">
+              Сбросить
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+          {['Ученик', 'Класс · Предмет', 'Дата', 'Статус', 'Опозд.'].map(h => (
+            <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
+          ))}
+        </div>
+
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" /><span className="text-sm">Загрузка...</span>
+          </div>
+        )}
+        {!loading && attendance.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <ClipboardList className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">Данные посещаемости не найдены</div>
+          </div>
+        )}
+        {!loading && attendance.map((a) => {
+          const st = STATUS_STYLE[a.status] ?? STATUS_STYLE.present
+          return (
+            <div key={a.id}
+              className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
+              <div className="flex flex-col justify-center min-w-0">
+                <div className="text-sm font-semibold text-[#17172F] truncate">{a.student.name}</div>
+                <div className="text-xs text-slate-400 font-mono">{a.student.studentCode}</div>
+              </div>
+              <div className="flex flex-col justify-center min-w-0">
+                <div className="text-sm text-slate-700 truncate">{a.lesson.class.name}</div>
+                <div className="text-xs text-slate-400 truncate">{a.lesson.subject}</div>
+              </div>
+              <div className="flex items-center text-sm text-slate-500">
+                {new Date(a.lesson.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
+              </div>
+              <div className="flex items-center">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg" style={{ background: st.bg, color: st.color }}>
+                  {st.emoji} {st.label}
+                </span>
+              </div>
+              <div className="flex items-center text-xs text-slate-400">
+                {a.lateMinutes ? `${a.lateMinutes} мин` : '—'}
+              </div>
+            </div>
+          )
+        })}
+        {!loading && attendance.length > 0 && (
+          <div className="px-6 py-3 bg-[#F7F8FC] border-t border-[#EEF0F8]">
+            <span className="text-xs text-slate-400">Показано записей: {attendance.length}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

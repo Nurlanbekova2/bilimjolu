@@ -6,8 +6,10 @@ import { prisma } from '@/lib/prisma'
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 
 const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
-  student: { ru: 'Ученик', kg: 'Окуучу', en: 'Student' },
-  teacher: { ru: 'Учитель', kg: 'Мугалим', en: 'Teacher' },
+  student: { ru: 'Ученик',    kg: 'Окуучу',    en: 'Student' },
+  teacher: { ru: 'Учитель',   kg: 'Мугалим',   en: 'Teacher' },
+  parent:  { ru: 'Родитель',  kg: 'Ата-эне',   en: 'Parent'  },
+  guest:   { ru: 'Гость',     kg: 'Конок',     en: 'Guest'   },
 }
 
 async function ensureRole(
@@ -112,9 +114,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         // Try to link profiles — but never fail sign-in if this errors
         try {
-          await prisma.$transaction((tx: TxClient) =>
-            linkMatchingProfiles(tx, localUser.id, email),
-          )
+          await prisma.$transaction(async (tx: TxClient) => {
+            await linkMatchingProfiles(tx, localUser.id, email)
+            // If user has no roles at all after linking, assign guest
+            const roleCount = await tx.userRole.count({ where: { userId: localUser.id } })
+            if (roleCount === 0) {
+              await ensureRole(tx, localUser.id, 'guest')
+            }
+          })
         } catch (linkErr) {
           console.error('[auth] Profile linking failed (non-fatal):', linkErr)
         }

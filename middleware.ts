@@ -61,6 +61,10 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/auth') ||
     pathname.startsWith('/payment') ||
     pathname.startsWith('/register') ||
+    pathname.startsWith('/welcome') ||
+    pathname.startsWith('/home') ||
+    pathname.startsWith('/start') ||
+    pathname.startsWith('/test') ||
     pathname.includes('.')
   ) {
     return NextResponse.next()

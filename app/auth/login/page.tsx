@@ -131,11 +131,11 @@ function AuthLoginContent() {
               <p className="text-xs mb-3" style={{ color: P.gray }}>
                 Ещё не зарегистрированы?
               </p>
-              <div className="flex justify-center gap-4 text-sm font-black" style={{ color: P.brown }}>
-                <Link href="/register/student" className="hover:underline">Ученик</Link>
-                <span style={{ color: P.beigeD }}>·</span>
-                <Link href="/register/teacher" className="hover:underline">Учитель</Link>
-              </div>
+              <Link href="/register"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl border-2 font-black text-sm transition-all hover:-translate-y-0.5"
+                style={{ borderColor: P.beigeD, color: P.brown }}>
+                Зарегистрироваться
+              </Link>
             </div>
           </div>
         </div>
