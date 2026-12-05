@@ -9,6 +9,7 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "telegram:setup": "node --env-file=.env scripts/setup-telegram-webhook.mjs",
+    "telegram:test": "node --env-file=.env scripts/test-telegram-bot.mjs",
     "user:create": "node --env-file=.env scripts/create-test-user.mjs",
     "env:check": "node --env-file=.env scripts/check-env.mjs"
   },

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    instrumentationHook: true,
   },
   cacheComponents: true,
   // Dev-only "N" indicator: keep it away from the sidebar's logout button (bottom-left)

@@ -1,13 +1,15 @@
 /**
  * Утилита для отправки сообщений через Telegram Bot API.
- * Использует fetch напрямую (без polling) — только отправка сообщений.
+ * Теперь использует полноценный бот с поддержкой команд и интерактива.
  */
+
+import { sendOtpCode as sendOtpViaBot, sendAdminNotification } from './telegram-bot'
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN!
 const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`
 
 /**
- * Отправить текстовое сообщение в указанный chat_id
+ * Отправить текстовое сообщение в указанный chat_id (резервный метод через fetch)
  */
 export async function sendTelegramMessage(
   chatId: string | number,
@@ -44,17 +46,28 @@ export async function sendTelegramMessage(
 }
 
 /**
- * Отправить OTP-код администратору
+ * Отправить OTP-код администратору (использует бот)
  */
 export async function sendOtpCode(
   chatId: string | number,
   code: string
 ): Promise<boolean> {
-  const text =
-    `🔐 <b>Код подтверждения входа в админку Bilimjolu</b>\n\n` +
-    `Ваш код: <code>${code}</code>\n\n` +
-    `⏱ Код действителен <b>5 минут</b>.\n` +
-    `Никому не сообщайте этот код.`
-
-  return sendTelegramMessage(chatId, text)
+  try {
+    // Пытаемся отправить через бот
+    return await sendOtpViaBot(chatId, code)
+  } catch (error) {
+    console.error('[Telegram] Ошибка отправки через бот, используем fallback:', error)
+    // Fallback на прямой fetch, если бот не работает
+    const text =
+      `🔐 <b>Код подтверждения входа в админку Bilimjolu</b>\n\n` +
+      `Ваш код: <code>${code}</code>\n\n` +
+      `⏱ Код действителен <b>5 минут</b>.\n` +
+      `Никому не сообщайте этот код.`
+    return sendTelegramMessage(chatId, text)
+  }
 }
+
+/**
+ * Отправить уведомление администратору
+ */
+export { sendAdminNotification }
