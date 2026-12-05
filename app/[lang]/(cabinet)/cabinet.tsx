@@ -304,45 +304,6 @@ function ThemeToggle({ theme, onToggle, th }: { theme: Theme; onToggle: () => vo
 
 /* ══════════════════════════════════════════════════════
 /* ══════════════════════════════════════════════════════
-   AI FLOATING BUTTON
-══════════════════════════════════════════════════════ */
-function FloatingAI({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button
-      onClick={onOpen}
-      className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-2xl"
-      style={{ 
-        background:'linear-gradient(135deg,#3b82f6,#2563eb)', 
-        boxShadow:'0 8px 32px rgba(59,130,246,0.5)' 
-      }}
-      aria-label="AI Assistant"
-    >
-      <svg 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        className="w-8 h-8 text-white"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        <circle cx="9" cy="10" r="1" fill="currentColor" />
-        <circle cx="12" cy="10" r="1" fill="currentColor" />
-        <circle cx="15" cy="10" r="1" fill="currentColor" />
-      </svg>
-      <span className="absolute inset-0 rounded-full animate-ping opacity-20"
-        style={{ background:'linear-gradient(135deg,#3b82f6,#2563eb)' }}/>
-      
-      {/* Sparkle effect */}
-      <span className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-br from-yellow-300 to-orange-400 rounded-full flex items-center justify-center text-xs animate-pulse">
-        ✨
-      </span>
-    </button>
-  )
-}
-
-/* ══════════════════════════════════════════════════════
    AI MODAL
 ══════════════════════════════════════════════════════ */
 function AIChatModal({ lang, onClose, th }: { lang: Locale; onClose: () => void; th: typeof THEME['dark'] }) {
