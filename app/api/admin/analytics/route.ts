@@ -13,6 +13,10 @@ export async function GET() {
       currentYear,
       recentPayments,
       attendanceStats,
+      activeStudents,
+      recentBehaviorNotes,
+      pendingAdmissions,
+      upcomingExams,
     ] = await Promise.all([
       prisma.student.count({ where: { status: 'active' } }),
       prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
@@ -31,12 +35,53 @@ export async function GET() {
         by: ['status'],
         _count: { status: true },
       }),
+      // Активных учеников сегодня
+      prisma.student.count({
+        where: {
+          status: 'active',
+          classEnrollments: {
+            some: {
+              status: 'active',
+            },
+          },
+        },
+      }),
+      // Записей о поведении за последние 7 дней
+      prisma.behaviorNote.count({
+        where: {
+          createdAt: {
+            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+          },
+        },
+      }),
+      // Ожидающих заявок на поступление
+      prisma.admissionApplication.count({
+        where: {
+          status: 'pending',
+        },
+      }),
+      // Предстоящих экзаменов в следующие 30 дней
+      prisma.exam.count({
+        where: {
+          scheduledAt: {
+            gte: new Date(),
+            lte: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          },
+        },
+      }),
     ])
 
     const revenueTotal = recentPayments.reduce((sum, p) => sum + Number(p.amount), 0)
 
     const attendanceMap: Record<string, number> = {}
     attendanceStats.forEach((a) => { attendanceMap[a.status] = a._count.status })
+
+    // Вычисляем среднюю посещаемость
+    const totalAttendanceCount = attendanceStats.reduce((sum, a) => sum + a._count.status, 0)
+    const presentCount = attendanceMap['present'] || 0
+    const averageAttendance = totalAttendanceCount > 0 
+      ? Math.round((presentCount / totalAttendanceCount) * 100) 
+      : 0
 
     return NextResponse.json({
       success: true,
@@ -45,6 +90,15 @@ export async function GET() {
         academic: { classes: totalClasses, subjects: totalSubjects, currentYear: currentYear?.name ?? 'Не задан' },
         finance: { revenueTotal },
         attendance: attendanceMap,
+        // Новые поля для дашборда
+        totalStudents,
+        totalTeachers,
+        totalClasses,
+        activeStudents,
+        recentBehaviorNotes,
+        pendingAdmissions,
+        upcomingExams,
+        averageAttendance,
       },
     })
   } catch (err) {

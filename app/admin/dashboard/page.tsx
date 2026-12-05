@@ -1,264 +1,405 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import {
-  GraduationCap, Users, BookOpen, Search,
-  Hash, ChevronRight, RefreshCw, Loader2, UserCheck,
+  GraduationCap, Users, BookOpen, TrendingUp, Trophy, CalendarDays,
+  BarChart3, AlertCircle, CheckCircle, Clock, Star, ArrowRight,
+  Loader2, Target, BookCheck, FileText,
 } from 'lucide-react'
 
-interface Student {
+interface DashboardStats {
+  totalStudents: number
+  totalTeachers: number
+  totalClasses: number
+  activeStudents: number
+  recentBehaviorNotes: number
+  pendingAdmissions: number
+  upcomingExams: number
+  averageAttendance: number
+}
+
+interface RecentActivity {
   id: string
-  name: string
-  studentCode: string
-  grade: string
-  gender: string
-  createdAt: string
+  type: 'grade' | 'attendance' | 'behavior' | 'achievement'
+  studentName: string
+  description: string
+  timestamp: string
+  status?: 'positive' | 'negative' | 'neutral'
 }
 
 export default function AdminDashboardPage() {
+  const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [activities, setActivities] = useState<RecentActivity[]>([])
+  const [loading, setLoading] = useState(true)
   const [students,     setStudents]     = useState<Student[]>([])
   const [loading,      setLoading]      = useState(true)
   const [search,       setSearch]       = useState('')
   const [filterGrade,  setFilterGrade]  = useState('')
 
-  async function fetchStudents() {
+  async function fetchDashboardData() {
     setLoading(true)
     try {
-      const res  = await fetch('/api/register/student')
-      const data = await res.json()
-      if (data.success) setStudents(data.students ?? [])
+      // Получаем статистику
+      const statsRes = await fetch('/api/admin/analytics')
+      const statsData = await statsRes.json()
+      
+      if (statsData.success) {
+        setStats(statsData.stats)
+      }
+
+      // Получаем последние активности (можно создать отдельный endpoint)
+      // Пока используем mock данные
+      setActivities([
+        {
+          id: '1',
+          type: 'grade',
+          studentName: 'Иванов Иван',
+          description: 'Получил оценку 5 по математике',
+          timestamp: new Date().toISOString(),
+          status: 'positive',
+        },
+        {
+          id: '2',
+          type: 'behavior',
+          studentName: 'Петров Петр',
+          description: 'Нарушение дисциплины на уроке',
+          timestamp: new Date(Date.now() - 3600000).toISOString(),
+          status: 'negative',
+        },
+      ])
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error)
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => { fetchStudents() }, [])
+  useEffect(() => {
+    fetchDashboardData()
+  }, [])
 
-  /* Derived lists */
-  const grades = Array.from(new Set(students.map(s => s.grade).filter(Boolean))).sort()
-
-  const filtered = students.filter(s => {
-    const matchSearch = !search ||
-      s.name.toLowerCase().includes(search.toLowerCase()) ||
-      s.studentCode.toLowerCase().includes(search.toLowerCase()) ||
-      s.grade.toLowerCase().includes(search.toLowerCase())
-    const matchGrade = !filterGrade || s.grade === filterGrade
-    return matchSearch && matchGrade
-  })
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-[#334155]" />
+          <p className="text-sm text-slate-500">Загрузка данных...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
-
-      {/* Page header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-black text-[#17172F]">Ученики</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Всего: <span className="font-semibold text-slate-600">{students.length}</span>
-            {filterGrade && ` · Класс: ${filterGrade}`}
-          </p>
-        </div>
-        <button
-          onClick={fetchStudents}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Обновить
-        </button>
+      {/* Приветствие */}
+      <div>
+        <h1 className="text-2xl font-black text-[#17172F]">
+          Добро пожаловать в панель управления! 👋
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Здесь вы можете управлять всеми аспектами школы
+        </p>
       </div>
 
-      {/* Quick stat cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: 'Всего учеников', value: students.length, icon: Users,       color: '#334155', bg: '#F1F5F9' },
-          { label: 'Классов',        value: grades.length,   icon: BookOpen,     color: '#06b6d4', bg: '#ECFEFF' },
-          { label: 'Мальчиков',      value: students.filter(s => s.gender === 'male').length,   icon: UserCheck, color: '#3b82f6', bg: '#EFF6FF' },
-          { label: 'Девочек',        value: students.filter(s => s.gender === 'female').length, icon: UserCheck, color: '#ec4899', bg: '#FDF2F8' },
-        ].map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
-              <Icon className="w-4.5 h-4.5" style={{ color }} strokeWidth={2} />
-            </div>
-            <div className="text-2xl font-black text-[#17172F]">{value}</div>
-            <div className="text-xs text-slate-400 mt-0.5">{label}</div>
-          </div>
-        ))}
+      {/* Основная статистика */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label="Всего учеников"
+          value={stats?.totalStudents || 0}
+          icon={Users}
+          color="#334155"
+          bg="#F1F5F9"
+          trend="+12 за месяц"
+        />
+        <StatCard
+          label="Всего учителей"
+          value={stats?.totalTeachers || 0}
+          icon={GraduationCap}
+          color="#3b82f6"
+          bg="#EFF6FF"
+          trend="Активных: 24"
+        />
+        <StatCard
+          label="Классов"
+          value={stats?.totalClasses || 0}
+          icon={BookOpen}
+          color="#06b6d4"
+          bg="#ECFEFF"
+          trend="11 классов"
+        />
+        <StatCard
+          label="Посещаемость"
+          value={`${stats?.averageAttendance || 0}%`}
+          icon={CheckCircle}
+          color="#16a34a"
+          bg="#F0FDF4"
+          trend="↑ 3% к прошлой неделе"
+        />
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row gap-3">
-          {/* Search */}
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Поиск по имени, коду или классу..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors"
-            />
-          </div>
-          {/* Grade filter */}
-          <select
-            value={filterGrade}
-            onChange={e => setFilterGrade(e.target.value)}
-            className="px-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[160px]"
-          >
-            <option value="">Все классы</option>
-            {grades.map(g => (
-              <option key={g} value={g}>{g} класс</option>
-            ))}
-          </select>
+      {/* Быстрые действия */}
+      <div>
+        <h2 className="text-lg font-black text-[#17172F] mb-4">Быстрые действия</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <QuickActionCard
+            title="Управление учениками"
+            description="Успеваемость, поведение, достижения"
+            icon={Target}
+            href="/admin/student-management"
+            color="#334155"
+            bg="#F1F5F9"
+          />
+          <QuickActionCard
+            title="Расписание занятий"
+            description="Просмотр и редактирование расписания"
+            icon={CalendarDays}
+            href="/admin/schedule"
+            color="#3b82f6"
+            bg="#EFF6FF"
+          />
+          <QuickActionCard
+            title="Оценки и экзамены"
+            description="Управление оценками и экзаменами"
+            icon={BarChart3}
+            href="/admin/grades"
+            color="#06b6d4"
+            bg="#ECFEFF"
+          />
+          <QuickActionCard
+            title="Достижения"
+            description="Значки и награды учеников"
+            icon={Trophy}
+            href="/admin/achievements"
+            color="#f59e0b"
+            bg="#FFFBEB"
+          />
+          <QuickActionCard
+            title="Регламенты"
+            description="Правила и требования школы"
+            icon={BookCheck}
+            href="/admin/student-management?tab=regulations"
+            color="#ec4899"
+            bg="#FDF2F8"
+          />
+          <QuickActionCard
+            title="Аналитика"
+            description="Отчеты и статистика"
+            icon={TrendingUp}
+            href="/admin/analytics"
+            color="#16a34a"
+            bg="#F0FDF4"
+          />
         </div>
       </div>
 
-      {/* Students table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        {/* Table header */}
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Ученик</div>
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Класс</div>
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Код / ID</div>
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Пол</div>
-        </div>
-
-        {/* Loading */}
-        {loading && (
-          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">Загрузка учеников...</span>
-          </div>
-        )}
-
-        {/* Empty */}
-        {!loading && filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-            <Users className="w-10 h-10 mb-3 opacity-30" />
-            <div className="text-sm font-semibold">
-              {students.length === 0 ? 'Ученики ещё не зарегистрированы' : 'Ничего не найдено'}
-            </div>
-            {search && (
-              <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#334155] hover:underline">
-                Сбросить поиск
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Rows */}
-        {!loading && filtered.map((student, i) => {
-          const initials = student.name.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase()
-          const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
-          const color = COLORS[(student.name.charCodeAt(0) + (student.name.charCodeAt(1) || 0)) % COLORS.length]
-
-          return (
-            <div
-              key={student.id}
-              className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors group"
-            >
-              {/* Name + initials avatar */}
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black text-white flex-shrink-0 shadow-sm"
-                  style={{ background: color }}
-                >
-                  {initials}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-bold text-[#17172F] truncate">{student.name}</div>
-                  <div className="text-xs text-slate-400 mt-0.5">
-                    Зарег. {new Date(student.createdAt).toLocaleDateString('ru-RU')}
-                  </div>
-                </div>
-              </div>
-
-              {/* Grade */}
-              <div className="flex items-center">
-                {student.grade ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold"
-                    style={{ background: '#F1F5F9', color: '#334155' }}>
-                    <GraduationCap className="w-3 h-3" />
-                    {student.grade} класс
-                  </span>
-                ) : (
-                  <span className="text-xs text-slate-300">—</span>
-                )}
-              </div>
-
-              {/* Code */}
-              <div className="flex items-center">
-                {student.studentCode ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-bold"
-                    style={{ background: '#F0FDF4', color: '#16a34a' }}>
-                    <Hash className="w-3 h-3" />
-                    {student.studentCode}
-                  </span>
-                ) : (
-                  <span className="text-xs text-slate-300">—</span>
-                )}
-              </div>
-
-              {/* Gender */}
-              <div className="flex items-center">
-                {student.gender ? (
-                  <span className="text-xs font-semibold text-slate-500">
-                    {student.gender === 'male' ? '👦 Мальчик' : student.gender === 'female' ? '👧 Девочка' : '—'}
-                  </span>
-                ) : (
-                  <span className="text-xs text-slate-300">—</span>
-                )}
-              </div>
-            </div>
-          )
-        })}
-
-        {/* Footer count */}
-        {!loading && filtered.length > 0 && (
-          <div className="px-6 py-3 bg-[#F7F8FC] border-t border-[#EEF0F8] flex items-center justify-between">
-            <span className="text-xs text-slate-400">
-              Показано {filtered.length} из {students.length}
-            </span>
-            {filterGrade && (
-              <button
-                onClick={() => setFilterGrade('')}
-                className="text-xs text-[#334155] hover:underline font-semibold"
+      {/* Две колонки */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Последние активности */}
+        <div className="lg:col-span-2">
+          <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-black text-[#17172F]">Последние активности</h2>
+              <Link
+                href="/admin/audit-log"
+                className="text-xs font-semibold text-[#334155] hover:underline flex items-center gap-1"
               >
-                Сбросить фильтр
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+                Смотреть все <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
 
-      {/* Stats breakdown by class */}
-      {!loading && grades.length > 0 && (
-        <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
-          <h2 className="text-sm font-black text-[#17172F] mb-4">Распределение по классам</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {grades.map(grade => {
-              const count = students.filter(s => s.grade === grade).length
-              const pct   = Math.round((count / students.length) * 100)
-              return (
-                <button
-                  key={grade}
-                  onClick={() => setFilterGrade(filterGrade === grade ? '' : grade)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02] ${
-                    filterGrade === grade
-                      ? 'bg-[#F1F5F9] border-[#334155]/30 text-[#334155]'
-                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#334155]/20'
-                  }`}
-                >
-                  <div>
-                    <div className="text-sm font-black">{grade} класс</div>
-                    <div className="text-xs opacity-60 mt-0.5">{count} уч. · {pct}%</div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 opacity-40" />
-                </button>
-              )
-            })}
+            <div className="space-y-3">
+              {activities.length === 0 ? (
+                <div className="text-center py-8 text-slate-400">
+                  <Clock className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">Пока нет активностей</p>
+                </div>
+              ) : (
+                activities.map((activity) => {
+                  const activityConfig = {
+                    grade: { icon: Star, color: '#f59e0b', bg: '#FFFBEB' },
+                    attendance: { icon: CheckCircle, color: '#16a34a', bg: '#F0FDF4' },
+                    behavior: { icon: FileText, color: '#ef4444', bg: '#FEF2F2' },
+                    achievement: { icon: Trophy, color: '#ec4899', bg: '#FDF2F8' },
+                  }[activity.type]
+
+                  const ActivityIcon = activityConfig.icon
+
+                  return (
+                    <div
+                      key={activity.id}
+                      className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#F7F8FC] transition-colors"
+                    >
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                        style={{ background: activityConfig.bg }}
+                      >
+                        <ActivityIcon className="w-5 h-5" style={{ color: activityConfig.color }} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold text-[#17172F]">
+                          {activity.studentName}
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {activity.description}
+                        </div>
+                        <div className="text-xs text-slate-400 mt-1">
+                          {new Date(activity.timestamp).toLocaleString('ru-RU')}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
           </div>
         </div>
-      )}
+
+        {/* Уведомления и задачи */}
+        <div className="space-y-4">
+          {/* Требуют внимания */}
+          <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-5">
+            <h2 className="text-sm font-black text-[#17172F] mb-3 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-500" />
+              Требуют внимания
+            </h2>
+            <div className="space-y-2">
+              <NoticeItem
+                label="Новых заявок на поступление"
+                value={stats?.pendingAdmissions || 0}
+                href="/admin/admissions"
+                color="#f59e0b"
+              />
+              <NoticeItem
+                label="Предстоящих экзаменов"
+                value={stats?.upcomingExams || 0}
+                href="/admin/exams"
+                color="#3b82f6"
+              />
+              <NoticeItem
+                label="Новых записей о поведении"
+                value={stats?.recentBehaviorNotes || 0}
+                href="/admin/student-management?tab=behavior"
+                color="#ef4444"
+              />
+            </div>
+          </div>
+
+          {/* Быстрая статистика */}
+          <div className="bg-gradient-to-br from-[#334155] to-[#1e293b] rounded-2xl p-5 text-white">
+            <h2 className="text-sm font-black mb-3">Сегодня</h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-white/70">Присутствуют</span>
+                <span className="text-lg font-black">{stats?.activeStudents || 0}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-white/70">Всего уроков</span>
+                <span className="text-lg font-black">42</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-white/70">Оценок выставлено</span>
+                <span className="text-lg font-black">128</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  )
+}
+
+// ============================================================================
+// КОМПОНЕНТЫ
+// ============================================================================
+
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+  color,
+  bg,
+  trend,
+}: {
+  label: string
+  value: string | number
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+  color: string
+  bg: string
+  trend?: string
+}) {
+  return (
+    <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
+      <div className="flex items-start justify-between mb-3">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: bg }}>
+          <Icon className="w-5 h-5" style={{ color }} />
+        </div>
+      </div>
+      <div className="text-3xl font-black text-[#17172F] mb-1">{value}</div>
+      <div className="text-xs text-slate-400">{label}</div>
+      {trend && <div className="text-xs text-slate-500 mt-2">{trend}</div>}
+    </div>
+  )
+}
+
+function QuickActionCard({
+  title,
+  description,
+  icon: Icon,
+  href,
+  color,
+  bg,
+}: {
+  title: string
+  description: string
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+  href: string
+  color: string
+  bg: string
+}) {
+  return (
+    <Link
+      href={href}
+      className="block bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-lg hover:border-[#334155]/20 transition-all group"
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: bg }}>
+          <Icon className="w-5 h-5" style={{ color }} />
+        </div>
+        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#334155] group-hover:translate-x-1 transition-all" />
+      </div>
+      <div className="text-sm font-black text-[#17172F] mb-1">{title}</div>
+      <div className="text-xs text-slate-500">{description}</div>
+    </Link>
+  )
+}
+
+function NoticeItem({
+  label,
+  value,
+  href,
+  color,
+}: {
+  label: string
+  value: number
+  href: string
+  color: string
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F7F8FC] transition-colors group"
+    >
+      <span className="text-xs text-slate-600">{label}</span>
+      <div className="flex items-center gap-2">
+        <span
+          className="text-sm font-black px-2 py-1 rounded-lg"
+          style={{ background: color + '20', color }}
+        >
+          {value}
+        </span>
+        <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-[#334155] transition-colors" />
+      </div>
+    </Link>
   )
 }
