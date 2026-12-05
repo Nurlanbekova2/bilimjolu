@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { LOCALES, hasLocale } from '../i18n/dictionaries'
 import type { Locale } from '../i18n/config'
 import LocaleDocumentMeta from './LocaleDocumentMeta'
+import FloatingAIChat from '../components/FloatingAIChat'
 
 const localeMetadata: Record<Locale, { title: string; description: string }> = {
   ru: {
@@ -36,6 +37,13 @@ async function LocaleMeta({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) {
   return <LocaleDocumentMeta lang={lang} title={localeMetadata[lang].title} />
 }
 
+async function FloatingChat({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) {
+  const { lang } = await params
+  if (!hasLocale(lang)) return null
+
+  return <FloatingAIChat locale={lang} />
+}
+
 export default function LangLayout({
   children,
   params,
@@ -46,6 +54,9 @@ export default function LangLayout({
         <LocaleMeta params={params} />
       </Suspense>
       {children}
+      <Suspense fallback={null}>
+        <FloatingChat params={params} />
+      </Suspense>
     </>
   )
 }

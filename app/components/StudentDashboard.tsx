@@ -428,7 +428,7 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
     <aside className={`db-sidebar flex flex-col ${mobile ? 'w-full' : 'w-[220px] min-w-[220px]'}`}>
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
+      <div className="flex items-center gap-3 px-5 py-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
         <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl"
           style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>📘</div>
         <div>

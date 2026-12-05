@@ -955,7 +955,7 @@ html {
 .db-sidebar {
   height: 100%;
   background: linear-gradient(180deg, #13131f 0%, #0f0f1a 100%);
-  border-right: 1px solid rgba(255,255,255,0.05);
+  border-right: 1px solid rgba(255,255,255,0.08);
   overflow-y: auto;
 }
 
@@ -1004,7 +1004,14 @@ html {
 .db-header {
   background: rgba(15,15,26,0.92);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-left: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 1023px) {
+  .db-header {
+    border-left: none;
+  }
 }
 
 /* ── Cards ────────────────────────────────────────────────────────────── */

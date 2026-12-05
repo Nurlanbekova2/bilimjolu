@@ -116,6 +116,16 @@ const T = {
     },
     badges:{ title:'Значки', earned:'Получено' },
     theme:{ dark:'Тёмная тема', light:'Светлая тема' },
+    ai: {
+      title: 'AI Помощник',
+      subtitle: 'Bilimjolu · Gemini',
+      suggestions: [
+        'Расскажи о программе обучения',
+        'Какие кружки и секции есть в школе?',
+        'Как записаться в школу?',
+        'Объясни квадратное уравнение простыми словами',
+      ],
+    },
   },
   kg: {
     appSub: 'Жеке мектеп',
@@ -163,6 +173,16 @@ const T = {
     },
     badges:{ title:'Белгилер', earned:'Алынды' },
     theme:{ dark:'Күңүрт тема', light:'Жарык тема' },
+    ai: {
+      title: 'AI Жардамчысы',
+      subtitle: 'Bilimjolu · Gemini',
+      suggestions: [
+        'Окутуу программасы жөнүндө айтып бер',
+        'Мектепте кандай үгүттөр жана секциялар бар?',
+        'Мектепке кантип жазылууга болот?',
+        'Квадраттык теңдемени жөнөкөй түшүндүр',
+      ],
+    },
   },
   en: {
     appSub: 'Private School',
@@ -210,6 +230,16 @@ const T = {
     },
     badges:{ title:'Badges', earned:'Earned' },
     theme:{ dark:'Dark theme', light:'Light theme' },
+    ai: {
+      title: 'AI Assistant',
+      subtitle: 'Bilimjolu · Gemini',
+      suggestions: [
+        'Tell me about the curriculum',
+        'What clubs and activities are available?',
+        'How can I enroll in the school?',
+        'Explain quadratic equations in simple terms',
+      ],
+    },
   },
 } as const
 
@@ -294,31 +324,65 @@ function FloatingAI({ onOpen }: { onOpen: () => void }) {
    AI MODAL
 ══════════════════════════════════════════════════════ */
 function AIChatModal({ lang, onClose, th }: { lang: Locale; onClose: () => void; th: typeof THEME['dark'] }) {
+  const t = T[lang].ai
+  const [inputValue, setInputValue] = useState('')
+  
+  const handleSuggestionClick = (suggestion: string) => {
+    setInputValue(suggestion)
+    // Focus on input after selecting suggestion
+    setTimeout(() => {
+      const input = document.querySelector('[data-ai-input]') as HTMLInputElement
+      if (input) input.focus()
+    }, 100)
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}/>
-      <div className="relative z-10 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
+      <div className="relative z-10 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl"
         style={{ background: th.sidebar, border: `1px solid ${th.cardBorder}` }}>
-        <div className="flex items-center justify-between px-5 py-4"
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4"
           style={{ borderBottom: `1px solid ${th.divider}` }}>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
               style={{ background: th.accentGrad }}>
-              <Star className="w-4 h-4 text-white fill-white"/>
+              <Star className="w-5 h-5 text-white fill-white"/>
             </div>
             <div>
-              <div className="text-sm font-black" style={{ color: th.text }}>AI Помощник</div>
-              <div className="text-[9px]" style={{ color: th.muted }}>Bilimjolu · Gemini</div>
+              <div className="text-base font-black" style={{ color: th.text }}>{t.title}</div>
+              <div className="text-xs" style={{ color: th.muted }}>{t.subtitle}</div>
             </div>
           </div>
           <button onClick={onClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors hover:bg-white/10">
-            <X className="w-4 h-4" style={{ color: th.muted }}/>
+            className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-white/10">
+            <X className="w-5 h-5" style={{ color: th.muted }}/>
           </button>
         </div>
-        <div style={{ height: 420 }}>
-          <AIChat locale={lang}/>
+
+        {/* Quick suggestions */}
+        <div className="px-6 py-4" style={{ borderBottom: `1px solid ${th.divider}` }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {t.suggestions.map((suggestion, index) => (
+              <button
+                key={index}
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="text-left px-4 py-3 rounded-xl text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+                style={{ 
+                  background: th.cardBg,
+                  color: th.text,
+                  border: `1px solid ${th.cardBorder}`
+                }}>
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Chat content */}
+        <div style={{ height: 450 }}>
+          <AIChat locale={lang} />
         </div>
       </div>
     </div>

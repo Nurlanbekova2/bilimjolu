@@ -28,6 +28,7 @@ const COPY: Record<Locale, {
   inputLabel: string
   placeholder: string
   sendLabel: string
+  suggestions: string[]
 }> = {
   ru: {
     welcome: 'Здравствуйте! Я Bilim AI на базе Google Gemini. Задайте любой учебный вопрос.',
@@ -40,6 +41,12 @@ const COPY: Record<Locale, {
     inputLabel: 'Вопрос Bilim AI',
     placeholder: 'Задайте вопрос Bilim AI...',
     sendLabel: 'Отправить вопрос',
+    suggestions: [
+      'Расскажи о программе обучения',
+      'Какие кружки и секции есть в школе?',
+      'Как записаться в школу?',
+      'Объясни квадратное уравнение простыми словами',
+    ],
   },
   kg: {
     welcome: 'Саламатсызбы! Мен Google Gemini негизиндеги Bilim AI жардамчысымын. Каалаган окуу суроосун бериңиз.',
@@ -52,6 +59,12 @@ const COPY: Record<Locale, {
     inputLabel: 'Bilim AI үчүн суроо',
     placeholder: 'Bilim AIга суроо бериңиз...',
     sendLabel: 'Суроону жөнөтүү',
+    suggestions: [
+      'Окутуу программасы жөнүндө айтып бер',
+      'Мектепте кандай үгүттөр жана секциялар бар?',
+      'Мектепке кантип жазылууга болот?',
+      'Квадраттык теңдемени жөнөкөй түшүндүр',
+    ],
   },
   en: {
     welcome: 'Hello! I am Bilim AI powered by Google Gemini. Ask me any learning question.',
@@ -64,6 +77,12 @@ const COPY: Record<Locale, {
     inputLabel: 'Question for Bilim AI',
     placeholder: 'Ask Bilim AI a question...',
     sendLabel: 'Send question',
+    suggestions: [
+      'Tell me about the curriculum',
+      'What clubs and activities are available?',
+      'How can I enroll in the school?',
+      'Explain quadratic equations in simple terms',
+    ],
   },
 }
 
@@ -164,6 +183,26 @@ export default function AIChat({ locale }: { locale: Locale }) {
             </div>
           </div>
         ))}
+        
+        {/* Quick suggestions - shown only when no user messages yet */}
+        {messages.length === 1 && !loading && (
+          <div className="space-y-2 mt-4">
+            {t.suggestions.map((suggestion, index) => (
+              <button
+                key={index}
+                onClick={() => setQuestion(suggestion)}
+                className="w-full text-left px-4 py-3 rounded-xl text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+                style={{ 
+                  background: 'rgba(59, 130, 246, 0.08)', 
+                  color: P.blue,
+                  border: '1px solid rgba(59, 130, 246, 0.2)'
+                }}>
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
+        
         {loading && (
           <div className="flex justify-start">
             <div className="px-4 py-3 rounded-2xl" style={{ background:'rgba(0,0,0,0.05)' }}>
