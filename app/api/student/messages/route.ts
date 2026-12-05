@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
 // GET - Load messages from student notes
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await auth()
     if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, message: 'Not authenticated' },
@@ -14,9 +13,11 @@ export async function GET(req: NextRequest) {
       )
     }
 
-    // Find student by email
+    // Find student by email in notes JSON field
     const student = await prisma.student.findFirst({
-      where: { studentEmail: session.user.email },
+      where: { 
+        notes: { contains: `"studentEmail":${JSON.stringify(session.user.email)}` }
+      },
       select: { notes: true }
     })
 
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
 // PATCH - Mark message as read
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await auth()
     if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, message: 'Not authenticated' },
@@ -62,9 +63,11 @@ export async function PATCH(req: NextRequest) {
 
     const { messageId } = await req.json()
 
-    // Find student by email
+    // Find student by email in notes JSON field
     const student = await prisma.student.findFirst({
-      where: { studentEmail: session.user.email },
+      where: {
+        notes: { contains: `"studentEmail":${JSON.stringify(session.user.email)}` }
+      },
       select: { id: true, notes: true }
     })
 
