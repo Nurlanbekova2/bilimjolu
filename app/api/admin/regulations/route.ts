@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { prisma } from '@/lib/prisma'
 
 // Временная таблица для регламентов (можно позже добавить в schema.prisma)
 // Пока используем хранилище в памяти как пример
