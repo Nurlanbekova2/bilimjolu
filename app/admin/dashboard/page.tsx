@@ -32,10 +32,6 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [activities, setActivities] = useState<RecentActivity[]>([])
   const [loading, setLoading] = useState(true)
-  const [students,     setStudents]     = useState<Student[]>([])
-  const [loading,      setLoading]      = useState(true)
-  const [search,       setSearch]       = useState('')
-  const [filterGrade,  setFilterGrade]  = useState('')
 
   async function fetchDashboardData() {
     setLoading(true)
