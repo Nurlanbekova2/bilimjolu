@@ -471,18 +471,99 @@ function BehaviorTab() {
 function AchievementsTab() {
   const [badges, setBadges] = useState<Badge[]>([])
   const [loading, setLoading] = useState(true)
+  const [showAwardModal, setShowAwardModal] = useState(false)
+  const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null)
+  const [classes, setClasses] = useState<{ id: string; name: string; studentCount?: number }[]>([])
+  const [selectedClass, setSelectedClass] = useState('')
+  const [students, setStudents] = useState<Student[]>([])
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([])
+  const [awardNote, setAwardNote] = useState('')
+  const [awarding, setAwarding] = useState(false)
 
   useEffect(() => {
     fetch('/api/admin/badges').then(r => r.json())
       .then(d => setBadges(d.badges ?? []))
       .finally(() => setLoading(false))
+    
+    fetch('/api/admin/classes').then(r => r.json())
+      .then(d => setClasses(d.classes ?? []))
   }, [])
+
+  async function loadClassStudents(classId: string) {
+    if (!classId) {
+      setStudents([])
+      return
+    }
+    const res = await fetch(`/api/admin/students?classId=${classId}`)
+    const data = await res.json()
+    if (data.success) {
+      setStudents(data.students || [])
+    }
+  }
+
+  function openAwardModal(badge: Badge) {
+    setSelectedBadge(badge)
+    setSelectedClass('')
+    setSelectedStudents([])
+    setAwardNote('')
+    setStudents([])
+    setShowAwardModal(true)
+  }
+
+  function toggleStudent(studentId: string) {
+    setSelectedStudents(prev => 
+      prev.includes(studentId) 
+        ? prev.filter(id => id !== studentId)
+        : [...prev, studentId]
+    )
+  }
+
+  function toggleAllStudents() {
+    if (selectedStudents.length === students.length) {
+      setSelectedStudents([])
+    } else {
+      setSelectedStudents(students.map(s => s.id))
+    }
+  }
+
+  async function awardBadges() {
+    if (!selectedBadge || selectedStudents.length === 0) return
+    
+    setAwarding(true)
+    try {
+      const promises = selectedStudents.map(studentId =>
+        fetch('/api/admin/badges/awards', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            badgeId: selectedBadge.id,
+            studentId,
+            note: awardNote || null,
+          }),
+        })
+      )
+      
+      await Promise.all(promises)
+      alert(`Значок выдан ${selectedStudents.length} ученикам!`)
+      setShowAwardModal(false)
+      
+      // Обновляем список значков
+      const res = await fetch('/api/admin/badges')
+      const data = await res.json()
+      setBadges(data.badges ?? [])
+    } catch (error) {
+      console.error('Error awarding badges:', error)
+      alert('Ошибка при выдаче значков')
+    } finally {
+      setAwarding(false)
+    }
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">
-          Управление значками и наградами происходит в разделе{' '}
+          Выдавайте значки ученикам по классам. Подробное управление в разделе{' '}
           <a href="/admin/achievements" className="font-semibold text-[#334155] hover:underline">
             Достижения
           </a>
@@ -526,6 +607,13 @@ function AchievementsTab() {
                 <div className="text-xs text-slate-400">Выдано</div>
                 <div className="text-sm font-bold text-[#17172F]">{badge.awardedCount}</div>
               </div>
+              <button
+                onClick={() => openAwardModal(badge)}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-[#334155] text-white hover:bg-[#1e293b] transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                Выдать по классу
+              </button>
               {badge.isActive ? (
                 <span className="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: '#F0FDF4', color: '#16a34a' }}>
                   Активен
@@ -539,6 +627,126 @@ function AchievementsTab() {
           </div>
         ))}
       </div>
+
+      {/* Модальное окно для выдачи значков */}
+      {showAwardModal && selectedBadge && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${selectedBadge.color}18` }}>
+                  <BadgeIcon icon={selectedBadge.icon} className="w-5 h-5" style={{ color: selectedBadge.color }} />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-[#17172F]">Выдать значок: {selectedBadge.name.ru}</h2>
+                  <p className="text-sm text-slate-500">Выберите класс и учеников</p>
+                </div>
+              </div>
+              <button onClick={() => setShowAwardModal(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Выбор класса */}
+            <div className="mb-4">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Выберите класс</label>
+              <div className="relative">
+                <select
+                  value={selectedClass}
+                  onChange={(e) => {
+                    setSelectedClass(e.target.value)
+                    setSelectedStudents([])
+                    loadClassStudents(e.target.value)
+                  }}
+                  className={`${inputCls} appearance-none pr-8`}
+                >
+                  <option value="">-- Выберите класс --</option>
+                  {classes.map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Список учеников */}
+            {selectedClass && students.length > 0 && (
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-semibold text-slate-700">
+                    Выберите учеников ({selectedStudents.length} из {students.length})
+                  </label>
+                  <button
+                    onClick={toggleAllStudents}
+                    className="text-xs font-semibold text-[#334155] hover:underline"
+                  >
+                    {selectedStudents.length === students.length ? 'Снять все' : 'Выбрать всех'}
+                  </button>
+                </div>
+                <div className="border border-[#EEF0F8] rounded-xl max-h-64 overflow-y-auto">
+                  {students.map(student => (
+                    <label
+                      key={student.id}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-[#F7F8FC] cursor-pointer border-b border-[#F7F8FC] last:border-0"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedStudents.includes(student.id)}
+                        onChange={() => toggleStudent(student.id)}
+                        className="w-4 h-4"
+                      />
+                      <span className="text-sm font-medium text-slate-700">{student.name}</span>
+                      {student.studentCode && (
+                        <span className="text-xs text-slate-400">· {student.studentCode}</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedClass && students.length === 0 && (
+              <div className="text-center py-8 text-slate-400">
+                <Users className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                <p className="text-sm">В этом классе пока нет учеников</p>
+              </div>
+            )}
+
+            {/* Комментарий */}
+            {selectedStudents.length > 0 && (
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Комментарий (необязательно)</label>
+                <textarea
+                  value={awardNote}
+                  onChange={e => setAwardNote(e.target.value)}
+                  placeholder="Например: За отличную учебу в этой четверти"
+                  rows={3}
+                  maxLength={500}
+                  className={inputCls}
+                />
+              </div>
+            )}
+
+            {/* Кнопки */}
+            <div className="flex gap-3">
+              <button
+                onClick={awardBadges}
+                disabled={awarding || selectedStudents.length === 0}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {awarding && <Loader2 className="w-4 h-4 animate-spin" />}
+                {awarding ? 'Выдача...' : `Выдать ${selectedStudents.length} ученикам`}
+              </button>
+              <button
+                onClick={() => setShowAwardModal(false)}
+                className="px-6 py-3 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
