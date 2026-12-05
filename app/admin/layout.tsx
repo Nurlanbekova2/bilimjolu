@@ -20,7 +20,7 @@ const MENU = [
     section: 'Главная',
     items: [
       { icon: LayoutDashboard, label: 'Дашборд',       href: '/admin/dashboard' },
-      { icon: Users,           label: 'Управление',    href: '/admin' },
+      { icon: Users,           label: 'Управление',    href: '/admin/student-management' },
     ],
   },
   {
@@ -200,7 +200,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
   // Derive page title from pathname
   const segment = pathname.split('/').pop() ?? 'dashboard'
   const TITLES: Record<string, string> = {
-    admin: 'Управление учениками', dashboard: 'Главная панель', students: 'Ученики', parents: 'Родители',
+    admin: 'Главная', 'student-management': 'Управление учениками', dashboard: 'Главная панель', students: 'Ученики', parents: 'Родители',
     teachers: 'Учителя', employees: 'Сотрудники', classes: 'Классы',
     subjects: 'Предметы', 'academic-years': 'Учебные годы', schedule: 'Расписание',
     attendance: 'Посещаемость', grades: 'Оценки', exams: 'Экзамены',
@@ -209,7 +209,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
     expenses: 'Расходы', announcements: 'Объявления', news: 'Новости',
     events: 'Мероприятия', messages: 'Сообщения', analytics: 'Аналитика',
     reports: 'Отчёты', roles: 'Роли и права', settings: 'Настройки',
-    'audit-log': 'Журнал действий',
+    'audit-log': 'Журнал действий', library: 'Библиотека', achievements: 'Достижения',
   }
 
   return (

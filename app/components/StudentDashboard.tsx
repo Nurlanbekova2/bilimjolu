@@ -69,7 +69,7 @@ const T = {
     nav: {
       home: 'Home', path: 'My Path', progress: 'Progress',
       schedule: 'Schedule', library: 'Library', news: 'News',
-      achievements: 'Information', map: 'School Map',
+      achievements: 'Achievements', map: 'School Map',
       profile: 'Profile', settings: 'Settings',
     },
     hero: { title: 'Welcome to Bilimjolu!', sub: 'Learn. Grow. Achieve more!', cta: 'My Path' },
@@ -89,7 +89,7 @@ const SUBJECT_DATA = [
   {
     code: 'physics', emoji: '⚛️',
     names:  { ru: 'Физика',           kg: 'Физика',       en: 'Physics'     },
-    subs:   { ru: 'Открой законы Вселенной', kg: 'Ааламдын мыйзамдарын ач', en: 'Discover the Universe' },
+    subs:   { ru: 'Открой законы Вселенной', kg: 'Ааламдын мыйзамдарын ач', en: 'Discover the laws of the Universe' },
     grad: 'linear-gradient(145deg,#1a1a6e 0%,#4a1a8e 50%,#8b2fc9 100%)',
     glow: 'rgba(139,47,201,0.5)',
     icon: (
@@ -105,7 +105,7 @@ const SUBJECT_DATA = [
   {
     code: 'chemistry', emoji: '⚗️',
     names:  { ru: 'Химия',            kg: 'Химия',        en: 'Chemistry'   },
-    subs:   { ru: 'Изучай вещества и их превращения', kg: 'Заттарды үйрөн', en: 'Study matter' },
+    subs:   { ru: 'Изучай вещества и их превращения', kg: 'Заттарды үйрөн', en: 'Study matter and reactions' },
     grad: 'linear-gradient(145deg,#0d1b4b 0%,#1a4a7a 40%,#1a7a4a 100%)',
     glow: 'rgba(26,122,74,0.5)',
     icon: (
@@ -141,7 +141,7 @@ const SUBJECT_DATA = [
   {
     code: 'biology', emoji: '🧬',
     names:  { ru: 'Биология',         kg: 'Биология',     en: 'Biology'     },
-    subs:   { ru: 'Познай жизнь во всех её формах', kg: 'Жашоону тааны', en: 'Discover life' },
+    subs:   { ru: 'Познай жизнь во всех её формах', kg: 'Жашоону тааны', en: 'Discover life in all forms' },
     grad: 'linear-gradient(145deg,#022c22 0%,#064e3b 50%,#047857 100%)',
     glow: 'rgba(16,185,129,0.5)',
     icon: (

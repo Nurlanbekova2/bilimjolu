@@ -1,0 +1,763 @@
+'use client'
+
+import React, { useEffect, useState, useCallback } from 'react'
+import {
+  Users, Trophy, BookCheck, TrendingUp, Award, Star,
+  ChevronDown, Loader2, Plus, Pencil, Trash2, X, Search,
+  FileText, AlertTriangle, CheckCircle, GraduationCap, Target
+} from 'lucide-react'
+import { BadgeIcon } from '@/components/BadgeIcon'
+
+// ============================================================================
+// ТИПЫ
+// ============================================================================
+
+type L10n = { ru: string; kg?: string; en?: string }
+
+interface Student {
+  id: string
+  name: string
+  studentCode: string
+  class: { id: string; name: string } | null
+}
+
+interface Badge {
+  id: string
+  name: L10n
+  description: L10n | null
+  icon: string
+  color: string
+  isActive: boolean
+  awardedCount: number
+}
+
+interface BehaviorNote {
+  id: string
+  studentId: string
+  category: string
+  title: string
+  description: string | null
+  visibleToParents: boolean
+  createdAt: string
+  student: { id: string; name: string; studentCode: string }
+}
+
+interface GradeStats {
+  studentId: string
+  studentName: string
+  studentCode: string
+  className: string | null
+  averageGrade: number
+  totalGrades: number
+  excellentCount: number
+  goodCount: number
+  satisfactoryCount: number
+  unsatisfactoryCount: number
+}
+
+interface RegulationRule {
+  id: string
+  title: string
+  description: string
+  category: string
+  severity: 'info' | 'warning' | 'critical'
+  isActive: boolean
+  createdAt: string
+}
+
+// ============================================================================
+// КОНСТАНТЫ
+// ============================================================================
+
+const BEHAVIOR_CATEGORIES = [
+  { value: 'positive', label: 'Положительное поведение', color: '#16a34a', bg: '#F0FDF4' },
+  { value: 'negative', label: 'Нарушение', color: '#ef4444', bg: '#FEF2F2' },
+  { value: 'neutral', label: 'Замечание', color: '#f59e0b', bg: '#FFFBEB' },
+]
+
+const REGULATION_CATEGORIES = [
+  { value: 'attendance', label: 'Посещаемость', icon: '📅' },
+  { value: 'behavior', label: 'Поведение', icon: '🤝' },
+  { value: 'uniform', label: 'Форма', icon: '👔' },
+  { value: 'homework', label: 'Домашние задания', icon: '📚' },
+  { value: 'general', label: 'Общие правила', icon: '📋' },
+]
+
+const TAB_ITEMS = [
+  { id: 'performance', label: 'Успеваемость', icon: TrendingUp },
+  { id: 'behavior', label: 'Поведение', icon: FileText },
+  { id: 'achievements', label: 'Достижения', icon: Trophy },
+  { id: 'regulations', label: 'Регламенты', icon: BookCheck },
+]
+
+const inputCls = 'w-full px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40'
+
+// ============================================================================
+// ГЛАВНЫЙ КОМПОНЕНТ
+// ============================================================================
+
+export default function StudentManagementPage() {
+  const [activeTab, setActiveTab] = useState('performance')
+
+  return (
+    <div className="space-y-6">
+      {/* Заголовок */}
+      <div>
+        <h1 className="text-xl font-black text-[#17172F]">Управление учениками</h1>
+        <p className="text-sm text-slate-400 mt-0.5">
+          Успеваемость, поведение, достижения и регламенты
+        </p>
+      </div>
+
+      {/* Вкладки */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-1.5 inline-flex gap-1">
+        {TAB_ITEMS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => setActiveTab(id)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              activeTab === id
+                ? 'bg-[#334155] text-white'
+                : 'text-slate-500 hover:text-[#334155] hover:bg-[#F7F8FC]'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Контент вкладок */}
+      {activeTab === 'performance' && <PerformanceTab />}
+      {activeTab === 'behavior' && <BehaviorTab />}
+      {activeTab === 'achievements' && <AchievementsTab />}
+      {activeTab === 'regulations' && <RegulationsTab />}
+    </div>
+  )
+}
+
+// ============================================================================
+// ВКЛАДКА: УСПЕВАЕМОСТЬ
+// ============================================================================
+
+function PerformanceTab() {
+  const [stats, setStats] = useState<GradeStats[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [filterClass, setFilterClass] = useState('')
+  const [classes, setClasses] = useState<{ id: string; name: string }[]>([])
+
+  useEffect(() => {
+    fetch('/api/admin/classes').then(r => r.json()).then(d => setClasses(d.classes ?? []))
+  }, [])
+
+  const fetchStats = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams()
+      if (search) params.set('search', search)
+      if (filterClass) params.set('classId', filterClass)
+      const res = await fetch(`/api/admin/performance-stats?${params}`)
+      const data = await res.json()
+      if (data.success) setStats(data.stats ?? [])
+    } finally {
+      setLoading(false)
+    }
+  }, [search, filterClass])
+
+  useEffect(() => {
+    fetchStats()
+  }, [fetchStats])
+
+  const filtered = stats.filter(s => {
+    if (search && !s.studentName.toLowerCase().includes(search.toLowerCase()) && !s.studentCode?.includes(search)) {
+      return false
+    }
+    return true
+  })
+
+  return (
+    <div className="space-y-4">
+      {/* Фильтры */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Поиск ученика..."
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40"
+            />
+          </div>
+          <div className="relative">
+            <select
+              value={filterClass}
+              onChange={e => setFilterClass(e.target.value)}
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[150px]"
+            >
+              <option value="">Все классы</option>
+              {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+          </div>
+        </div>
+      </div>
+
+      {/* Статистика */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Отличников" value={filtered.filter(s => s.averageGrade >= 4.5).length} color="#16a34a" bg="#F0FDF4" icon={Star} />
+        <StatCard label="Хорошистов" value={filtered.filter(s => s.averageGrade >= 3.5 && s.averageGrade < 4.5).length} color="#3b82f6" bg="#EFF6FF" icon={TrendingUp} />
+        <StatCard label="Средний балл" value={filtered.length ? (filtered.reduce((sum, s) => sum + s.averageGrade, 0) / filtered.length).toFixed(2) : '—'} color="#f59e0b" bg="#FFFBEB" icon={Target} />
+        <StatCard label="Всего оценок" value={filtered.reduce((sum, s) => sum + s.totalGrades, 0)} color="#334155" bg="#F1F5F9" icon={GraduationCap} />
+      </div>
+
+      {/* Таблица */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+          {['Ученик', 'Класс', 'Средний балл', 'Всего оценок', 'Успеваемость'].map(h => (
+            <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
+          ))}
+        </div>
+
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span className="text-sm">Загрузка...</span>
+          </div>
+        )}
+
+        {!loading && filtered.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <Users className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">Нет данных</div>
+          </div>
+        )}
+
+        {!loading && filtered.map(s => {
+          const performance = s.averageGrade >= 4.5 ? 'excellent' : s.averageGrade >= 3.5 ? 'good' : s.averageGrade >= 3 ? 'satisfactory' : 'unsatisfactory'
+          const performanceConfig = {
+            excellent: { label: 'Отлично', color: '#16a34a', bg: '#F0FDF4' },
+            good: { label: 'Хорошо', color: '#3b82f6', bg: '#EFF6FF' },
+            satisfactory: { label: 'Удовл.', color: '#f59e0b', bg: '#FFFBEB' },
+            unsatisfactory: { label: 'Неудовл.', color: '#ef4444', bg: '#FEF2F2' },
+          }[performance]
+
+          return (
+            <div key={s.studentId} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF]">
+              <div className="flex flex-col justify-center">
+                <div className="text-sm font-bold text-[#17172F]">{s.studentName}</div>
+                <div className="text-xs text-slate-400">{s.studentCode || '—'}</div>
+              </div>
+              <div className="flex items-center text-sm text-slate-600">
+                {s.className || <span className="text-slate-300">—</span>}
+              </div>
+              <div className="flex items-center">
+                <span className="text-lg font-black text-[#17172F]">{s.averageGrade.toFixed(2)}</span>
+              </div>
+              <div className="flex items-center text-sm font-semibold text-slate-500">
+                {s.totalGrades}
+              </div>
+              <div className="flex items-center">
+                <span
+                  className="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold"
+                  style={{ background: performanceConfig.bg, color: performanceConfig.color }}
+                >
+                  {performanceConfig.label}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// ВКЛАДКА: ПОВЕДЕНИЕ
+// ============================================================================
+
+function BehaviorTab() {
+  const [notes, setNotes] = useState<BehaviorNote[]>([])
+  const [students, setStudents] = useState<Student[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [form, setForm] = useState({
+    studentId: '', category: 'neutral', title: '', description: '', visibleToParents: true,
+  })
+  const [saving, setSaving] = useState(false)
+  const [filterCategory, setFilterCategory] = useState('')
+
+  const fetchNotes = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams()
+      if (filterCategory) params.set('category', filterCategory)
+      const res = await fetch(`/api/admin/behavior-notes?${params}`)
+      const data = await res.json()
+      if (data.success) setNotes(data.notes ?? [])
+    } finally {
+      setLoading(false)
+    }
+  }, [filterCategory])
+
+  useEffect(() => {
+    fetchNotes()
+    fetch('/api/admin/students').then(r => r.json()).then(d => setStudents(d.students ?? []))
+  }, [fetchNotes])
+
+  function openNew() {
+    setEditingId(null)
+    setForm({ studentId: '', category: 'neutral', title: '', description: '', visibleToParents: true })
+    setShowForm(true)
+  }
+
+  function openEdit(note: BehaviorNote) {
+    setEditingId(note.id)
+    setForm({
+      studentId: note.studentId,
+      category: note.category,
+      title: note.title,
+      description: note.description || '',
+      visibleToParents: note.visibleToParents,
+    })
+    setShowForm(true)
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      const payload = { ...form, ...(editingId ? { id: editingId } : {}) }
+      const res = await fetch('/api/admin/behavior-notes', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).then(r => r.json())
+      if (!res.success) {
+        alert(res.message ?? 'Ошибка')
+        return
+      }
+      setShowForm(false)
+      fetchNotes()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function remove(id: string) {
+    if (!confirm('Удалить запись о поведении?')) return
+    await fetch(`/api/admin/behavior-notes?id=${id}`, { method: 'DELETE' })
+    fetchNotes()
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Фильтры и кнопка */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative">
+          <select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-white border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[200px]"
+          >
+            <option value="">Все категории</option>
+            {BEHAVIOR_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        </div>
+        <button
+          onClick={openNew}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b]"
+        >
+          <Plus className="w-4 h-4" /> Добавить запись
+        </button>
+      </div>
+
+      {/* Форма */}
+      {showForm && (
+        <form onSubmit={save} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-bold text-[#17172F]">{editingId ? 'Редактировать' : 'Новая запись'}</div>
+            <button type="button" onClick={() => setShowForm(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="relative">
+              <select required value={form.studentId} onChange={e => setForm(f => ({ ...f, studentId: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
+                <option value="">Выберите ученика *</option>
+                {students.map(s => <option key={s.id} value={s.id}>{s.name}{s.class ? ` · ${s.class.name}` : ''}</option>)}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            </div>
+            <div className="relative">
+              <select required value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
+                {BEHAVIOR_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+          <input required placeholder="Заголовок *" maxLength={200} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
+          <textarea placeholder="Описание (необязательно)" maxLength={1000} rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" checked={form.visibleToParents} onChange={e => setForm(f => ({ ...f, visibleToParents: e.target.checked }))} />
+            Видно родителям
+          </label>
+          <button type="submit" disabled={saving} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b] disabled:opacity-60">
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />} Сохранить
+          </button>
+        </form>
+      )}
+
+      {/* Список */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span className="text-sm">Загрузка...</span>
+          </div>
+        )}
+
+        {!loading && notes.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <FileText className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">Записей пока нет</div>
+          </div>
+        )}
+
+        {!loading && notes.map(note => {
+          const cat = BEHAVIOR_CATEGORIES.find(c => c.value === note.category) ?? BEHAVIOR_CATEGORIES[1]
+          return (
+            <div key={note.id} className="flex items-start gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF]">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: cat.bg }}>
+                <FileText className="w-5 h-5" style={{ color: cat.color }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm font-black text-[#17172F]">{note.student.name}</span>
+                  <span className="text-xs text-slate-400">· {note.student.studentCode}</span>
+                  <span className="inline-flex px-2 py-0.5 rounded-lg text-xs font-bold" style={{ background: cat.bg, color: cat.color }}>
+                    {cat.label}
+                  </span>
+                </div>
+                <div className="text-sm font-semibold text-slate-700 mb-1">{note.title}</div>
+                {note.description && <div className="text-xs text-slate-400 line-clamp-2">{note.description}</div>}
+                <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
+                  <span>{new Date(note.createdAt).toLocaleDateString('ru-RU')}</span>
+                  {!note.visibleToParents && <span className="text-amber-600">🔒 Скрыто от родителей</span>}
+                </div>
+              </div>
+              <button onClick={() => openEdit(note)} title="Изменить" className="p-1.5 rounded-lg text-slate-300 hover:text-[#334155] hover:bg-[#F1F5F9]">
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button onClick={() => remove(note.id)} title="Удалить" className="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// ВКЛАДКА: ДОСТИЖЕНИЯ
+// ============================================================================
+
+function AchievementsTab() {
+  const [badges, setBadges] = useState<Badge[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/admin/badges').then(r => r.json())
+      .then(d => setBadges(d.badges ?? []))
+      .finally(() => setLoading(false))
+  }, [])
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">
+          Управление значками и наградами происходит в разделе{' '}
+          <a href="/admin/achievements" className="font-semibold text-[#334155] hover:underline">
+            Достижения
+          </a>
+        </p>
+      </div>
+
+      {/* Краткая статистика */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatCard label="Всего значков" value={badges.length} color="#334155" bg="#F1F5F9" icon={Trophy} />
+        <StatCard label="Активных" value={badges.filter(b => b.isActive).length} color="#16a34a" bg="#F0FDF4" icon={CheckCircle} />
+        <StatCard label="Выдано" value={badges.reduce((sum, b) => sum + b.awardedCount, 0)} color="#3b82f6" bg="#EFF6FF" icon={Award} />
+      </div>
+
+      {/* Список значков */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span className="text-sm">Загрузка...</span>
+          </div>
+        )}
+
+        {!loading && badges.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <Trophy className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">Значков пока нет</div>
+          </div>
+        )}
+
+        {!loading && badges.map(badge => (
+          <div key={badge.id} className="flex items-center gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF]">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: `${badge.color}18` }}>
+              <BadgeIcon icon={badge.icon} className="w-6 h-6" style={{ color: badge.color }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-black text-[#17172F] truncate">{badge.name.ru}</div>
+              <div className="text-xs text-slate-400 truncate">{badge.description?.ru || '—'}</div>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="text-right">
+                <div className="text-xs text-slate-400">Выдано</div>
+                <div className="text-sm font-bold text-[#17172F]">{badge.awardedCount}</div>
+              </div>
+              {badge.isActive ? (
+                <span className="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: '#F0FDF4', color: '#16a34a' }}>
+                  Активен
+                </span>
+              ) : (
+                <span className="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: '#F1F5F9', color: '#64748b' }}>
+                  Неактивен
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// ВКЛАДКА: РЕГЛАМЕНТЫ
+// ============================================================================
+
+function RegulationsTab() {
+  const [rules, setRules] = useState<RegulationRule[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [form, setForm] = useState({
+    title: '', description: '', category: 'general', severity: 'info' as 'info' | 'warning' | 'critical', isActive: true,
+  })
+  const [saving, setSaving] = useState(false)
+  const [filterCategory, setFilterCategory] = useState('')
+
+  const fetchRules = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams()
+      if (filterCategory) params.set('category', filterCategory)
+      const res = await fetch(`/api/admin/regulations?${params}`)
+      const data = await res.json()
+      if (data.success) setRules(data.rules ?? [])
+    } finally {
+      setLoading(false)
+    }
+  }, [filterCategory])
+
+  useEffect(() => {
+    fetchRules()
+  }, [fetchRules])
+
+  function openNew() {
+    setEditingId(null)
+    setForm({ title: '', description: '', category: 'general', severity: 'info', isActive: true })
+    setShowForm(true)
+  }
+
+  function openEdit(rule: RegulationRule) {
+    setEditingId(rule.id)
+    setForm({
+      title: rule.title,
+      description: rule.description,
+      category: rule.category,
+      severity: rule.severity,
+      isActive: rule.isActive,
+    })
+    setShowForm(true)
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      const payload = { ...form, ...(editingId ? { id: editingId } : {}) }
+      const res = await fetch('/api/admin/regulations', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).then(r => r.json())
+      if (!res.success) {
+        alert(res.message ?? 'Ошибка')
+        return
+      }
+      setShowForm(false)
+      fetchRules()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function remove(id: string) {
+    if (!confirm('Удалить регламент?')) return
+    await fetch(`/api/admin/regulations?id=${id}`, { method: 'DELETE' })
+    fetchRules()
+  }
+
+  const severityConfig = {
+    info: { label: 'Информация', color: '#3b82f6', bg: '#EFF6FF', icon: FileText },
+    warning: { label: 'Предупреждение', color: '#f59e0b', bg: '#FFFBEB', icon: AlertTriangle },
+    critical: { label: 'Критично', color: '#ef4444', bg: '#FEF2F2', icon: AlertTriangle },
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Фильтры и кнопка */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative">
+          <select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-white border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[200px]"
+          >
+            <option value="">Все категории</option>
+            {REGULATION_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
+          </select>
+          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        </div>
+        <button
+          onClick={openNew}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b]"
+        >
+          <Plus className="w-4 h-4" /> Добавить регламент
+        </button>
+      </div>
+
+      {/* Форма */}
+      {showForm && (
+        <form onSubmit={save} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-bold text-[#17172F]">{editingId ? 'Редактировать' : 'Новый регламент'}</div>
+            <button type="button" onClick={() => setShowForm(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <input required placeholder="Название регламента *" maxLength={200} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
+          <textarea required placeholder="Описание правила *" maxLength={2000} rows={4} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="relative">
+              <select required value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
+                {REGULATION_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            </div>
+            <div className="relative">
+              <select required value={form.severity} onChange={e => setForm(f => ({ ...f, severity: e.target.value as any }))} className={`${inputCls} appearance-none pr-8`}>
+                <option value="info">Информация</option>
+                <option value="warning">Предупреждение</option>
+                <option value="critical">Критично</option>
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} />
+            Активен
+          </label>
+          <button type="submit" disabled={saving} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b] disabled:opacity-60">
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />} Сохранить
+          </button>
+        </form>
+      )}
+
+      {/* Список */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
+        {loading && (
+          <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span className="text-sm">Загрузка...</span>
+          </div>
+        )}
+
+        {!loading && rules.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <BookCheck className="w-10 h-10 mb-3 opacity-30" />
+            <div className="text-sm font-semibold">Регламентов пока нет</div>
+          </div>
+        )}
+
+        {!loading && rules.map(rule => {
+          const cat = REGULATION_CATEGORIES.find(c => c.value === rule.category) ?? REGULATION_CATEGORIES[4]
+          const sev = severityConfig[rule.severity]
+          const SevIcon = sev.icon
+
+          return (
+            <div key={rule.id} className="flex items-start gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF]">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: sev.bg }}>
+                <SevIcon className="w-5 h-5" style={{ color: sev.color }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm font-black text-[#17172F]">{rule.title}</span>
+                  <span className="inline-flex px-2 py-0.5 rounded-lg text-xs font-bold" style={{ background: sev.bg, color: sev.color }}>
+                    {sev.label}
+                  </span>
+                  <span className="text-xs text-slate-400">{cat.icon} {cat.label}</span>
+                </div>
+                <div className="text-sm text-slate-600 line-clamp-2">{rule.description}</div>
+                <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
+                  <span>{new Date(rule.createdAt).toLocaleDateString('ru-RU')}</span>
+                  {!rule.isActive && <span className="text-red-500">🔴 Неактивен</span>}
+                </div>
+              </div>
+              <button onClick={() => openEdit(rule)} title="Изменить" className="p-1.5 rounded-lg text-slate-300 hover:text-[#334155] hover:bg-[#F1F5F9]">
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button onClick={() => remove(rule.id)} title="Удалить" className="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// КОМПОНЕНТ: КАРТОЧКА СТАТИСТИКИ
+// ============================================================================
+
+function StatCard({ label, value, color, bg, icon: Icon }: {
+  label: string
+  value: string | number
+  color: string
+  bg: string
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number; style?: React.CSSProperties }>
+}) {
+  return (
+    <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
+      <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
+        <Icon className="w-4 h-4" style={{ color }} strokeWidth={2} />
+      </div>
+      <div className="text-2xl font-black text-[#17172F]">{value}</div>
+      <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+    </div>
+  )
+}

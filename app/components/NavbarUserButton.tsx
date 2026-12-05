@@ -10,7 +10,7 @@ type Locale = 'ru' | 'kg' | 'en'
 const COPY: Record<Locale, { dashboard: string; login: string; logout: string }> = {
   ru: { dashboard: 'Мой кабинет', login: 'Войти', logout: 'Выйти' },
   kg: { dashboard: 'Жеке кабинет', login: 'Кирүү', logout: 'Чыгуу' },
-  en: { dashboard: 'My account', login: 'Sign in', logout: 'Sign out' },
+  en: { dashboard: 'My Dashboard', login: 'Sign in', logout: 'Sign out' },
 }
 
 export default function NavbarUserButton({ locale }: { locale: Locale }) {
