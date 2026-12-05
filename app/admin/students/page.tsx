@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import {
   Users, Search, RefreshCw, Loader2, GraduationCap, Hash,
-  Filter, Download, UserX, ChevronDown,
+  Filter, UserX, ChevronDown,
 } from 'lucide-react'
 
 interface Student {
@@ -16,10 +16,12 @@ interface Student {
   gender: string
   status: string
   studentEmail: string
+  class: { id: string; name: string } | null
   createdAt: string
 }
+interface ClassOption { id: string; name: string }
 
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
 function avatarColor(name: string) {
   return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length]
 }
@@ -33,6 +35,28 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('')
   const [filterGrade, setFilterGrade] = useState('')
   const [filterGender, setFilterGender] = useState('')
+  const [classes, setClasses] = useState<ClassOption[]>([])
+  const [savingId, setSavingId] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetch('/api/admin/classes').then(r => r.json()).then(d => setClasses(d.classes ?? []))
+  }, [])
+
+  async function assignClass(studentId: string, classId: string) {
+    setSavingId(studentId)
+    try {
+      const data = await fetch('/api/admin/enrollments', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentId, classId: classId || null }),
+      }).then(r => r.json())
+      if (!data.success) { alert(data.message ?? 'Ошибка'); return }
+      setStudents(list => list.map(st => st.id === studentId
+        ? { ...st, class: classes.find(c => c.id === classId) ?? null }
+        : st))
+    } finally {
+      setSavingId(null)
+    }
+  }
 
   const fetchStudents = useCallback(async () => {
     setLoading(true)
@@ -64,7 +88,7 @@ export default function StudentsPage() {
   }
 
   const stats = [
-    { label: 'Всего учеников',  value: students.length,                                         color: '#7856D9', bg: '#F3EFFF' },
+    { label: 'Всего учеников',  value: students.length,                                         color: '#334155', bg: '#F1F5F9' },
     { label: 'Классов',         value: grades.length,                                            color: '#06b6d4', bg: '#ECFEFF' },
     { label: 'Мальчиков',       value: students.filter(s => s.gender === 'male').length,         color: '#3b82f6', bg: '#EFF6FF' },
     { label: 'Девочек',         value: students.filter(s => s.gender === 'female').length,       color: '#ec4899', bg: '#FDF2F8' },
@@ -83,7 +107,7 @@ export default function StudentsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchStudents}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all"
           >
             <RefreshCw className="w-4 h-4" /> Обновить
           </button>
@@ -113,14 +137,14 @@ export default function StudentsPage() {
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && fetchStudents()}
               placeholder="Поиск по имени, коду..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors"
             />
           </div>
           <div className="relative">
             <select
               value={filterGrade}
               onChange={e => setFilterGrade(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 transition-colors min-w-[150px]"
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[150px]"
             >
               <option value="">Все классы</option>
               {grades.map(g => <option key={g} value={g}>{g} класс</option>)}
@@ -131,7 +155,7 @@ export default function StudentsPage() {
             <select
               value={filterGender}
               onChange={e => setFilterGender(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 transition-colors min-w-[130px]"
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[130px]"
             >
               <option value="">Все</option>
               <option value="male">Мальчики</option>
@@ -141,7 +165,7 @@ export default function StudentsPage() {
           </div>
           <button
             onClick={fetchStudents}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors"
           >
             <Filter className="w-4 h-4" /> Применить
           </button>
@@ -188,12 +212,28 @@ export default function StudentsPage() {
                 <div className="text-xs text-slate-400 truncate">{s.studentEmail || `Зарег. ${new Date(s.createdAt).toLocaleDateString('ru-RU')}`}</div>
               </div>
             </div>
-            <div className="flex items-center">
-              {s.grade
-                ? <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: '#F3EFFF', color: '#7856D9' }}>
-                    <GraduationCap className="w-3 h-3" />{s.grade} кл.
-                  </span>
-                : <span className="text-xs text-slate-300">—</span>}
+            <div className="flex flex-col justify-center gap-0.5 min-w-0">
+              <div className="relative">
+                <select
+                  value={s.class?.id ?? ''}
+                  disabled={savingId === s.id}
+                  onChange={e => assignClass(s.id, e.target.value)}
+                  className="w-full appearance-none pl-2.5 pr-7 py-1.5 rounded-lg text-xs font-bold outline-none border disabled:opacity-50"
+                  style={s.class
+                    ? { background: '#F1F5F9', color: '#334155', borderColor: '#334155' + '33' }
+                    : { background: '#FFFBEB', color: '#92400E', borderColor: '#FDE68A' }}
+                  title="Класс ученика: определяет его расписание и оценки"
+                >
+                  <option value="">Не прикреплён</option>
+                  {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none opacity-60" />
+              </div>
+              {s.grade && (
+                <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                  <GraduationCap className="w-3 h-3" />в анкете: {s.grade} кл.
+                </span>
+              )}
             </div>
             <div className="flex items-center">
               {s.studentCode
@@ -234,8 +274,8 @@ export default function StudentsPage() {
                   onClick={() => setFilterGrade(filterGrade === grade ? '' : grade)}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02] ${
                     filterGrade === grade
-                      ? 'bg-[#F3EFFF] border-[#7856D9]/30 text-[#7856D9]'
-                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#7856D9]/20'
+                      ? 'bg-[#F1F5F9] border-[#334155]/30 text-[#334155]'
+                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#334155]/20'
                   }`}
                 >
                   <div>

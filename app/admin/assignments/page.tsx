@@ -44,7 +44,7 @@ export default function AssignmentsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{assignments.length}</span></p>
         </div>
         <button onClick={fetchAssignments}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -52,7 +52,7 @@ export default function AssignmentsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего заданий',   value: assignments.length,                                       color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего заданий',   value: assignments.length,                                       color: '#334155', bg: '#F1F5F9' },
           { label: 'Опубликованных', value: assignments.filter(a => a.isPublished).length,              color: '#16a34a', bg: '#ECFDF5' },
           { label: 'Черновиков',     value: assignments.filter(a => !a.isPublished).length,             color: '#94a3b8', bg: '#F7F8FC' },
           { label: 'Сдач (итого)',   value: assignments.reduce((s, a) => s + a.submissionCount, 0),     color: '#06b6d4', bg: '#ECFEFF' },
@@ -71,7 +71,7 @@ export default function AssignmentsPage() {
       <div className="flex gap-2">
         {[['', 'Все'], ['published', 'Опубликованные'], ['unpublished', 'Черновики']].map(([v, l]) => (
           <button key={v} onClick={() => setFilterPublished(v)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${filterPublished === v ? 'bg-[#7856D9] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#7856D9]/30'}`}>
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${filterPublished === v ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>
             {l}
           </button>
         ))}
@@ -89,7 +89,7 @@ export default function AssignmentsPage() {
           </div>
         )}
         {!loading && filtered.map(a => (
-          <div key={a.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#7856D9]/20 transition-all">
+          <div key={a.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#334155]/20 transition-all">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -105,7 +105,7 @@ export default function AssignmentsPage() {
               </div>
             </div>
             <div className="flex items-center gap-4 mt-3 flex-wrap text-xs text-slate-400">
-              <span className="flex items-center gap-1 font-semibold text-[#7856D9]">{a.subject} · {a.class.name}</span>
+              <span className="flex items-center gap-1 font-semibold text-[#334155]">{a.subject} · {a.class.name}</span>
               <span>Учитель: {a.teacher.name}</span>
               {a.dueAt && (
                 <span className="flex items-center gap-1">

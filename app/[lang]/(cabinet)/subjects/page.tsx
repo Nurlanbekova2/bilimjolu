@@ -4,10 +4,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import {
-  Search, Star, ChevronRight, Trophy, ArrowLeft,
+  Search, Star, ChevronRight, Trophy,
   Zap, BookOpen, Leaf, Cpu,
 } from 'lucide-react'
 import { SUBJECTS } from '@/lib/subject-config'
+import { useCabinet } from '../cabinet'
 
 type Locale   = 'ru' | 'kg' | 'en'
 type Category = 'all' | 'exact' | 'humanitarian' | 'natural' | 'tech'
@@ -334,7 +335,7 @@ function SubjectCard({
   return (
     <Link
       href={`/${lang}/subjects/${code}`}
-      className="subjects-card group relative flex flex-col overflow-hidden rounded-2xl cursor-pointer"
+      className="subjects-card group relative flex flex-col h-full overflow-hidden rounded-2xl cursor-pointer"
       style={{
         background:  cardGradient,
         boxShadow:   `0 8px 32px ${colors.glow}`,
@@ -362,7 +363,7 @@ function SubjectCard({
       <div className="relative z-10 p-4 pt-2 flex-1 flex flex-col justify-between">
         <div>
           <h3 className="text-white font-black text-base leading-tight">{names[lang]}</h3>
-          <p className="text-white/60 text-xs mt-1 leading-snug line-clamp-2">{tagline[lang]}</p>
+          <p className="text-white/60 text-xs mt-1 leading-snug line-clamp-2 min-h-[2lh]">{tagline[lang]}</p>
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-white/45 text-xs">10 {t.questions}</span>
@@ -388,6 +389,7 @@ export default function SubjectsPage() {
   const params   = useParams()
   const lang     = ((params?.lang as string) ?? 'ru') as Locale
   const t        = T[lang]
+  const { th }   = useCabinet()
 
   const [search,   setSearch]   = useState('')
   const [category, setCategory] = useState<Category>('all')
@@ -412,9 +414,15 @@ export default function SubjectsPage() {
 
   const catKeys: Category[] = ['all','exact','humanitarian','natural','tech']
 
+  // Background based on theme
+  const bgDark = 'linear-gradient(135deg,#0a0618 0%,#140d30 35%,#0d1830 65%,#080f20 100%)'
+  const bgLight = 'linear-gradient(135deg,#fef3c7 0%,#fde047 35%,#facc15 65%,#eab308 100%)'
+  const currentBg = th.bg === '#0d0d1a' ? bgDark : bgLight
+  const isLightTheme = th.bg !== '#0d0d1a'
+
   return (
     <div className="subjects-page min-h-screen"
-      style={{ background:'linear-gradient(135deg,#0a0618 0%,#140d30 35%,#0d1830 65%,#080f20 100%)' }}>
+      style={{ background: currentBg }}>
 
       {/* ── Fixed starfield ─────────────────────────────────────── */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{zIndex:0}} aria-hidden="true">
@@ -444,44 +452,36 @@ export default function SubjectsPage() {
         {/* ── HEADER ──────────────────────────────────────────── */}
         <div className={`mb-8 transition-all duration-700 ${mounted?'opacity-100 translate-y-0':'opacity-0 -translate-y-4'}`}>
 
-          {/* Back link */}
-          <Link href={`/${lang}`}
-            className="inline-flex items-center gap-2 text-white/55 hover:text-white
-              text-sm font-semibold transition-all duration-200 mb-6
-              px-3 py-1.5 rounded-xl hover:bg-white/10 group">
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform"/>
-            {t.back}
-          </Link>
-
           {/* Title row */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
             <div>
               {/* Animated gradient title */}
-              <h1 className="subjects-title text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
+              <h1 className={`subjects-title text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight ${isLightTheme ? 'text-gray-900' : ''}`}>
                 {t.title}
               </h1>
-              <p className="text-white/50 mt-2 text-sm sm:text-base max-w-md">{t.subtitle}</p>
+              <p className={`mt-2 text-sm sm:text-base max-w-md ${isLightTheme ? 'text-gray-700' : 'text-white/50'}`}>{t.subtitle}</p>
             </div>
 
             <div className="flex items-center gap-3 flex-shrink-0">
               {/* Search */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/35 pointer-events-none"/>
+                <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${isLightTheme ? 'text-gray-600' : 'text-white/35'}`}/>
                 <input
                   ref={inputRef}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder={t.search}
-                  className="pl-9 pr-4 py-2.5 rounded-full text-sm text-white placeholder-white/35
-                    outline-none transition-all w-44 sm:w-56
-                    focus:w-56 sm:focus:w-64"
-                  style={{
+                  className={`pl-9 pr-4 py-2.5 rounded-full text-sm outline-none transition-all w-44 sm:w-56 focus:w-56 sm:focus:w-64 ${
+                    isLightTheme 
+                      ? 'text-gray-900 placeholder-gray-500 bg-white/60 border border-gray-300' 
+                      : 'text-white placeholder-white/35 border border-white/14'
+                  }`}
+                  style={!isLightTheme ? {
                     background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.14)',
                     backdropFilter: 'blur(12px)',
-                  }}
-                  onFocus={e=>(e.target as HTMLInputElement).style.borderColor='rgba(124,58,237,0.6)'}
-                  onBlur={e=>(e.target as HTMLInputElement).style.borderColor='rgba(255,255,255,0.14)'}
+                  } : {}}
+                  onFocus={e=>(e.target as HTMLInputElement).style.borderColor= isLightTheme ? '#94a3b8' : 'rgba(71,85,105,0.6)'}
+                  onBlur={e=>(e.target as HTMLInputElement).style.borderColor= isLightTheme ? '#d1d5db' : 'rgba(255,255,255,0.14)'}
                 />
               </div>
 
@@ -510,10 +510,13 @@ export default function SubjectsPage() {
                   className="subj-filter-btn flex items-center gap-1.5 px-4 py-2 rounded-full
                     text-sm font-semibold transition-all duration-200 hover:scale-105"
                   style={active
-                    ? { background:'linear-gradient(135deg,#7c3aed,#4f46e5)', color:'white',
-                        boxShadow:'0 4px 18px rgba(124,58,237,0.5)', border:'1px solid transparent' }
-                    : { background:'rgba(255,255,255,0.07)', color:'rgba(255,255,255,0.6)',
-                        border:'1px solid rgba(255,255,255,0.11)' }}
+                    ? { background:'linear-gradient(135deg,#475569,#334155)', color:'white',
+                        boxShadow:'0 4px 18px rgba(71,85,105,0.5)', border:'1px solid transparent' }
+                    : isLightTheme
+                      ? { background:'rgba(255,255,255,0.7)', color:'#374151',
+                          border:'1px solid rgba(0,0,0,0.15)' }
+                      : { background:'rgba(255,255,255,0.07)', color:'rgba(255,255,255,0.6)',
+                          border:'1px solid rgba(255,255,255,0.11)' }}
                 >
                   <CatIcon className="w-3.5 h-3.5"/>
                   {labels[cat]}
@@ -526,7 +529,7 @@ export default function SubjectsPage() {
         {/* ── SUBJECT GRID ────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {filtered.map((subject, i) => (
-            <div key={subject.code} className="subjects-card-wrapper" style={{animationDelay:`${i*55}ms`}}>
+            <div key={subject.code} className="subjects-card-wrapper h-full" style={{animationDelay:`${i*55}ms`}}>
               <SubjectCard subject={subject} lang={lang} index={i}/>
             </div>
           ))}
@@ -534,7 +537,7 @@ export default function SubjectsPage() {
 
         {/* ── EMPTY STATE ─────────────────────────────────────── */}
         {filtered.length === 0 && (
-          <div className="text-center py-28 text-white/40">
+          <div className={`text-center py-28 ${isLightTheme ? 'text-gray-600' : 'text-white/40'}`}>
             <div className="text-6xl mb-4 select-none">🔍</div>
             <p className="text-lg font-black">{t.notFound}</p>
           </div>
@@ -544,22 +547,26 @@ export default function SubjectsPage() {
         <div className="mt-10 relative overflow-hidden rounded-2xl px-6 py-5
           flex items-center justify-between gap-4"
           style={{
-            background:'linear-gradient(135deg,rgba(79,70,229,0.18),rgba(124,58,237,0.12))',
-            border:'1px solid rgba(124,58,237,0.25)',
+            background: isLightTheme 
+              ? 'linear-gradient(135deg,rgba(255,255,255,0.8),rgba(254,243,199,0.6))'
+              : 'linear-gradient(135deg,rgba(51,65,85,0.18),rgba(71,85,105,0.12))',
+            border: isLightTheme ? '1px solid rgba(0,0,0,0.1)' : '1px solid rgba(71,85,105,0.25)',
           }}>
           {/* glow */}
           <div className="absolute -left-10 top-0 bottom-0 w-40 pointer-events-none"
-            style={{ background:'radial-gradient(ellipse at left,rgba(79,70,229,0.2),transparent)' }}/>
+            style={{ background: isLightTheme 
+              ? 'radial-gradient(ellipse at left,rgba(234,179,8,0.15),transparent)'
+              : 'radial-gradient(ellipse at left,rgba(51,65,85,0.2),transparent)' }}/>
           <div className="relative z-10 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background:'linear-gradient(135deg,#f59e0b,#d97706)' }}>
               <Trophy className="w-4 h-4 text-white"/>
             </div>
-            <span className="text-white/70 text-sm font-medium">{t.motto}</span>
+            <span className={`text-sm font-medium ${isLightTheme ? 'text-gray-800' : 'text-white/70'}`}>{t.motto}</span>
           </div>
           <div className="relative z-10 flex items-center gap-2 px-4 py-2.5 rounded-xl
             text-sm font-black text-white transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-            style={{ background:'rgba(124,58,237,0.5)', border:'1px solid rgba(124,58,237,0.3)' }}>
+            style={{ background:'rgba(71,85,105,0.5)', border:'1px solid rgba(71,85,105,0.3)' }}>
             <Star className="w-4 h-4 text-yellow-400"/>
             {score} {t.xp}
           </div>

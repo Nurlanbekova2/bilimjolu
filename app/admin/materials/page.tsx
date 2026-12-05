@@ -16,7 +16,7 @@ const TYPE_LABEL: Record<string, string> = {
 }
 const TYPE_COLOR: Record<string, { bg: string; color: string }> = {
   pdf:          { bg: '#FEF2F2', color: '#dc2626' },
-  video:        { bg: '#EDE9FE', color: '#7c3aed' },
+  video:        { bg: '#EDE9FE', color: '#475569' },
   link:         { bg: '#ECFEFF', color: '#0891b2' },
   presentation: { bg: '#FFF7ED', color: '#ea580c' },
   document:     { bg: '#EFF6FF', color: '#2563eb' },
@@ -51,7 +51,7 @@ export default function MaterialsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{materials.length}</span></p>
         </div>
         <button onClick={fetchMaterials}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -59,7 +59,7 @@ export default function MaterialsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего материалов',  value: materials.length,                                   color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего материалов',  value: materials.length,                                   color: '#334155', bg: '#F1F5F9' },
           { label: 'Опубликованных',    value: materials.filter(m => m.isPublished).length,         color: '#16a34a', bg: '#ECFDF5' },
           { label: 'Типов файлов',      value: types.length,                                       color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Черновиков',        value: materials.filter(m => !m.isPublished).length,        color: '#94a3b8', bg: '#F7F8FC' },
@@ -77,14 +77,14 @@ export default function MaterialsPage() {
       {/* Type filter */}
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => setFilterType('')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${!filterType ? 'bg-[#7856D9] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#7856D9]/30'}`}>
+          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${!filterType ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>
           Все
         </button>
         {types.map(t => {
           const c = TYPE_COLOR[t] ?? { bg: '#F7F8FC', color: '#64748b' }
           return (
             <button key={t} onClick={() => setFilterType(filterType === t ? '' : t)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border ${filterType === t ? 'border-transparent' : 'border-[#EEF0F8] bg-white text-slate-500 hover:border-[#7856D9]/30'}`}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border ${filterType === t ? 'border-transparent' : 'border-[#EEF0F8] bg-white text-slate-500 hover:border-[#334155]/30'}`}
               style={filterType === t ? { background: c.bg, color: c.color } : {}}>
               {TYPE_LABEL[t] ?? t}
             </button>
@@ -107,7 +107,7 @@ export default function MaterialsPage() {
           const tc = TYPE_COLOR[m.materialType] ?? { bg: '#F7F8FC', color: '#64748b' }
           return (
             <div key={m.id}
-              className={`bg-white rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${m.isPublished ? 'border-[#EEF0F8] hover:border-[#7856D9]/20' : 'border-dashed border-slate-200 opacity-70'}`}>
+              className={`bg-white rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${m.isPublished ? 'border-[#EEF0F8] hover:border-[#334155]/20' : 'border-dashed border-slate-200 opacity-70'}`}>
               <div className="flex items-start gap-3 mb-3">
                 <span className="text-xs font-bold px-2 py-1 rounded-lg flex-shrink-0" style={{ background: tc.bg, color: tc.color }}>
                   {TYPE_LABEL[m.materialType] ?? m.materialType}
@@ -119,7 +119,7 @@ export default function MaterialsPage() {
               <div className="text-sm font-black text-[#17172F] mb-1 line-clamp-2">{m.title}</div>
               {m.description && <div className="text-xs text-slate-400 line-clamp-2 mb-2">{m.description}</div>}
               <div className="text-xs text-slate-400 mt-auto">
-                <span className="text-[#7856D9] font-semibold">{m.subject}</span> · {m.class.name}
+                <span className="text-[#334155] font-semibold">{m.subject}</span> · {m.class.name}
               </div>
               <div className="text-xs text-slate-400 mt-0.5">Автор: {m.author}</div>
             </div>

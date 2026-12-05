@@ -1,11 +1,11 @@
 import React from 'react'
 
 const GRAD_PAIRS = [
-  'from-[#7856D9] to-[#5B8DEF]',
+  'from-[#334155] to-[#5B8DEF]',
   'from-[#25B987] to-[#5B8DEF]',
   'from-[#F5A742] to-[#F25B5B]',
-  'from-[#22D3EE] to-[#7856D9]',
-  'from-[#F472B6] to-[#7856D9]',
+  'from-[#22D3EE] to-[#334155]',
+  'from-[#F472B6] to-[#334155]',
 ]
 
 function getGrad(name: string) {

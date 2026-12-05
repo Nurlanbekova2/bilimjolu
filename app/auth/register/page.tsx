@@ -26,7 +26,7 @@ export default function RegisterPage() {
       title: 'Учитель',
       subtitle: 'Преподаватель',
       icon: '👨‍🏫',
-      color: 'from-purple-500 to-pink-500',
+      color: 'from-slate-500 to-pink-500',
       description: 'Управление уроками и оценками',
     },
     {
@@ -62,7 +62,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-pink-800 relative overflow-hidden">
       {/* Animated Background */}
       <div className="absolute inset-0">
         {[...Array(30)].map((_, i) => {
@@ -104,7 +104,7 @@ export default function RegisterPage() {
           <h1 className="text-5xl font-bold text-white mb-4">
             Добро пожаловать в <span className="text-yellow-300">Bilimjolu</span>
           </h1>
-          <p className="text-xl text-purple-200">Выберите свою роль для продолжения</p>
+          <p className="text-xl text-slate-200">Выберите свою роль для продолжения</p>
         </motion.div>
 
         {/* Role Cards */}
@@ -135,7 +135,7 @@ export default function RegisterPage() {
                     className="absolute -top-3 -right-3 bg-yellow-400 rounded-full p-2"
                   >
                     <svg
-                      className="w-6 h-6 text-indigo-900"
+                      className="w-6 h-6 text-slate-900"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -155,10 +155,10 @@ export default function RegisterPage() {
                 <h3 className="text-2xl font-bold text-white text-center mb-2">
                   {role.title}
                 </h3>
-                <p className="text-purple-200 text-center mb-4">{role.subtitle}</p>
+                <p className="text-slate-200 text-center mb-4">{role.subtitle}</p>
 
                 {/* Description */}
-                <p className="text-sm text-purple-100 text-center">{role.description}</p>
+                <p className="text-sm text-slate-100 text-center">{role.description}</p>
 
                 {/* Gradient Overlay */}
                 <div
@@ -216,7 +216,7 @@ export default function RegisterPage() {
           </button>
 
           {!selectedRole && (
-            <p className="mt-4 text-purple-200 text-sm">
+            <p className="mt-4 text-slate-200 text-sm">
               Выберите роль, чтобы продолжить
             </p>
           )}
@@ -230,8 +230,8 @@ export default function RegisterPage() {
           className="text-center mt-8"
         >
           <button
-            onClick={() => router.push('/welcome')}
-            className="text-purple-200 hover:text-white transition-colors"
+            onClick={() => router.push('/register')}
+            className="text-slate-200 hover:text-white transition-colors"
           >
             ← Вернуться назад
           </button>

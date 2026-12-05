@@ -118,22 +118,28 @@ export default function SubjectsCarousel() {
   }, [])
 
   // Автоматическое переключение слайдов
+  const count = subjects.length
+
   useEffect(() => {
+    if (count === 0) return
     const timer = setInterval(() => {
-      nextSlide()
+      setDirection(1)
+      setCurrentIndex((prev) => (prev + 1) % count)
     }, 5000)
 
     return () => clearInterval(timer)
-  }, [currentIndex])
+  }, [currentIndex, count])
 
   const nextSlide = () => {
+    if (count === 0) return
     setDirection(1)
-    setCurrentIndex((prev) => (prev + 1) % subjects.length)
+    setCurrentIndex((prev) => (prev + 1) % count)
   }
 
   const prevSlide = () => {
+    if (count === 0) return
     setDirection(-1)
-    setCurrentIndex((prev) => (prev - 1 + subjects.length) % subjects.length)
+    setCurrentIndex((prev) => (prev - 1 + count) % count)
   }
 
   const goToSlide = (index: number) => {
@@ -178,7 +184,7 @@ export default function SubjectsCarousel() {
   ]
 
   return (
-    <section className="py-16 px-6 bg-gradient-to-b from-white to-purple-50/30">
+    <section className="py-16 px-6 bg-gradient-to-b from-white to-slate-50/30">
       <div className="max-w-7xl mx-auto">
         {/* Заголовок */}
         <motion.div
@@ -187,7 +193,7 @@ export default function SubjectsCarousel() {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-slate-800 via-slate-700 to-slate-500 bg-clip-text text-transparent">
             Интересные уроки
           </h2>
           <p className="text-lg text-gray-600">
@@ -295,7 +301,7 @@ export default function SubjectsCarousel() {
                 onClick={() => goToSlide(index)}
                 className={`transition-all duration-300 rounded-full ${
                   index === currentIndex
-                    ? 'w-12 bg-purple-600'
+                    ? 'w-12 bg-slate-700'
                     : 'w-3 bg-gray-300 hover:bg-gray-400'
                 } h-3`}
                 aria-label={`Перейти к слайду ${index + 1}`}

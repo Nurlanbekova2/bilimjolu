@@ -23,11 +23,11 @@ export default function StartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-pink-50 flex items-center justify-center p-6">
       {/* Анимированный фон */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
-          className="absolute top-20 left-10 w-64 h-64 bg-purple-300/20 rounded-full blur-3xl"
+          className="absolute top-20 left-10 w-64 h-64 bg-slate-300/20 rounded-full blur-3xl"
           animate={{
             scale: [1, 1.2, 1],
             opacity: [0.3, 0.6, 0.3],
@@ -61,10 +61,10 @@ export default function StartPage() {
           onClick={handleClick}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-purple-200/60"
+          className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-slate-200/60"
         >
           {/* Верхняя часть - Картинка школы */}
-          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500">
+          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
             {/* Картинка школы (если есть) */}
             <img 
               src="/images/school-building.jpg" 
@@ -76,7 +76,7 @@ export default function StartPage() {
             />
             
             {/* Декоративные элементы */}
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-600/70 via-indigo-600/60 to-blue-600/70" />
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-600/70 via-slate-600/60 to-blue-600/70" />
             
             {/* Иконка школы (показывается всегда или если нет картинки) */}
             <div className="absolute inset-0 flex items-center justify-center">
@@ -109,14 +109,14 @@ export default function StartPage() {
           </div>
 
           {/* Нижняя часть - Контент */}
-          <div className="p-10 text-center bg-gradient-to-b from-white to-purple-50/30">
+          <div className="p-10 text-center bg-gradient-to-b from-white to-slate-50/30">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
               {/* Заголовок */}
-              <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
+              <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
                 Bilimjolu
               </h1>
 
@@ -132,20 +132,20 @@ export default function StartPage() {
 
               {/* Преимущества */}
               <div className="flex flex-wrap justify-center gap-4 mb-8">
-                <div className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium">
+                <div className="bg-slate-100 text-slate-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Опытные педагоги
                 </div>
                 <div className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Современные методики
                 </div>
-                <div className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium">
+                <div className="bg-slate-100 text-slate-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Индивидуальный подход
                 </div>
               </div>
 
               {/* Кнопка с анимацией */}
               <motion.div
-                className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300"
+                className="inline-flex items-center gap-3 bg-gradient-to-r from-slate-600 to-blue-600 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >

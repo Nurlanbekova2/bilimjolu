@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { auth } from '@/auth'
 import { hasLocale, type Locale } from '@/app/i18n/config'
 import { prisma } from '@/lib/prisma'
@@ -63,6 +64,8 @@ export default async function SubjectDetailPage({
 }: {
   params: Promise<{ lang: string; slug: string }>
 }) {
+  // Per-user page (auth + DB): render at request time.
+  await connection()
   const { lang, slug } = await params
 
   if (!hasLocale(lang)) redirect('/ru')
@@ -255,14 +258,14 @@ export default async function SubjectDetailPage({
         <nav className="flex items-center gap-2 text-xs text-slate-400 mb-5 flex-wrap">
           <Link
             href={dashPath}
-            className="font-medium hover:text-[#7856D9] transition-colors"
+            className="font-medium hover:text-[#334155] transition-colors"
           >
             {locale === 'kg' ? 'Кабинет' : locale === 'en' ? 'Dashboard' : 'Кабинет'}
           </Link>
           <span>/</span>
           <Link
             href={subjectsPath}
-            className="font-medium hover:text-[#7856D9] transition-colors"
+            className="font-medium hover:text-[#334155] transition-colors"
           >
             {copy.backToSubjects}
           </Link>

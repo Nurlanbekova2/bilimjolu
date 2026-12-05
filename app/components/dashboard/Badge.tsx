@@ -3,7 +3,7 @@ import React from 'react'
 type BadgeVariant = 'purple' | 'blue' | 'green' | 'orange' | 'red' | 'gray' | 'cyan' | 'pink'
 
 const STYLES: Record<BadgeVariant, string> = {
-  purple: 'bg-[#F1ECFF] text-[#7856D9]',
+  purple: 'bg-[#F1ECFF] text-[#334155]',
   blue:   'bg-[#EFF4FF] text-[#5B8DEF]',
   green:  'bg-[#E8FBF5] text-[#25B987]',
   orange: 'bg-[#FFF5E6] text-[#F5A742]',

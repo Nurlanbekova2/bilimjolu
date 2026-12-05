@@ -67,26 +67,26 @@ export default function EventsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{events.length}</span></p>
         </div>
         <button onClick={() => setShowForm(v => !v)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7]">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7]">
           <Plus className="w-4 h-4" /> Новое мероприятие
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white rounded-2xl border border-[#7856D9]/30 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-[#334155]/30 p-5 shadow-sm">
           <h2 className="text-sm font-black text-[#17172F] mb-4">Новое мероприятие</h2>
           <form onSubmit={handleCreate} className="space-y-4">
             <input value={form.titleRu} onChange={e => setForm(f => ({ ...f, titleRu: e.target.value }))} required placeholder="Название мероприятия *"
-              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             <textarea value={form.bodyRu} onChange={e => setForm(f => ({ ...f, bodyRu: e.target.value }))} rows={4} placeholder="Описание..."
-              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 resize-none" />
+              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 resize-none" />
             <ImageUpload
               value={form.mediaFileId ? `/uploads/${form.mediaFileId}` : null}
               onChange={(fileId) => setForm(f => ({ ...f, mediaFileId: fileId }))}
               disabled={saving}
             />
             <button type="submit" disabled={saving}
-              className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 flex items-center gap-2">
+              className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 flex items-center gap-2">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Создать
             </button>
           </form>

@@ -18,7 +18,7 @@ export default function RolesPage() {
   const ROLE_COLOR: Record<string, { bg: string; color: string }> = {
     admin:    { bg: '#FEF2F2', color: '#dc2626' },
     teacher:  { bg: '#EFF6FF', color: '#2563eb' },
-    student:  { bg: '#F3EFFF', color: '#7856D9' },
+    student:  { bg: '#F1F5F9', color: '#334155' },
     parent:   { bg: '#FDF2F8', color: '#db2777' },
     guest:    { bg: '#F7F8FC', color: '#94a3b8' },
   }

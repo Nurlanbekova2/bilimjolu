@@ -4,10 +4,14 @@ import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import {
   Home, BookOpen, TrendingUp, Calendar, Library, Bell,
-  Trophy, MapPin, User, Settings, ChevronRight, Search,
-  Star, Zap, LogOut, Menu, X, MessageSquare, Send,
+  Trophy, MapPin, User, ChevronRight, Search,
+  Star, Zap, Menu, X, MessageSquare, Send,
   Loader2, CheckCircle, BarChart3, Users, Award, Sparkles,
 } from 'lucide-react'
+import { LogoutButton } from '@/components/LogoutButton'
+import { BadgeIcon } from '@/components/BadgeIcon'
+import { useStudentBadges } from '@/hooks/useStudentBadges'
+import { pickText } from '@/lib/content'
 
 /* ── Types & Config ──────────────────────────────────────────────────────── */
 type Locale = 'ru' | 'kg' | 'en'
@@ -33,7 +37,7 @@ const T = {
     subjects: 'Выберите предмет', subjectsAll: 'Все предметы',
     ai: { title: 'AI Помощник', beta: 'Beta', placeholder: 'Задай вопрос школе...', hint: 'Например: «Какие оценки у меня по математике?»', send: 'Отправить' },
     quick: { title: 'Быстрые действия', schedule: 'Проверить расписание', grades: 'Посмотреть оценки', library: 'Открыть библиотеку', map: 'Как добраться до школы' },
-    school: 'Наша школа', address: 'ул. Арасова, 83',
+    school: 'Наша школа', address: 'ул. Ауэзова, 23, Бишкек',
     motivate: 'Стремись к большему!',
     xp: 'XP',
     logout: 'Выйти',
@@ -53,7 +57,7 @@ const T = {
     subjects: 'Предмет тандаңыз', subjectsAll: 'Бардык предметтер',
     ai: { title: 'AI Жардамчы', beta: 'Beta', placeholder: 'Суроо бер...', hint: 'Мисалы: «Менин математикадан баам кандай?»', send: 'Жиберүү' },
     quick: { title: 'Тез аракеттер', schedule: 'Графикти текшерүү', grades: 'Баяларды көрүү', library: 'Китепкананы ачуу', map: 'Мектепке кантип жетүү' },
-    school: 'Биздин мектеп', address: 'Арасова к., 83',
+    school: 'Биздин мектеп', address: 'Ауэзов көч., 23, Бишкек',
     motivate: 'Чоңурак максат коюңуз!',
     xp: 'XP',
     logout: 'Чыгуу',
@@ -73,7 +77,7 @@ const T = {
     subjects: 'Choose a Subject', subjectsAll: 'All Subjects',
     ai: { title: 'AI Assistant', beta: 'Beta', placeholder: 'Ask a question...', hint: 'E.g.: "What are my math grades?"', send: 'Send' },
     quick: { title: 'Quick Actions', schedule: 'Check schedule', grades: 'View grades', library: 'Open library', map: 'How to get to school' },
-    school: 'Our School', address: 'Arasova St, 83',
+    school: 'Our School', address: '23 Auezov St, Bishkek',
     motivate: 'Aim higher!',
     xp: 'XP',
     logout: 'Log out',
@@ -204,7 +208,7 @@ const SUBJECT_DATA = [
     names:  { ru: 'Алгебра',          kg: 'Алгебра',      en: 'Algebra'     },
     subs:   { ru: 'Уравнения, функции, числа', kg: 'Теңдемелер, функциялар', en: 'Equations and functions' },
     grad: 'linear-gradient(145deg,#1e0a4a 0%,#4c1d95 55%,#7c3aed 100%)',
-    glow: 'rgba(124,58,237,0.5)',
+    glow: 'rgba(71,85,105,0.5)',
     icon: (
       <svg viewBox="0 0 80 80" fill="none" className="w-full h-full">
         <polygon points="40,8 72,26 72,62 40,80 8,62 8,26" fill="#7c3aed" fillOpacity="0.3" stroke="#a78bfa" strokeWidth="2"/>
@@ -283,16 +287,6 @@ const SUBJECT_DATA = [
   },
 ]
 
-/* ── Badge definitions — earned computed at runtime from real stats ──────── */
-const BADGES_DEF = [
-  { icon: '⭐', name: { ru: 'Отличник',       kg: 'Эң жакшы окуучу', en: 'Top Student'   }, check: (_q:number,_s:number,g:number)         => g >= 4.5  },
-  { icon: '🎯', name: { ru: '100% заданий',   kg: '100% тапшырма',   en: '100% Tasks'    }, check: (_q:number,s:number)                   => s >= 10   },
-  { icon: '🔥', name: { ru: '30 дней подряд', kg: '30 күн катары',   en: '30-day Streak' }, check: (_q:number,_s:number,_g:number,st:number) => st >= 20 },
-  { icon: '🏆', name: { ru: 'Олимпиец',       kg: 'Олимпиадачы',    en: 'Olympiad Winner'}, check: (q:number)                            => q >= 20   },
-  { icon: '🤝', name: { ru: 'Командный игрок',kg: 'Команда оюнчусу', en: 'Team Player'   }, check: (_q:number,s:number)                   => s >= 1    },
-  { icon: '🚀', name: { ru: 'Первопроходец',  kg: 'Жаңычыл',        en: 'Pioneer'       }, check: (_q:number,_s:number,_g:number,st:number) => st >= 5  },
-]
-
 /* ── Mini AI Chat ─────────────────────────────────────────────────────────── */
 function MiniAIChat({ lang }: { lang: Locale }) {
   const t = T[lang].ai
@@ -331,11 +325,11 @@ function MiniAIChat({ lang }: { lang: Locale }) {
       {/* Header */}
       <div className="flex items-center gap-2 mb-3">
         <div className="w-8 h-8 rounded-xl flex items-center justify-center text-lg"
-          style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>✨</div>
+          style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>✨</div>
         <div>
           <div className="text-sm font-black db-text">{t.title}</div>
           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
-            style={{ background: 'rgba(124,58,237,0.15)', color: '#7c3aed' }}>{t.beta}</span>
+            style={{ background: 'rgba(71,85,105,0.15)', color: '#475569' }}>{t.beta}</span>
         </div>
       </div>
 
@@ -343,7 +337,7 @@ function MiniAIChat({ lang }: { lang: Locale }) {
       <div className="flex-1 overflow-y-auto space-y-2 mb-3 max-h-32 pr-1">
         {msgs.length === 0 && (
           <p className="text-xs db-muted italic px-2 py-1 rounded-lg"
-            style={{ background: 'rgba(124,58,237,0.06)' }}>{t.hint}</p>
+            style={{ background: 'rgba(71,85,105,0.06)' }}>{t.hint}</p>
         )}
         {msgs.map((m, i) => (
           <div key={i}
@@ -351,14 +345,14 @@ function MiniAIChat({ lang }: { lang: Locale }) {
               m.role === 'user' ? 'ml-auto text-white' : 'db-text'
             }`}
             style={m.role === 'user'
-              ? { background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }
-              : { background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.12)' }}>
+              ? { background: 'linear-gradient(135deg,#334155,#475569)' }
+              : { background: 'rgba(51,65,85,0.08)', border: '1px solid rgba(51,65,85,0.12)' }}>
             {m.text}
           </div>
         ))}
         {loading && (
           <div className="text-xs px-3 py-2 rounded-xl db-muted flex items-center gap-1.5"
-            style={{ background: 'rgba(79,70,229,0.08)' }}>
+            style={{ background: 'rgba(51,65,85,0.08)' }}>
             <Loader2 className="w-3 h-3 animate-spin"/> ...
           </div>
         )}
@@ -373,11 +367,11 @@ function MiniAIChat({ lang }: { lang: Locale }) {
           onKeyDown={e => e.key === 'Enter' && void send()}
           placeholder={t.placeholder}
           className="flex-1 text-xs px-3 py-2 rounded-xl outline-none db-text"
-          style={{ background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.15)' }}
+          style={{ background: 'rgba(51,65,85,0.07)', border: '1px solid rgba(51,65,85,0.15)' }}
         />
         <button onClick={() => void send()} disabled={loading || !input.trim()}
           className="w-8 h-8 rounded-xl flex items-center justify-center transition-all hover:scale-105 disabled:opacity-40"
-          style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+          style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
           <Send className="w-3.5 h-3.5 text-white"/>
         </button>
       </div>
@@ -387,6 +381,7 @@ function MiniAIChat({ lang }: { lang: Locale }) {
 
 /* ── Main Dashboard Component ─────────────────────────────────────────────── */
 export default function StudentDashboard({ lang }: DashboardProps) {
+  const { badges } = useStudentBadges()
   const t = T[lang]
   const [active,     setActive]     = useState<NavId>('home')
   const [sideOpen,   setSideOpen]   = useState(false)
@@ -394,9 +389,6 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   const [search,     setSearch]     = useState('')
   const [userAvatar, setUserAvatar] = useState<string | null>(null)
   const [userName,   setUserName]   = useState<string>('user')
-
-  /* Real stats from API */
-  const [quizStats, setQuizStats] = useState({ quizCount: 0, submissionCount: 0, gradeAvg: 0, streak: 0, rank: 0 })
 
   /* Load XP and user profile from localStorage */
   useEffect(() => {
@@ -406,12 +398,6 @@ export default function StudentDashboard({ lang }: DashboardProps) {
     const name   = localStorage.getItem('bilim_name')
     if (avatar) setUserAvatar(avatar)
     if (name)   setUserName(name)
-
-    // Load real achievements from API
-    fetch('/api/student/achievements')
-      .then(r => r.json())
-      .then(d => { if (d.success) setQuizStats({ quizCount: d.quizCount ?? 0, submissionCount: d.submissionCount ?? 0, gradeAvg: d.gradeAvg ?? 0, streak: d.streak ?? 0, rank: d.rank ?? 0 }) })
-      .catch(() => {/* silent */})
   }, [])
 
   const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [
@@ -424,14 +410,13 @@ export default function StudentDashboard({ lang }: DashboardProps) {
     { id: 'achievements', icon: Trophy,     label: t.nav.achievements },
     { id: 'map',          icon: MapPin,     label: t.nav.map          },
     { id: 'profile',      icon: User,       label: t.nav.profile      },
-    { id: 'settings',     icon: Settings,   label: t.nav.settings     },
   ]
 
   const quickActions = [
-    { icon: Calendar,  label: t.quick.schedule, href: `/${lang}/subjects` },
-    { icon: BarChart3, label: t.quick.grades,   href: `/${lang}/subjects` },
-    { icon: Library,   label: t.quick.library,  href: `/${lang}/subjects` },
-    { icon: MapPin,    label: t.quick.map,      href: '#'                 },
+    { icon: Calendar,  label: t.quick.schedule, href: `/${lang}/schedule` },
+    { icon: BarChart3, label: t.quick.grades,   href: `/${lang}/progress` },
+    { icon: Library,   label: t.quick.library,  href: `/${lang}/library` },
+    { icon: MapPin,    label: t.quick.map,      href: `/${lang}/map` },
   ]
 
   const filteredSubjects = SUBJECT_DATA.filter(s =>
@@ -445,10 +430,10 @@ export default function StudentDashboard({ lang }: DashboardProps) {
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl"
-          style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>📘</div>
+          style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>📘</div>
         <div>
           <div className="text-sm font-black text-white">{t.appName}</div>
-          <div className="text-[9px] font-semibold tracking-wider uppercase" style={{ color: '#a78bfa' }}>
+          <div className="text-[9px] font-semibold tracking-wider uppercase" style={{ color: '#cbd5e1' }}>
             {t.appSub}
           </div>
         </div>
@@ -456,20 +441,43 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
       {/* Nav */}
       <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-        {navItems.map(({ id, icon: Icon, label }) => (
-          <button key={id} onClick={() => { setActive(id); setSideOpen(false) }}
-            className={`db-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
-              active === id ? 'db-nav-active' : 'db-nav-idle'
-            }`}>
-            <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
-            {label}
-          </button>
-        ))}
+        {navItems.map(({ id, icon: Icon, label }) => {
+          // For pages that have routes, use Link
+          const hasRoute = ['progress', 'schedule', 'library', 'map', 'news'].includes(id)
+          
+          if (hasRoute) {
+            const route = id === 'news' ? '/news' : `/${lang}/${id}`
+            return (
+              <Link
+                key={id}
+                href={route}
+                onClick={() => setSideOpen(false)}
+                className={`db-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
+                  active === id ? 'db-nav-active' : 'db-nav-idle'
+                }`}
+              >
+                <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
+                {label}
+              </Link>
+            )
+          }
+          
+          // For internal views, use button
+          return (
+            <button key={id} onClick={() => { setActive(id); setSideOpen(false) }}
+              className={`db-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
+                active === id ? 'db-nav-active' : 'db-nav-idle'
+              }`}>
+              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
+              {label}
+            </button>
+          )
+        })}
       </nav>
 
       {/* Motivate strip */}
       <div className="mx-3 mb-3 rounded-2xl p-4 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+        style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
         <div className="text-2xl mb-1">🏆</div>
         <div className="text-xs font-black text-white leading-snug">{t.motivate}</div>
         <button className="mt-2 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
@@ -480,11 +488,8 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
       {/* Logout */}
       <div className="px-3 pb-4">
-        <Link href={`/${lang}`}
-          className="db-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold db-nav-idle">
-          <LogOut className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
-          {t.logout}
-        </Link>
+        <LogoutButton label={t.logout}
+          className="db-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold db-nav-idle text-left disabled:opacity-60"/>
       </div>
     </aside>
   )
@@ -532,7 +537,7 @@ export default function StudentDashboard({ lang }: DashboardProps) {
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { icon: '🎓', val: '98%',  label: t.stats.attendance, color: '#4f46e5' },
+          { icon: '🎓', val: '98%',  label: t.stats.attendance, color: '#334155' },
           { icon: '👥', val: '1 250',label: t.stats.students,   color: '#06b6d4' },
           { icon: '🏆', val: '120+', label: t.stats.achievements,color: '#f59e0b' },
           { icon: '📅', val: '12',   label: t.stats.events,     color: '#10b981' },
@@ -548,51 +553,68 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         ))}
       </div>
 
-      {/* Subjects grid */}
+      {/* Subjects section */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="w-1 h-6 rounded-full" style={{ background: 'linear-gradient(to bottom,#4f46e5,#7c3aed)' }}/>
+            <div className="w-1 h-6 rounded-full" style={{ background: 'linear-gradient(to bottom,#334155,#475569)' }}/>
             <h2 className="text-base font-black db-text">{t.subjects}</h2>
           </div>
           <Link href={`/${lang}/subjects`}
             className="text-xs font-bold flex items-center gap-1"
-            style={{ color: '#7c3aed' }}>
+            style={{ color: '#475569' }}>
             {t.subjectsAll} <ChevronRight className="w-3.5 h-3.5"/>
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {filteredSubjects.map(subj => (
-            <Link key={subj.code} href={`/${lang}/subjects/${subj.code}`}
-              className="db-subj-card group relative overflow-hidden rounded-xl cursor-pointer"
-              style={{ background: subj.grad, boxShadow: `0 6px 20px ${subj.glow}` }}>
-              {/* Badge */}
-              <div className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full"
-                style={{ background: 'rgba(255,255,255,0.15)', color: 'white' }}>Ур. 1–4</div>
-              {/* Illustration */}
-              <div className="w-14 h-14 mx-auto mt-7 mb-1 drop-shadow-lg
-                group-hover:scale-110 transition-transform duration-300">
-                {subj.icon}
-              </div>
-              {/* Text */}
-              <div className="px-3 pb-3">
-                <div className="text-white font-black text-xs leading-tight">{subj.names[lang]}</div>
-                <div className="text-white/55 text-[9px] mt-0.5 leading-snug line-clamp-2">{subj.subs[lang]}</div>
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="text-white/50 text-[9px]">10 {lang === 'kg' ? 'суроо' : lang === 'en' ? 'questions' : 'вопросов'}</div>
-                  <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center
-                    group-hover:bg-white/35 transition-colors">
-                    <ChevronRight className="w-3 h-3 text-white"/>
-                  </div>
+        <Link href={`/${lang}/subjects`}
+          className="db-subj-card group relative overflow-hidden rounded-2xl cursor-pointer block p-8"
+          style={{ 
+            background:'linear-gradient(135deg,#0f172a,#1e293b,#334155)',
+            boxShadow: '0 8px 32px rgba(51,65,85,0.4)'
+          }}>
+          {/* Grid pattern */}
+          <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
+            style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'28px 28px' }}/>
+          
+          {/* Decorative icons - simple circles */}
+          <div className="absolute right-8 top-8 opacity-20">
+            <div className="grid grid-cols-3 gap-3">
+              {['⚛️', '🧪', '🔢', '🧬', '💻', '🏛️'].map((emoji, i) => (
+                <div key={i} className="w-8 h-8 flex items-center justify-center text-xl">
+                  {emoji}
                 </div>
-              </div>
-              {/* Shimmer */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl"
-                style={{ background: 'linear-gradient(135deg,rgba(255,255,255,0.08),transparent 60%)' }}/>
-            </Link>
-          ))}
-        </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="w-6 h-6 text-white"/>
+              <span className="text-sm font-bold text-white/60">
+                {lang === 'kg' ? '10 предмет' : lang === 'en' ? '10 subjects' : '10 предметов'}
+              </span>
+            </div>
+            <h3 className="text-2xl font-black text-white mb-2">{t.subjectsAll}</h3>
+            <p className="text-white/60 text-sm mb-6 max-w-md">
+              {lang === 'kg' 
+                ? 'Билим дүйнөсүнө кириңиз. Ар бир предмет боюнча интерактивдүү тесттер жана анимациялар.'
+                : lang === 'en'
+                ? 'Explore the world of knowledge. Interactive quizzes and animations for each subject.'
+                : 'Исследуйте мир знаний. Интерактивные тесты и анимации по каждому предмету.'}
+            </p>
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all group-hover:gap-3"
+              style={{ background:'rgba(255,255,255,0.18)' }}>
+              {lang === 'kg' ? 'Баардык предметтер' : lang === 'en' ? 'View all subjects' : 'Смотреть все предметы'}
+              <ChevronRight className="w-4 h-4"/>
+            </div>
+          </div>
+
+          {/* Hover shimmer */}
+          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-2xl"
+            style={{ background:'linear-gradient(135deg,rgba(255,255,255,0.09) 0%,transparent 60%)' }}/>
+        </Link>
       </div>
     </div>
   )
@@ -626,18 +648,24 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {BADGES_DEF.map((b, i) => {
-            const earned = b.check(quizStats.quizCount, quizStats.submissionCount, quizStats.gradeAvg, quizStats.streak)
+          {badges.length === 0 && (
+            <div className="db-card col-span-full text-xs text-center py-6" style={{ color: 'rgba(148,163,184,0.8)' }}>
+              {lang === 'kg' ? 'Белгилер азырынча жок' : lang === 'en' ? 'No badges yet' : 'Значков пока нет'}
+            </div>
+          )}
+          {badges.map((b) => {
+            const earned = b.earned
             return (
-            <div key={i}
+            <div key={b.id}
               className="db-card flex items-center gap-3"
+              title={pickText(b.description, lang) || undefined}
               style={{ opacity: earned ? 1 : 0.4 }}>
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                style={{ background: earned ? 'linear-gradient(135deg,#fbbf24,#f97316)' : 'rgba(100,100,120,0.15)' }}>
-                {b.icon}
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: earned ? b.color : 'rgba(100,100,120,0.15)' }}>
+                <BadgeIcon icon={b.icon} className="w-6 h-6" style={{ color: earned ? 'white' : 'rgba(148,163,184,0.8)' }} />
               </div>
               <div>
-                <div className="text-xs font-black db-text">{b.name[lang]}</div>
+                <div className="text-xs font-black db-text">{pickText(b.name, lang)}</div>
                 {earned ? (
                   <div className="flex items-center gap-1 text-[10px] mt-0.5" style={{ color: '#10b981' }}>
                     <CheckCircle className="w-3 h-3"/>
@@ -669,14 +697,14 @@ export default function StudentDashboard({ lang }: DashboardProps) {
             className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover ring-2 ring-white/20" />
         ) : (
           <div className="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl font-black text-white"
-            style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+            style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
             {userName.slice(0, 1).toUpperCase()}
           </div>
         )}
         <div className="font-black text-lg db-text">{userName}</div>
         <div className="db-muted text-xs mt-0.5">user</div>
         <div className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-xs font-bold"
-          style={{ background: 'rgba(124,58,237,0.12)', color: '#7c3aed' }}>
+          style={{ background: 'rgba(71,85,105,0.12)', color: '#475569' }}>
           <Star className="w-3 h-3"/> {xp} {t.xp}
         </div>
       </div>
@@ -708,14 +736,14 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
       {/* Sidebar — desktop fixed */}
       <div className="hidden lg:flex db-sidebar-wrap">
-        <Sidebar/>
+        {Sidebar({})}
       </div>
 
       {/* Sidebar — mobile drawer */}
       <div className={`fixed inset-y-0 left-0 z-50 w-64 lg:hidden transition-transform duration-300 ${
         sideOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
-        <Sidebar mobile/>
+        {Sidebar({ mobile: true })}
       </div>
 
       {/* Main column */}
@@ -765,7 +793,7 @@ export default function StudentDashboard({ lang }: DashboardProps) {
                   className="w-8 h-8 rounded-xl object-cover ring-2 ring-white/20 flex-shrink-0" />
               ) : (
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white flex-shrink-0"
-                  style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+                  style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
                   {userName.slice(0, 1).toUpperCase()}
                 </div>
               )}
@@ -782,9 +810,9 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
           {/* Main content */}
           <main className="flex-1 overflow-y-auto">
-            {active === 'home'         && <HomeView/>}
-            {active === 'achievements' && <AchievementsView/>}
-            {active === 'profile'      && <ProfileView/>}
+            {active === 'home'         && HomeView()}
+            {active === 'achievements' && AchievementsView()}
+            {active === 'profile'      && ProfileView()}
             {(active === 'path' || active === 'progress' || active === 'schedule' ||
               active === 'library' || active === 'news' || active === 'map' ||
               active === 'settings') && (
@@ -816,9 +844,9 @@ export default function StudentDashboard({ lang }: DashboardProps) {
                 {quickActions.map(({ icon: Icon, label, href }) => (
                   <Link key={label} href={href}
                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:scale-[1.02]"
-                    style={{ background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.08)' }}>
+                    style={{ background: 'rgba(51,65,85,0.06)', border: '1px solid rgba(51,65,85,0.08)' }}>
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                      style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+                      style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
                       <Icon className="w-3.5 h-3.5 text-white" strokeWidth={2}/>
                     </div>
                     <span className="text-xs font-semibold db-text">{label}</span>

@@ -27,26 +27,29 @@ export function FilePreview({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchFileUrl();
-  }, [fileId]);
+    let cancelled = false;
+    const fetchFileUrl = async () => {
+      try {
+        const response = await fetch(`/api/storage/download/${fileId}`);
 
-  const fetchFileUrl = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/storage/download/${fileId}`);
+        if (!response.ok) {
+          throw new Error('Не удалось загрузить файл');
+        }
 
-      if (!response.ok) {
-        throw new Error('Не удалось загрузить файл');
+        const data = await response.json();
+        if (!cancelled) {
+          setFileUrl(data.data.url);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Ошибка загрузки');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
-      const data = await response.json();
-      setFileUrl(data.data.url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ошибка загрузки');
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchFileUrl();
+    return () => { cancelled = true; };
+  }, [fileId]);
 
   const handleDownload = async () => {
     if (!fileUrl) return;
@@ -66,7 +69,7 @@ export function FilePreview({
       return <ImageIcon className="w-8 h-8 text-blue-500" />;
     }
     if (mimeType.startsWith('video/')) {
-      return <Video className="w-8 h-8 text-purple-500" />;
+      return <Video className="w-8 h-8 text-slate-500" />;
     }
     if (mimeType.startsWith('audio/')) {
       return <Music className="w-8 h-8 text-green-500" />;

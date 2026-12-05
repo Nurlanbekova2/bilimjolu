@@ -32,21 +32,21 @@ export default function AnalyticsPage() {
   const presentPct = attendanceTotal ? Math.round(((data.attendance.present ?? 0) / attendanceTotal) * 100) : 0
 
   const bigCards = [
-    { label: 'Учеников',      value: data.participants.students,   icon: Users,     color: '#7856D9', bg: '#F3EFFF' },
+    { label: 'Учеников',      value: data.participants.students,   icon: Users,     color: '#334155', bg: '#F1F5F9' },
     { label: 'Учителей',      value: data.participants.teachers,   icon: BookOpen,  color: '#06b6d4', bg: '#ECFEFF' },
     { label: 'Классов',       value: data.academic.classes,        icon: Building2, color: '#10b981', bg: '#ECFDF5' },
     { label: 'Предметов',     value: data.academic.subjects,       icon: BookOpen,  color: '#f59e0b', bg: '#FFFBEB' },
     { label: 'Сотрудников',   value: data.participants.employees,  icon: Users,     color: '#3b82f6', bg: '#EFF6FF' },
     { label: 'Родителей',     value: data.participants.parents,    icon: Users,     color: '#ec4899', bg: '#FDF2F8' },
     { label: 'Доход (сом)',   value: data.finance.revenueTotal.toLocaleString('ru-RU'), icon: CreditCard, color: '#16a34a', bg: '#ECFDF5' },
-    { label: '% посещаемости', value: `${presentPct}%`,            icon: TrendingUp, color: '#7856D9', bg: '#F3EFFF' },
+    { label: '% посещаемости', value: `${presentPct}%`,            icon: TrendingUp, color: '#334155', bg: '#F1F5F9' },
   ]
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-black text-[#17172F]">Аналитика</h1>
-        <p className="text-sm text-slate-400 mt-0.5">Текущий год: <span className="font-semibold text-[#7856D9]">{data.academic.currentYear}</span></p>
+        <p className="text-sm text-slate-400 mt-0.5">Текущий год: <span className="font-semibold text-[#334155]">{data.academic.currentYear}</span></p>
       </div>
 
       {/* KPI Grid */}
@@ -103,9 +103,9 @@ export default function AnalyticsPage() {
           { href: '/admin/grades',  label: 'Журнал оценок',    desc: 'Все оценки по предметам и классам',          icon: TrendingUp },
         ].map(({ href, label, desc, icon: Icon }) => (
           <a key={href} href={href}
-            className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#7856D9]/20 transition-all flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#F3EFFF] flex items-center justify-center">
-              <Icon className="w-5 h-5 text-[#7856D9]" />
+            className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#334155]/20 transition-all flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-[#F1F5F9] flex items-center justify-center">
+              <Icon className="w-5 h-5 text-[#334155]" />
             </div>
             <div>
               <div className="text-sm font-black text-[#17172F]">{label}</div>

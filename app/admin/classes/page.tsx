@@ -100,11 +100,11 @@ export default function ClassesPage() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={fetchClasses}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
             <RefreshCw className="w-4 h-4" /> Обновить
           </button>
           <button onClick={() => setShowForm(v => !v)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-all">
             <Plus className="w-4 h-4" /> Добавить класс
           </button>
         </div>
@@ -113,7 +113,7 @@ export default function ClassesPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего классов',   value: classes.length,                                                       color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего классов',   value: classes.length,                                                       color: '#334155', bg: '#F1F5F9' },
           { label: 'Учеников',        value: classes.reduce((s, c) => s + c.studentCount, 0),                      color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Параллелей',      value: gradeLevels.length,                                                    color: '#10b981', bg: '#ECFDF5' },
           { label: 'Ср. наполняемость', value: classes.length ? Math.round(classes.reduce((s, c) => s + c.studentCount, 0) / classes.length) : 0, color: '#f59e0b', bg: '#FFFBEB' },
@@ -130,7 +130,7 @@ export default function ClassesPage() {
 
       {/* Add form */}
       {showForm && (
-        <div className="bg-white rounded-2xl border border-[#7856D9]/30 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-[#334155]/30 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-[#17172F]">Новый класс</h2>
             <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
@@ -142,19 +142,19 @@ export default function ClassesPage() {
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Название класса *</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="например: 5А" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Уровень (класс) *</label>
               <input value={form.gradeLevel} onChange={e => setForm(f => ({ ...f, gradeLevel: e.target.value }))}
                 type="number" min={1} max={12} placeholder="1–12" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Учебный год *</label>
               <div className="relative">
                 <select value={form.academicYearId} onChange={e => setForm(f => ({ ...f, academicYearId: e.target.value }))} required
-                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40">
+                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40">
                   <option value="">Выберите год</option>
                   {years.map(y => <option key={y.id} value={y.id}>{y.name}{y.isCurrent ? ' (текущий)' : ''}</option>)}
                 </select>
@@ -165,13 +165,13 @@ export default function ClassesPage() {
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Макс. учеников</label>
               <input value={form.maxCapacity} onChange={e => setForm(f => ({ ...f, maxCapacity: e.target.value }))}
                 type="number" min={1} max={60} placeholder="30"
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Язык обучения</label>
               <div className="relative">
                 <select value={form.languageTrack} onChange={e => setForm(f => ({ ...f, languageTrack: e.target.value }))}
-                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40">
+                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40">
                   <option value="ru">Русский</option>
                   <option value="ky">Кыргызский</option>
                 </select>
@@ -180,7 +180,7 @@ export default function ClassesPage() {
             </div>
             <div className="flex items-end">
               <button type="submit" disabled={saving}
-                className="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
+                className="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Создание...</> : 'Создать класс'}
               </button>
             </div>
@@ -194,12 +194,12 @@ export default function ClassesPage() {
         <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Учебный год:</span>
         <div className="flex gap-2 flex-wrap">
           <button onClick={() => setFilterYear('')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${!filterYear ? 'bg-[#7856D9] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#7856D9]/30'}`}>
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${!filterYear ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>
             Все
           </button>
           {years.map(y => (
             <button key={y.id} onClick={() => setFilterYear(y.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${filterYear === y.id ? 'bg-[#7856D9] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#7856D9]/30'}`}>
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${filterYear === y.id ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>
               {y.name}{y.isCurrent ? ' ★' : ''}
             </button>
           ))}
@@ -232,13 +232,13 @@ export default function ClassesPage() {
               {levelClasses.map((cls) => {
                 const fill = cls.maxCapacity ? Math.round((cls.studentCount / cls.maxCapacity) * 100) : null
                 return (
-                  <div key={cls.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm hover:shadow-md hover:border-[#7856D9]/20 transition-all">
+                  <div key={cls.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm hover:shadow-md hover:border-[#334155]/20 transition-all">
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="text-xl font-black text-[#17172F]">{cls.name}</div>
                         <div className="text-xs text-slate-400 mt-0.5">{cls.academicYear.name}</div>
                       </div>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-lg" style={{ background: '#F3EFFF', color: '#7856D9' }}>
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-lg" style={{ background: '#F1F5F9', color: '#334155' }}>
                         {TRACK_LABEL[cls.languageTrack] ?? cls.languageTrack}
                       </span>
                     </div>
@@ -251,7 +251,7 @@ export default function ClassesPage() {
                       <div className="mb-3">
                         <div className="h-1.5 rounded-full bg-[#EEF0F8] overflow-hidden">
                           <div className="h-full rounded-full transition-all"
-                            style={{ width: `${Math.min(fill, 100)}%`, background: fill > 90 ? '#ef4444' : fill > 70 ? '#f59e0b' : '#7856D9' }} />
+                            style={{ width: `${Math.min(fill, 100)}%`, background: fill > 90 ? '#ef4444' : fill > 70 ? '#f59e0b' : '#334155' }} />
                         </div>
                         <div className="text-xs text-slate-400 mt-1">{fill}% заполнен</div>
                       </div>

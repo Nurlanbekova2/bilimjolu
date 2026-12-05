@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server'
-import { otpStore } from '../login/route'
-import { createAdminToken, COOKIE_NAME } from '@/lib/auth'
+import { createAdminToken, verifyOtpToken, COOKIE_NAME, OTP_COOKIE_NAME } from '@/lib/auth'
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
 
@@ -16,33 +15,31 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const key = email.trim().toLowerCase()
-    const stored = otpStore.get(key)
+    const key = String(email).trim().toLowerCase()
+    const otpToken = request.cookies.get(OTP_COOKIE_NAME)?.value
 
-    if (!stored) {
+    if (!otpToken) {
       return Response.json(
         { success: false, message: 'Код не найден. Запросите новый.' },
         { status: 400 }
       )
     }
 
-    if (Date.now() > stored.expiresAt) {
-      otpStore.delete(key)
+    const result = await verifyOtpToken(otpToken, key, String(code).trim())
+
+    if (result === 'expired') {
       return Response.json(
         { success: false, message: 'Код истёк. Запросите новый.' },
         { status: 400 }
       )
     }
 
-    if (code.trim() !== stored.code) {
+    if (result !== 'ok') {
       return Response.json(
         { success: false, message: 'Неверный код' },
         { status: 401 }
       )
     }
-
-    // Удаляем использованный OTP
-    otpStore.delete(key)
 
     // Создаём JWT-сессию
     const token = await createAdminToken({ adminId: 'admin', login: ADMIN_EMAIL })
@@ -54,6 +51,11 @@ export async function POST(request: NextRequest) {
     headers.set(
       'Set-Cookie',
       `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${8 * 60 * 60}`
+    )
+    // Удаляем использованный OTP
+    headers.append(
+      'Set-Cookie',
+      `${OTP_COOKIE_NAME}=; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age=0`
     )
 
     return new Response(response.body, { status: 200, headers })

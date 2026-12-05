@@ -12,7 +12,7 @@ export default function EventsPage() {
           <p className="text-slate-500">Предстоящие мероприятия и события</p>
         </div>
 
-        <NewsFeed type="event" limit={20} />
+        <NewsFeed type="event" limit={50} />
       </div>
     </div>
   )

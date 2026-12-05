@@ -1,130 +1,79 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
 const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
-  student: { ru: 'Ученик', kg: 'Окуучу', en: 'Student' },
-  teacher: { ru: 'Учитель', kg: 'Мугалим', en: 'Teacher' },
-  guest: { ru: 'Гость', kg: 'Конок', en: 'Guest' },
+  student: { ru: 'Ученик',    kg: 'Окуучу',    en: 'Student' },
+  teacher: { ru: 'Учитель',   kg: 'Мугалим',   en: 'Teacher' },
+  parent:  { ru: 'Родитель',  kg: 'Ата-эне',   en: 'Parent'  },
+  guest:   { ru: 'Гость',     kg: 'Конок',     en: 'Guest'   },
 }
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
   try {
     const session = await auth()
+    
     if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json(
+        { success: false, message: 'Требуется авторизация' },
+        { status: 401 }
+      )
     }
 
-    const { role } = await request.json()
+    const body = await req.json()
+    const { role } = body
 
-    if (!role || !['student', 'teacher', 'guest'].includes(role)) {
-      return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
+    if (!role || !roleNames[role as keyof typeof roleNames]) {
+      return NextResponse.json(
+        { success: false, message: 'Неверная роль' },
+        { status: 400 }
+      )
     }
 
     const userId = session.user.id
 
-    // Ensure role exists in database
-    const dbRole = await prisma.role.upsert({
+    // Check if user already has this role
+    const existingRole = await prisma.role.findUnique({
       where: { code: role },
-      update: {},
-      create: {
-        code: role,
-        name: roleNames[role],
-        isSystem: true,
-      },
     })
 
-    // Check if user already has this role
+    if (!existingRole) {
+      return NextResponse.json(
+        { success: false, message: 'Роль не найдена' },
+        { status: 404 }
+      )
+    }
+
     const existingUserRole = await prisma.userRole.findFirst({
       where: {
         userId,
-        roleId: dbRole.id,
+        roleId: existingRole.id,
       },
     })
 
-    if (!existingUserRole) {
-      // Assign role to user
-      await prisma.userRole.create({
-        data: {
-          userId,
-          roleId: dbRole.id,
-        },
+    if (existingUserRole) {
+      return NextResponse.json({
+        success: true,
+        message: 'Роль уже назначена',
       })
     }
 
-    // If student or teacher, create corresponding profile
-    if (role === 'student') {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { email: true },
-      })
+    // Assign role
+    await prisma.userRole.create({
+      data: {
+        userId,
+        roleId: existingRole.id,
+      },
+    })
 
-      if (user?.email) {
-        // Check if student profile already exists
-        const existingStudent = await prisma.student.findFirst({
-          where: { userId },
-        })
-
-        if (!existingStudent) {
-          // Get active academic year
-          const academicYear = await prisma.academicYear.findFirst({
-            where: { status: 'active' },
-            orderBy: { startDate: 'desc' },
-          })
-
-          if (academicYear) {
-            // Create student profile
-            await prisma.student.create({
-              data: {
-                firstName: user.email.split('@')[0],
-                lastName: 'Студент',
-                birthDate: new Date('2010-01-01'),
-                gender: 'other',
-                admissionDate: new Date(),
-                status: 'active',
-                userId,
-                notes: JSON.stringify({ studentEmail: user.email }),
-              },
-            })
-          }
-        }
-      }
-    } else if (role === 'teacher') {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { email: true },
-      })
-
-      if (user?.email) {
-        // Check if employee profile already exists
-        const existingEmployee = await prisma.employee.findFirst({
-          where: { userId },
-        })
-
-        if (!existingEmployee) {
-          // Create teacher profile
-          await prisma.employee.create({
-            data: {
-              firstName: user.email.split('@')[0],
-              lastName: 'Учитель',
-              birthDate: new Date('1990-01-01'),
-              gender: 'other',
-              hireDate: new Date(),
-              isTeacher: true,
-              status: 'active',
-              userId,
-              address: JSON.stringify({ email: user.email }),
-            },
-          })
-        }
-      }
-    }
-
-    return NextResponse.json({ success: true })
+    return NextResponse.json({
+      success: true,
+      message: 'Роль успешно назначена',
+    })
   } catch (error) {
-    console.error('Role assignment error:', error)
+    console.error('[assign-role] Error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { success: false, message: 'Ошибка сервера' },
       { status: 500 }
     )
   }

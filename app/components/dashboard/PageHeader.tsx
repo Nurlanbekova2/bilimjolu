@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb }: PageHeaderP
           {breadcrumb.map((crumb, i) => (
             <React.Fragment key={crumb}>
               {i > 0 && <span>/</span>}
-              <span className={i === breadcrumb.length - 1 ? 'text-[#7856D9] font-medium' : ''}>{crumb}</span>
+              <span className={i === breadcrumb.length - 1 ? 'text-[#334155] font-medium' : ''}>{crumb}</span>
             </React.Fragment>
           ))}
         </div>

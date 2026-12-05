@@ -31,7 +31,7 @@ interface DashData {
 }
 
 // ─── Colour helpers ─────────────────────────────────────────────────────────────
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
 function avatarColor(s: string) { return COLORS[(s.charCodeAt(0)+(s.charCodeAt(1)||0)) % COLORS.length] }
 function initials(s: string)    { return s.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase() }
 
@@ -105,7 +105,7 @@ function Sidebar({
         <div className="flex items-center justify-between px-5 py-4 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
               <GraduationCap className="w-5 h-5 text-white" strokeWidth={2}/>
             </div>
             <div>
@@ -135,7 +135,7 @@ function Sidebar({
                   return (
                     <button key={id} onClick={() => { onNav(id as TabId); onClose() }}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-left
-                        ${isActive ? 'bg-[#7856D9] text-white shadow-md shadow-purple-900/40' : 'text-[#A8A8C8] hover:text-white hover:bg-white/[0.08]'}`}>
+                        ${isActive ? 'bg-[#334155] text-white shadow-md shadow-slate-900/40' : 'text-[#A8A8C8] hover:text-white hover:bg-white/[0.08]'}`}>
                       <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={isActive ? 2.5 : 2}/>
                       <span className="truncate">{label}</span>
                       {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white/60"/>}
@@ -226,8 +226,8 @@ function SoonView({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-28 gap-4">
       <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-        style={{ background: 'rgba(120,86,217,0.12)', border: '1px solid rgba(120,86,217,0.2)' }}>
-        <Settings className="w-7 h-7 text-[#7856D9]"/>
+        style={{ background: 'rgba(51,65,85,0.12)', border: '1px solid rgba(51,65,85,0.2)' }}>
+        <Settings className="w-7 h-7 text-[#334155]"/>
       </div>
       <div className="text-base font-black text-white">{label}</div>
       <div className="text-sm text-[#A8A8C8]/50">Раздел в разработке</div>
@@ -256,7 +256,7 @@ function DashboardView({ data, loading, onRefresh }: {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard icon={Users}        label="Учеников"      value={stats.studentCount}    color="#7856D9" bg="rgba(120,86,217,0.15)"/>
+        <StatCard icon={Users}        label="Учеников"      value={stats.studentCount}    color="#334155" bg="rgba(51,65,85,0.15)"/>
         <StatCard icon={BookOpen}     label="Классов"       value={stats.classCount}       color="#06b6d4" bg="rgba(6,182,212,0.12)"/>
         <StatCard icon={FileText}     label="Заданий"       value={stats.assignmentCount}  color="#f59e0b" bg="rgba(245,158,11,0.12)"/>
         <StatCard icon={GraduationCap}label="Учителей"      value={stats.teacherCount}     color="#10b981" bg="rgba(16,185,129,0.12)"/>
@@ -288,8 +288,8 @@ function DashboardView({ data, loading, onRefresh }: {
           {classes.length > 0 && (
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-1 h-5 rounded-full" style={{ background: 'linear-gradient(to bottom,#7856D9,#5B8DEF)' }}/>
-                <BookOpen className="w-4 h-4 text-[#7856D9]"/>
+                <div className="w-1 h-5 rounded-full" style={{ background: 'linear-gradient(to bottom,#334155,#5B8DEF)' }}/>
+                <BookOpen className="w-4 h-4 text-[#334155]"/>
                 <h2 className="text-sm font-black text-white">Классы</h2>
               </div>
               <div className="rounded-2xl overflow-hidden" style={{ background: '#17172F', border: '1px solid rgba(255,255,255,0.06)' }}>
@@ -310,7 +310,7 @@ function DashboardView({ data, loading, onRefresh }: {
                         <span className="text-sm font-bold text-white">{c.name}</span>
                       </div>
                       <div className="flex items-center">
-                        <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(120,86,217,0.15)', color: '#a78bfa' }}>
+                        <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(51,65,85,0.15)', color: '#cbd5e1' }}>
                           <Users className="w-2.5 h-2.5"/>{c.studentCount}
                         </span>
                       </div>
@@ -347,7 +347,7 @@ function DashboardView({ data, loading, onRefresh }: {
                         <div className="text-[10px] text-[#A8A8C8]/50 truncate">{a.subject}</div>
                       </div>
                       <div className="flex items-center">
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(120,86,217,0.15)', color: '#a78bfa' }}>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(51,65,85,0.15)', color: '#cbd5e1' }}>
                           {a.className}
                         </span>
                       </div>
@@ -374,11 +374,11 @@ function DashboardView({ data, loading, onRefresh }: {
           {news.length > 0 && (
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <Newspaper className="w-4 h-4 text-[#4f46e5]"/>
+                <Newspaper className="w-4 h-4 text-[#334155]"/>
                 <h3 className="text-sm font-black text-white">Новости</h3>
               </div>
               <div className="space-y-2">
-                {news.map(p => <PostCard key={p.id} post={p} accent="#4f46e5"/>)}
+                {news.map(p => <PostCard key={p.id} post={p} accent="#334155"/>)}
               </div>
             </section>
           )}
@@ -420,7 +420,7 @@ function DashboardView({ data, loading, onRefresh }: {
                 { icon: FileText,     label: 'Создать задание',    id: 'assignments', color: '#06b6d4' },
                 { icon: BarChart3,    label: 'Выставить оценки',   id: 'grades',      color: '#f59e0b' },
                 { icon: ClipboardList,label: 'Отметить посещ.',    id: 'attendance',  color: '#10b981' },
-                { icon: BookCopy,     label: 'Загрузить материал', id: 'materials',   color: '#7856D9' },
+                { icon: BookCopy,     label: 'Загрузить материал', id: 'materials',   color: '#334155' },
               ].map(({ icon: Icon, label, id, color }) => (
                 <button key={id}
                   className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#A8A8C8] hover:text-white transition-all group"
@@ -493,7 +493,7 @@ export default function TeacherDashboardPage() {
 
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center flex-shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center flex-shrink-0">
               <GraduationCap className="w-4 h-4 text-white" strokeWidth={2}/>
             </div>
             <span className="text-sm font-black text-white">Bilimjolu</span>
@@ -513,8 +513,8 @@ export default function TeacherDashboardPage() {
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
             </button>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl"
-              style={{ background: 'rgba(120,86,217,0.12)', border: '1px solid rgba(120,86,217,0.2)' }}>
-              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center">
+              style={{ background: 'rgba(51,65,85,0.12)', border: '1px solid rgba(51,65,85,0.2)' }}>
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center">
                 <span className="text-[9px] font-black text-white">У</span>
               </div>
               <div className="hidden sm:block">
@@ -532,7 +532,7 @@ export default function TeacherDashboardPage() {
             <div className="flex items-center gap-2 mb-5">
               <button onClick={() => setActive('dashboard')}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold transition-all hover:scale-105"
-                style={{ background: 'rgba(120,86,217,0.12)', color: '#a78bfa', border: '1px solid rgba(120,86,217,0.2)' }}>
+                style={{ background: 'rgba(51,65,85,0.12)', color: '#cbd5e1', border: '1px solid rgba(51,65,85,0.2)' }}>
                 <LayoutDashboard className="w-3.5 h-3.5"/>
                 Дашборд
               </button>
@@ -574,8 +574,8 @@ export default function TeacherDashboardPage() {
           {active === 'news' && (
             <div className="space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(79,70,229,0.15)' }}>
-                  <Newspaper className="w-4 h-4 text-[#4f46e5]"/>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(51,65,85,0.15)' }}>
+                  <Newspaper className="w-4 h-4 text-[#334155]"/>
                 </div>
                 <div>
                   <h1 className="text-xl font-black text-white">Новости</h1>
@@ -589,7 +589,7 @@ export default function TeacherDashboardPage() {
                 </div>
               )}
               <div className="max-w-2xl space-y-3">
-                {data?.news.map(p => <PostCard key={p.id} post={p} accent="#4f46e5"/>)}
+                {data?.news.map(p => <PostCard key={p.id} post={p} accent="#334155"/>)}
               </div>
             </div>
           )}

@@ -69,21 +69,21 @@ export default function NewsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{posts.length}</span></p>
         </div>
         <button onClick={() => setShowForm(v => !v)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-all">
           <Plus className="w-4 h-4" /> Новая новость
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white rounded-2xl border border-[#7856D9]/30 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-[#334155]/30 p-5 shadow-sm">
           <h2 className="text-sm font-black text-[#17172F] mb-4">Новая новость</h2>
           <form onSubmit={handleCreate} className="space-y-4">
             <input value={form.titleRu} onChange={e => setForm(f => ({ ...f, titleRu: e.target.value }))} required
               placeholder="Заголовок *"
-              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             <textarea value={form.bodyRu} onChange={e => setForm(f => ({ ...f, bodyRu: e.target.value }))} rows={5}
               placeholder="Текст новости..."
-              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 resize-none" />
+              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 resize-none" />
             <ImageUpload
               value={form.mediaFileId ? `/uploads/${form.mediaFileId}` : null}
               onChange={(fileId) => setForm(f => ({ ...f, mediaFileId: fileId }))}
@@ -95,7 +95,7 @@ export default function NewsPage() {
                 Главная новость
               </label>
               <button type="submit" disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center gap-2">
+                className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center gap-2">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Опубликовать
               </button>
             </div>
@@ -119,7 +119,7 @@ export default function NewsPage() {
           const isPublished = !!p.publishedAt
           const imageUrl = p.mediaFile ? `/uploads/${p.mediaFile.storageKey}` : null
           return (
-            <div key={p.id} className={`bg-white rounded-2xl border p-5 shadow-sm transition-all hover:shadow-md ${p.isFeatured ? 'border-[#7856D9]/30' : 'border-[#EEF0F8]'}`}>
+            <div key={p.id} className={`bg-white rounded-2xl border p-5 shadow-sm transition-all hover:shadow-md ${p.isFeatured ? 'border-[#334155]/30' : 'border-[#EEF0F8]'}`}>
               {imageUrl && (
                 <div className="mb-3 -mx-5 -mt-5">
                   <img src={imageUrl} alt={title} className="w-full h-40 object-cover rounded-t-2xl" />
@@ -127,7 +127,7 @@ export default function NewsPage() {
               )}
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div className="flex gap-1.5 flex-wrap">
-                  {p.isFeatured && <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#F3EFFF] text-[#7856D9]"><Star className="w-3 h-3 inline" /> Главная</span>}
+                  {p.isFeatured && <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#F1F5F9] text-[#334155]"><Star className="w-3 h-3 inline" /> Главная</span>}
                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${isPublished ? 'bg-[#ECFDF5] text-[#16a34a]' : 'bg-[#F7F8FC] text-slate-400'}`}>
                     {isPublished ? 'Опубликована' : 'Черновик'}
                   </span>

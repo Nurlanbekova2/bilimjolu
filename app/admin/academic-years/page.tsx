@@ -89,17 +89,17 @@ export default function AcademicYearsPage() {
           <h1 className="text-xl font-black text-[#17172F]">Учебные годы</h1>
           {currentYear && (
             <p className="text-sm text-slate-400 mt-0.5">
-              Текущий: <span className="font-semibold text-[#7856D9]">{currentYear.name}</span>
+              Текущий: <span className="font-semibold text-[#334155]">{currentYear.name}</span>
             </p>
           )}
         </div>
         <div className="flex items-center gap-2">
           <button onClick={fetchYears}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
             <RefreshCw className="w-4 h-4" /> Обновить
           </button>
           <button onClick={() => setShowForm(v => !v)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-all">
             <Plus className="w-4 h-4" /> Новый год
           </button>
         </div>
@@ -107,7 +107,7 @@ export default function AcademicYearsPage() {
 
       {/* Add form */}
       {showForm && (
-        <div className="bg-white rounded-2xl border border-[#7856D9]/30 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-[#334155]/30 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-[#17172F]">Новый учебный год</h2>
             <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
@@ -119,19 +119,19 @@ export default function AcademicYearsPage() {
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Название *</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="2025–2026" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Начало *</label>
               <input value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
                 type="date" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Конец *</label>
               <input value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
                 type="date" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div className="flex flex-col justify-end gap-2">
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
@@ -140,7 +140,7 @@ export default function AcademicYearsPage() {
                 Текущий год
               </label>
               <button type="submit" disabled={saving}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
+                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Создание...</> : 'Создать'}
               </button>
             </div>
@@ -168,12 +168,12 @@ export default function AcademicYearsPage() {
           const end   = new Date(y.endDate).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
           return (
             <div key={y.id}
-              className={`bg-white rounded-2xl border p-5 shadow-sm transition-all hover:shadow-md ${y.isCurrent ? 'border-[#7856D9]/40 bg-gradient-to-br from-white to-[#FAF8FF]' : 'border-[#EEF0F8]'}`}>
+              className={`bg-white rounded-2xl border p-5 shadow-sm transition-all hover:shadow-md ${y.isCurrent ? 'border-[#334155]/40 bg-gradient-to-br from-white to-[#FAF8FF]' : 'border-[#EEF0F8]'}`}>
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-lg font-black text-[#17172F]">{y.name}</span>
-                    {y.isCurrent && <Star className="w-4 h-4 text-[#7856D9] fill-[#7856D9]" />}
+                    {y.isCurrent && <Star className="w-4 h-4 text-[#334155] fill-[#334155]" />}
                   </div>
                   <div className="text-xs text-slate-400 mt-0.5">{start} — {end}</div>
                 </div>
@@ -185,11 +185,11 @@ export default function AcademicYearsPage() {
                 <div className="flex items-center gap-3">
                   {!y.isCurrent && (
                     <button onClick={() => setCurrent(y.id)}
-                      className="text-xs font-semibold text-[#7856D9] hover:underline">
+                      className="text-xs font-semibold text-[#334155] hover:underline">
                       Сделать текущим
                     </button>
                   )}
-                  {y.isCurrent && <span className="text-xs text-[#7856D9] font-semibold">★ Текущий</span>}
+                  {y.isCurrent && <span className="text-xs text-[#334155] font-semibold">★ Текущий</span>}
                 </div>
                 <div className="flex items-center gap-1">
                   {(['planned','active','completed'] as const).map(s => (

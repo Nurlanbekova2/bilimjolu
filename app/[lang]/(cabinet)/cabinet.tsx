@@ -1,23 +1,27 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import React, { useState, useEffect, useRef, createContext, useContext } from 'react'
+import { useParams, useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import {
   Home, BarChart3, Calendar, BookMarked, Trophy,
-  MapPin, User, Settings, ChevronRight, Star, Zap,
-  LogOut, Menu, X, Bell, Sun, Moon, Globe,
+  MapPin, User, ChevronRight, Star, Zap,
+  Menu, X, Bell, Sun, Moon, Globe,
   Camera, Pencil, Check, Shield, GraduationCap,
   Atom, FlaskConical, Calculator, Dna, Monitor,
   Landmark, Sigma, Languages, BookOpen, Triangle,
-  CheckCircle2, Lock, Upload, Trash2, ArrowRight,
+  CheckCircle2, Lock, Upload, Trash2, ArrowRight, Target,
 } from 'lucide-react'
 import AIChat from '@/app/components/AIChat'
-import SchoolMapSection from '@/app/components/SchoolMap'
+import { BadgeIcon } from '@/components/BadgeIcon'
+import { useStudentBadges } from '@/hooks/useStudentBadges'
+import { pickText } from '@/lib/content'
+import { LatestPosts, useUnseenPostsCount } from './posts'
+import { LogoutButton } from '@/components/LogoutButton'
 
 type Locale = 'ru' | 'kg' | 'en'
 type NavId  = 'home' | 'subjects' | 'progress' | 'schedule' | 'library' |
-              'achievements' | 'map' | 'profile' | 'settings'
+              'news' | 'achievements' | 'about' | 'map' | 'profile' | 'settings'
 type Theme  = 'dark' | 'light'
 
 /* ══════════════════════════════════════════════════════
@@ -33,32 +37,32 @@ const THEME = {
     text:        '#f1f5f9',
     muted:       'rgba(148,163,184,0.65)',
     navIdle:     'rgba(148,163,184,0.7)',
-    navActive:   '#a78bfa',
-    navActiveBg: 'rgba(79,70,229,0.2)',
+    navActive:   '#f1f5f9',
+    navActiveBg: 'rgba(148,163,184,0.14)',
     divider:     'rgba(255,255,255,0.06)',
     input:       'rgba(255,255,255,0.07)',
     inputBorder: 'rgba(255,255,255,0.12)',
-    accent:      '#7c3aed',
-    accentGrad:  'linear-gradient(135deg,#4f46e5,#7c3aed)',
+    accent:      '#94a3b8',
+    accentGrad:  'linear-gradient(135deg,#334155,#475569)',
     sidebarBorder:'rgba(255,255,255,0.05)',
   },
   light: {
     bg:          '#f0f4ff',
     sidebar:     '#ffffff',
     card:        '#ffffff',
-    cardBorder:  'rgba(79,70,229,0.12)',
+    cardBorder:  'rgba(51,65,85,0.12)',
     header:      'rgba(240,244,255,0.95)',
     text:        '#1e1b4b',
     muted:       '#64748b',
     navIdle:     '#64748b',
-    navActive:   '#4f46e5',
-    navActiveBg: 'rgba(79,70,229,0.1)',
-    divider:     'rgba(79,70,229,0.08)',
+    navActive:   '#334155',
+    navActiveBg: 'rgba(51,65,85,0.1)',
+    divider:     'rgba(51,65,85,0.08)',
     input:       '#f8faff',
-    inputBorder: 'rgba(79,70,229,0.2)',
-    accent:      '#4f46e5',
-    accentGrad:  'linear-gradient(135deg,#4f46e5,#7c3aed)',
-    sidebarBorder:'rgba(79,70,229,0.1)',
+    inputBorder: 'rgba(51,65,85,0.2)',
+    accent:      '#334155',
+    accentGrad:  'linear-gradient(135deg,#334155,#475569)',
+    sidebarBorder:'rgba(51,65,85,0.1)',
   },
 }
 
@@ -70,16 +74,22 @@ const T = {
     appSub: 'Частная школа',
     student: 'Ученик',
     nav: {
-      home:'Главная', subjects:'Предметы', progress:'Успеваемость', schedule:'Расписание',
-      library:'Библиотека', achievements:'Достижения',
+      news:'Новости', home:'Главная', subjects:'Предметы', progress:'Успеваемость', schedule:'Расписание',
+      library:'Библиотека', achievements:'Достижения', about:'О школе',
       map:'Карта школы', profile:'Профиль', settings:'Настройки',
     },
     hero: { title:'Добро пожаловать в Bilimjolu!', sub:'Учись. Развивайся. Достигай большего!', cta:'Начать учиться' },
     stats: { attendance:'Успеваемость', students:'Учеников', achievements:'Достижений', events:'Мероприятий' },
-    subjects:'Выберите предмет', subjectsAll:'Все предметы',
+    subjects:'О школе', subjectsAll:'Все предметы',
+    schoolInfo: {
+      director: { title: 'Наш директор', name: 'Касымбекова Гулай Толобаевна', exp: '20+ лет опыта' },
+      methodology: { title: 'Наша методика', name: 'Инновационный подход', desc: 'Развитие логического мышления' },
+      founded: { title: 'Год основания', year: '2010', desc: '13+ лет качественного образования' },
+      achievements: { title: 'Наш девиз', text: 'Тамырыбыз — наркта', desc: 'Келечек — билимде!' },
+    },
     questions:'вопросов',
     quick:{ title:'Быстрые действия', schedule:'Расписание', grades:'Оценки', library:'Библиотека', map:'Карта' },
-    school:'Наша школа', address:'Аузова 23, Бишкек',
+    school:'Наша школа', address:'ул. Ауэзова, 23, Бишкек',
     motivate:'Стремись к большему!',
     xp:'XP', logout:'Выйти',
     soon:'Скоро...', soonDesc:'Этот раздел в разработке',
@@ -111,16 +121,22 @@ const T = {
     appSub: 'Жеке мектеп',
     student: 'Окуучу',
     nav: {
-      home:'Башкы', subjects:'Сабактар', progress:'Жетишүүлөр', schedule:'График',
-      library:'Китепкана', achievements:'Жетишкендиктер',
+      news:'Жаңылыктар', home:'Башкы', subjects:'Сабактар', progress:'Жетишүүлөр', schedule:'График',
+      library:'Китепкана', achievements:'Жетишкендиктер', about:'Мектеп жөнүндө',
       map:'Мектеп картасы', profile:'Профиль', settings:'Жөндөөлөр',
     },
     hero: { title:'Bilimjoluга кош келдиңиз!', sub:'Оку. Өс. Жетише бер!', cta:'Окууну баштоо' },
     stats: { attendance:'Жетишүү', students:'Окуучулар', achievements:'Жетишкендиктер', events:'Иш-чаралар' },
-    subjects:'Предмет тандаңыз', subjectsAll:'Бардык предметтер',
+    subjects:'Мектеп жөнүндө', subjectsAll:'Бардык предметтер',
+    schoolInfo: {
+      director: { title: 'Биздин директор', name: 'Касымбекова Гулай Толобаевна', exp: '20+ жыл тажрыйба' },
+      methodology: { title: 'Биздин методика', name: 'Инновациялык мамиле', desc: 'Логикалык ой жүгүртүүнү өнүктүрүү' },
+      founded: { title: 'Негизделген жылы', year: '2010', desc: '13+ жыл сапаттуу билим берүү' },
+      achievements: { title: 'Биздин ураан', text: 'Тамырыбыз — наркта', desc: 'Келечек — билимде!' },
+    },
     questions:'суроо',
     quick:{ title:'Тез аракеттер', schedule:'График', grades:'Баалар', library:'Китепкана', map:'Карта' },
-    school:'Биздин мектеп', address:'Аузов к., 23, Бишкек',
+    school:'Биздин мектеп', address:'Ауэзов көч., 23, Бишкек',
     motivate:'Чоңурак максат коюңуз!',
     xp:'XP', logout:'Чыгуу',
     soon:'Жакында...', soonDesc:'Бул бөлүм иштелип жатат',
@@ -152,16 +168,22 @@ const T = {
     appSub: 'Private School',
     student: 'Student',
     nav: {
-      home:'Home', subjects:'Subjects', progress:'Progress', schedule:'Schedule',
-      library:'Library', achievements:'Achievements',
+      news:'News', home:'Home', subjects:'Subjects', progress:'Progress', schedule:'Schedule',
+      library:'Library', achievements:'Achievements', about:'About',
       map:'School Map', profile:'Profile', settings:'Settings',
     },
     hero: { title:'Welcome to Bilimjolu!', sub:'Learn. Grow. Achieve more!', cta:'Start Learning' },
     stats: { attendance:'Attendance', students:'Students', achievements:'Achievements', events:'Events' },
-    subjects:'Choose a Subject', subjectsAll:'All Subjects',
+    subjects:'About School', subjectsAll:'All Subjects',
+    schoolInfo: {
+      director: { title: 'Our Director', name: 'Kasymbekova Gulay Tolobaevna', exp: '20+ years of experience' },
+      methodology: { title: 'Our Methodology', name: 'Innovative Approach', desc: 'Development of logical thinking' },
+      founded: { title: 'Year Founded', year: '2010', desc: '13+ years of quality education' },
+      achievements: { title: 'Our Motto', text: 'Roots are honor', desc: 'Future is in knowledge!' },
+    },
     questions:'questions',
     quick:{ title:'Quick Actions', schedule:'Schedule', grades:'Grades', library:'Library', map:'Map' },
-    school:'Our School', address:'Arasova St, 83',
+    school:'Our School', address:'23 Auezov St, Bishkek',
     motivate:'Aim higher!',
     xp:'XP', logout:'Log out',
     soon:'Coming soon...', soonDesc:'This section is in development',
@@ -210,14 +232,7 @@ const SUBJECTS = [
 /* ══════════════════════════════════════════════════════
    BADGES
 ══════════════════════════════════════════════════════ */
-const BADGES = [
-  { icon:Star,         name:{ ru:'Отличник',      kg:'Эң жакшы',  en:'Top Student'  }, earned:true  },
-  { icon:CheckCircle2, name:{ ru:'100% заданий',  kg:'100% тапш.', en:'100% Tasks'  }, earned:true  },
-  { icon:Zap,          name:{ ru:'30 дней подряд',kg:'30 күн',    en:'30-day Streak'}, earned:true  },
-  { icon:Trophy,       name:{ ru:'Олимпиец',      kg:'Олимпиада', en:'Olympiad'     }, earned:false },
-  { icon:Shield,       name:{ ru:'Командный',     kg:'Команда',   en:'Team Player'  }, earned:false },
-  { icon:GraduationCap,name:{ ru:'Пионер',        kg:'Жаңычыл',  en:'Pioneer'      }, earned:false },
-]
+// Badges now come from the admin panel (see useStudentBadges)
 
 /* ══════════════════════════════════════════════════════
    LANGUAGE BUTTON
@@ -265,12 +280,12 @@ function FloatingAI({ onOpen }: { onOpen: () => void }) {
     <button
       onClick={onOpen}
       className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl flex items-center justify-center transition-all hover:scale-110"
-      style={{ background:'linear-gradient(135deg,#4f46e5,#7c3aed)', boxShadow:'0 8px 32px rgba(124,58,237,0.6)' }}
+      style={{ background:'linear-gradient(135deg,#334155,#475569)', boxShadow:'0 8px 32px rgba(71,85,105,0.6)' }}
       aria-label="AI Assistant"
     >
       <Star className="w-6 h-6 text-white fill-white"/>
       <span className="absolute inset-0 rounded-2xl animate-ping opacity-20"
-        style={{ background:'linear-gradient(135deg,#4f46e5,#7c3aed)' }}/>
+        style={{ background:'linear-gradient(135deg,#334155,#475569)' }}/>
     </button>
   )
 }
@@ -313,11 +328,10 @@ function AIChatModal({ lang, onClose, th }: { lang: Locale; onClose: () => void;
 /* ══════════════════════════════════════════════════════
    FULL-SCREEN PROFILE VIEW
 ══════════════════════════════════════════════════════ */
-function ProfileView({
+export function ProfileView({
   lang, th, xp,
 }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const tp = T[lang].profile
-  const tb = T[lang].badges
 
   const [name,       setName]       = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_name') || 'Аружан Касымова') : 'Аружан Касымова')
   const [editName,   setEditName]   = useState(false)
@@ -365,7 +379,7 @@ function ProfileView({
     <div className="min-h-full pb-10">
       {/* Hero banner */}
       <div className="relative overflow-hidden rounded-2xl mb-6"
-        style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81,#4f46e5)', minHeight: 180 }}>
+        style={{ background: 'linear-gradient(135deg,#0f172a,#1e293b,#334155)', minHeight: 180 }}>
         {/* Grid pattern */}
         <div className="absolute inset-0 opacity-[0.06] pointer-events-none"
           style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'28px 28px' }}/>
@@ -378,7 +392,7 @@ function ProfileView({
           {/* Avatar wrapper */}
           <div className="relative">
             <div className="w-28 h-28 rounded-2xl overflow-hidden shadow-2xl ring-4 ring-white/20 flex items-center justify-center"
-              style={{ background: avatar ? 'transparent' : 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+              style={{ background: avatar ? 'transparent' : 'linear-gradient(135deg,#334155,#475569)' }}>
               {avatar
                 ? <img src={avatar} alt="avatar" className="w-full h-full object-cover"/>
                 : <span className="text-3xl font-black text-white select-none">{initials}</span>
@@ -388,7 +402,7 @@ function ProfileView({
             <button
               onClick={() => fileRef.current?.click()}
               className="absolute -bottom-2 -right-2 w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-all hover:scale-110"
-              style={{ background:'linear-gradient(135deg,#4f46e5,#7c3aed)' }}
+              style={{ background:'linear-gradient(135deg,#334155,#475569)' }}
               aria-label={tp.changePhoto}
             >
               <Camera className="w-4 h-4 text-white"/>
@@ -464,7 +478,7 @@ function ProfileView({
           { icon:Star,          val: `${xp}`,     label: tp.totalXP,    color:'#f59e0b' },
           { icon:CheckCircle2,  val: `${quizCount}`, label: tp.quizzes, color:'#10b981' },
           { icon:Zap,           val: `${streak}`,  label: tp.streak,    color:'#f97316' },
-          { icon:Trophy,        val: `#${rank}`,   label: tp.rank,      color:'#a78bfa' },
+          { icon:Trophy,        val: `#${rank}`,   label: tp.rank,      color:'#cbd5e1' },
         ].map(({ icon:Icon, val, label, color }) => (
           <div key={label} className="flex flex-col items-center gap-1 p-4 rounded-2xl"
             style={{ background: th.card, border: `1px solid ${th.cardBorder}` }}>
@@ -502,10 +516,28 @@ function ProfileView({
       </div>
 
       {/* Badges */}
+      <BadgesGrid lang={lang} th={th}/>
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   BADGES — created and awarded in the admin panel
+══════════════════════════════════════════════════════ */
+function BadgesGrid({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
+  const tb = T[lang].badges
+  const { badges, loading: badgesLoading } = useStudentBadges()
+  return (
+    <>
       <h3 className="text-sm font-black mb-3" style={{ color: th.text }}>{tb.title}</h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {BADGES.map(({ icon:Icon, name:bname, earned }, i) => (
-          <div key={i}
+        {!badgesLoading && badges.length === 0 && (
+          <div className="col-span-full text-xs py-6 text-center rounded-2xl" style={{ color: th.muted, background: th.card, border: `1px solid ${th.cardBorder}` }}>
+            {lang === 'kg' ? 'Белгилер азырынча жок' : lang === 'en' ? 'No badges yet' : 'Значков пока нет'}
+          </div>
+        )}
+        {badges.map(({ id, icon, color, name:bname, description, earned }) => (
+          <div key={id} title={pickText(description, lang) || undefined}
             className="flex items-center gap-3 p-4 rounded-2xl transition-all"
             style={{
               background: th.card,
@@ -513,11 +545,11 @@ function ProfileView({
               opacity: earned ? 1 : 0.5,
             }}>
             <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: earned ? 'linear-gradient(135deg,#f59e0b,#f97316)' : th.navActiveBg }}>
-              <Icon className="w-5 h-5" style={{ color: earned ? 'white' : th.muted }}/>
+              style={{ background: earned ? color : th.navActiveBg }}>
+              <BadgeIcon icon={icon} className="w-5 h-5" style={{ color: earned ? 'white' : th.muted }}/>
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-black truncate" style={{ color: th.text }}>{bname[lang]}</div>
+              <div className="text-xs font-black truncate" style={{ color: th.text }}>{pickText(bname, lang)}</div>
               {earned && (
                 <div className="flex items-center gap-1 text-[10px] mt-0.5" style={{ color:'#10b981' }}>
                   <Check className="w-3 h-3"/> {tb.earned}
@@ -532,6 +564,15 @@ function ProfileView({
           </div>
         ))}
       </div>
+    </>
+  )
+}
+
+export function AchievementsView({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
+  return (
+    <div>
+      <h1 className="text-2xl font-black mb-6" style={{ color: th.text }}>{T[lang].nav.achievements}</h1>
+      <BadgesGrid lang={lang} th={th}/>
     </div>
   )
 }
@@ -539,14 +580,14 @@ function ProfileView({
 /* ══════════════════════════════════════════════════════
    HOME VIEW
 ══════════════════════════════════════════════════════ */
-function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
+export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const t = T[lang]
 
   return (
     <div className="space-y-5">
       {/* Hero */}
       <div className="relative overflow-hidden rounded-2xl px-7 py-8 flex items-center justify-between gap-6"
-        style={{ background:'linear-gradient(135deg,#1e1b4b,#312e81,#4f46e5)' }}>
+        style={{ background:'linear-gradient(135deg,#f59e0b,#f97316,#fb923c)' }}>
         <div className="relative z-10">
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{t.hero.title}</h1>
           <p className="text-white/60 text-sm mt-1 mb-4">{t.hero.sub}</p>
@@ -558,7 +599,7 @@ function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp
         </div>
         <div className="hidden sm:flex flex-col items-center gap-3 relative z-10 flex-shrink-0">
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-2xl ring-2 ring-white/20"
-            style={{ background:'linear-gradient(135deg,#4f46e5,#7c3aed)' }}>
+            style={{ background:'linear-gradient(135deg,#334155,#475569)' }}>
             <GraduationCap className="w-8 h-8 text-white"/>
           </div>
           <div className="text-xs font-bold text-white/60">{xp} {t.xp}</div>
@@ -570,7 +611,7 @@ function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {([
-          { icon:GraduationCap, val:'98%',   label:t.stats.attendance,  color:'#4f46e5' },
+          { icon:GraduationCap, val:'98%',   label:t.stats.attendance,  color:'#334155' },
           { icon:User,          val:'1 250', label:t.stats.students,    color:'#06b6d4' },
           { icon:Trophy,        val:'120+',  label:t.stats.achievements,color:'#f59e0b' },
           { icon:Calendar,      val:'12',    label:t.stats.events,      color:'#10b981' },
@@ -589,160 +630,257 @@ function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp
         ))}
       </div>
 
-      {/* Subjects */}
+      {/* School Info Cards */}
       <div>
-        <div className="flex items-center mb-4">
-          <div className="w-1 h-6 rounded-full mr-2" style={{ background:'linear-gradient(to bottom,#4f46e5,#7c3aed)'}}/>
-          <h2 className="text-base font-black" style={{ color:th.text }}>{t.subjects}</h2>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {SUBJECTS.map(({ code, icon:Icon, names, subs, grad, glow }) => (
-            <Link key={code} href={`/${lang}/subjects/${code}`}
-              className="group relative overflow-hidden rounded-xl cursor-pointer"
-              style={{ background:grad, boxShadow:`0 6px 20px ${glow}`,
-                transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s ease' }}
-              onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-5px) scale(1.02)'}
-              onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0) scale(1)'}
-            >
-              {/* Level badge */}
-              <div className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full z-10"
-                style={{ background:'rgba(255,255,255,0.15)', color:'white' }}>
-                {lang === 'kg' ? 'Дең. 1–4' : lang === 'en' ? 'Lv. 1–4' : 'Ур. 1–4'}
-              </div>
-              {/* Icon */}
-              <div className="w-14 h-14 mx-auto mt-7 mb-1 flex items-center justify-center drop-shadow-xl
-                transition-transform duration-300 group-hover:scale-110">
-                <Icon className="w-12 h-12 text-white drop-shadow-lg" strokeWidth={1.5}/>
-              </div>
-              {/* Text */}
-              <div className="px-3 pb-3 relative z-10">
-                <div className="text-white font-black text-xs leading-tight">{names[lang]}</div>
-                <div className="text-white/55 text-[9px] mt-0.5 leading-snug line-clamp-2">{subs[lang]}</div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-white/45 text-[9px]">10 {t.questions}</span>
-                  <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/35 transition-colors">
-                    <ChevronRight className="w-3 h-3 text-white"/>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl"
-                style={{ background:'linear-gradient(135deg,rgba(255,255,255,0.09),transparent 60%)' }}/>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ══════════════════════════════════════════════════════
-   SUBJECTS GRID
-══════════════════════════════════════════════════════ */
-function SubjectsGrid({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
-  const t = T[lang]
-  
-  const subjects = [
-    { id: 'math', name: { ru: 'Математика', kg: 'Математика', en: 'Mathematics' }, icon: Calculator, color: '#3b82f6' },
-    { id: 'physics', name: { ru: 'Физика', kg: 'Физика', en: 'Physics' }, icon: Atom, color: '#8b5cf6' },
-    { id: 'chemistry', name: { ru: 'Химия', kg: 'Химия', en: 'Chemistry' }, icon: FlaskConical, color: '#10b981' },
-    { id: 'biology', name: { ru: 'Биология', kg: 'Биология', en: 'Biology' }, icon: Dna, color: '#84cc16' },
-    { id: 'cs', name: { ru: 'Информатика', kg: 'Информатика', en: 'Computer Science' }, icon: Monitor, color: '#64748b' },
-    { id: 'history', name: { ru: 'История', kg: 'Тарых', en: 'History' }, icon: Landmark, color: '#f59e0b' },
-    { id: 'language', name: { ru: 'Английский', kg: 'Англис тили', en: 'English' }, icon: Languages, color: '#06b6d4' },
-    { id: 'literature', name: { ru: 'Литература', kg: 'Адабият', en: 'Literature' }, icon: BookOpen, color: '#ef4444' },
-  ]
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {subjects.map((subject) => {
-        const Icon = subject.icon
-        return (
-          <div
-            key={subject.id}
-            className="group cursor-pointer rounded-2xl p-6 transition-all duration-300 hover:scale-105"
-            style={{
-              background: th.card,
-              border: `1px solid ${th.cardBorder}`,
-            }}
-          >
-            <div
-              className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
-              style={{ backgroundColor: `${subject.color}15` }}
-            >
-              <Icon className="w-7 h-7" style={{ color: subject.color }} />
-            </div>
-            <h3 className="font-bold text-lg mb-2" style={{ color: th.text }}>
-              {subject.name[lang]}
-            </h3>
-            <p className="text-sm" style={{ color: th.muted }}>
-              {t.questions}: 10
-            </p>
-            <div className="mt-4 flex items-center text-sm font-medium" style={{ color: subject.color }}>
-              <span>{lang === 'ru' ? 'Начать' : lang === 'kg' ? 'Баштоо' : 'Start'}</span>
-              <ArrowRight className="w-4 h-4 ml-1 transition-transform duration-300 group-hover:translate-x-1" />
-            </div>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center">
+            <div className="w-1 h-6 rounded-full mr-2" style={{ background:'linear-gradient(to bottom,#334155,#475569)'}}/>
+            <h2 className="text-base font-black" style={{ color:th.text }}>{t.subjects}</h2>
           </div>
-        )
-      })}
-    </div>
-  )
-}
+          <Link href={`/${lang}/about`}
+            className="text-xs font-semibold transition-colors hover:opacity-70"
+            style={{ color: th.accent }}>
+            {lang === 'kg' ? 'Көбүрөөк окуу' : lang === 'en' ? 'Learn more' : 'Узнать больше'} →
+          </Link>
+        </div>
 
-/* ══════════════════════════════════════════════════════
-   SUBJECTS VIEW
-══════════════════════════════════════════════════════ */
-function SubjectsView({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
-  const t = T[lang]
-  return (
-    <div>
-      <h1 className="text-2xl font-black mb-6" style={{ color: th.text }}>
-        {t.nav.subjects}
-      </h1>
-      <SubjectsGrid lang={lang} th={th}/>
-    </div>
-  )
-}
+        <div className="grid sm:grid-cols-2 gap-4">
+          {/* Director Card */}
+          <Link href={`/${lang}/about`}
+            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
+            style={{ 
+              background:'linear-gradient(135deg,#667eea,#764ba2)',
+              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
+            }}
+            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
+            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
+          >
+            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
+            
+            <div className="absolute right-4 top-4 text-5xl opacity-20">👨‍💼</div>
 
-/* ══════════════════════════════════════════════════════
-   COMING SOON VIEW
-══════════════════════════════════════════════════════ */
-function SoonView({ lang, th }: { lang: Locale; th: typeof THEME['dark'] }) {
-  const t = T[lang]
-  return (
-    <div className="flex flex-col items-center justify-center py-28 gap-4">
-      <div className="w-20 h-20 rounded-2xl flex items-center justify-center"
-        style={{ background: th.navActiveBg }}>
-        <Settings className="w-9 h-9" style={{ color: th.accent }}/>
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <User className="w-5 h-5 text-white"/>
+                <span className="text-xs font-bold text-white/70">{t.schoolInfo.director.title}</span>
+              </div>
+              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.director.name}</h3>
+              <p className="text-white/80 text-sm">{t.schoolInfo.director.exp}</p>
+            </div>
+          </Link>
+
+          {/* Methodology Card */}
+          <Link href={`/${lang}/about`}
+            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
+            style={{ 
+              background:'linear-gradient(135deg,#4facfe,#00f2fe)',
+              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
+            }}
+            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
+            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
+          >
+            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
+            
+            <div className="absolute right-4 top-4 text-5xl opacity-20">🎯</div>
+
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <Target className="w-5 h-5 text-white"/>
+                <span className="text-xs font-bold text-white/70">{t.schoolInfo.methodology.title}</span>
+              </div>
+              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.methodology.name}</h3>
+              <p className="text-white/80 text-sm">{t.schoolInfo.methodology.desc}</p>
+            </div>
+          </Link>
+
+          {/* Founded Card */}
+          <Link href={`/${lang}/about`}
+            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
+            style={{ 
+              background:'linear-gradient(135deg,#f093fb,#f5576c)',
+              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
+            }}
+            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
+            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
+          >
+            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
+            
+            <div className="absolute right-4 top-4 text-5xl opacity-20">📅</div>
+
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar className="w-5 h-5 text-white"/>
+                <span className="text-xs font-bold text-white/70">{t.schoolInfo.founded.title}</span>
+              </div>
+              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.founded.year}</h3>
+              <p className="text-white/80 text-sm">{t.schoolInfo.founded.desc}</p>
+            </div>
+          </Link>
+
+          {/* Achievements Card */}
+          <Link href={`/${lang}/about`}
+            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
+            style={{ 
+              background:'linear-gradient(135deg,#43e97b,#38f9d7)',
+              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
+            }}
+            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
+            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
+          >
+            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
+            
+            <div className="absolute right-4 top-4 text-5xl opacity-20">🌟</div>
+
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-5 h-5 text-white"/>
+                <span className="text-xs font-bold text-white/70">{t.schoolInfo.achievements.title}</span>
+              </div>
+              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.achievements.text}</h3>
+              <p className="text-white/80 text-sm">{t.schoolInfo.achievements.desc}</p>
+            </div>
+          </Link>
+        </div>
       </div>
-      <div className="text-xl font-black" style={{ color: th.text }}>{t.soon}</div>
-      <div className="text-sm" style={{ color: th.muted }}>{t.soonDesc}</div>
+
+      {/* Announcements / news / events from the admin panel */}
+      <LatestPosts lang={lang} th={th}/>
     </div>
   )
 }
 
-/* ══════════════════════════════════════════════════════
-   MAIN PAGE
-══════════════════════════════════════════════════════ */
-export default function MainPage() {
-  const params  = useParams()
-  const lang    = ((params?.lang as string) ?? 'ru') as Locale
-  const t       = T[lang] ?? T.ru
+export type CabinetTheme = typeof THEME['dark']
 
-  const [active,   setActive]   = useState<NavId>('home')
+/* ══════════════════════════════════════════════════════
+   CABINET CONTEXT — shared by every page inside the shell
+══════════════════════════════════════════════════════ */
+type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number }
+const CabinetContext = createContext<CabinetCtx | null>(null)
+
+export function useCabinet(): CabinetCtx {
+  const ctx = useContext(CabinetContext)
+  if (!ctx) throw new Error('useCabinet must be used inside CabinetShell')
+  return ctx
+}
+
+/** Which sidebar item is active for the current URL */
+function navIdFromPath(pathname: string, lang: string): NavId {
+  const rest = pathname.replace(new RegExp(`^/${lang}`), '').split('/')[1] ?? ''
+  const ids: NavId[] = ['subjects', 'progress', 'schedule', 'library', 'news', 'achievements', 'about', 'map', 'profile']
+  return (ids as string[]).includes(rest) ? (rest as NavId) : 'home'
+}
+
+/* ══════════════════════════════════════════════════════
+   CABINET SHELL — sidebar + header stay on every page
+══════════════════════════════════════════════════════ */
+export function CabinetShell({ children }: { children: React.ReactNode }) {
+  const params   = useParams()
+  const pathname = usePathname()
+  const lang     = ((params?.lang as string) ?? 'ru') as Locale
+  const t        = T[lang] ?? T.ru
+
+  const active = navIdFromPath(pathname ?? '', lang)
+  const unseen = useUnseenPostsCount()
   const [sideOpen, setSideOpen] = useState(false)
   const [xp,       setXp]       = useState(0)
   const [aiOpen,   setAiOpen]   = useState(false)
+  const [messagesOpen, setMessagesOpen] = useState(false)
   const [theme,    setTheme]    = useState<Theme>('dark')
+  const [userName, setUserName] = useState('Ученик')
+  const [userAvatar, setUserAvatar] = useState<string | null>(null)
+  const [messages, setMessages] = useState<{ id: string; subject: string; content: string; isRead: boolean; priority?: string }[]>([])
+
+  const unreadMessages = messages.filter(m => !m.isRead).length
 
   const th = THEME[theme]
 
+  // Close the mobile drawer when the page changes
+  const [prevPath, setPrevPath] = useState(pathname)
+  if (pathname !== prevPath) {
+    setPrevPath(pathname)
+    setSideOpen(false)
+  }
+
+  // Load student profile from API
   useEffect(() => {
-    const savedXp    = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
-    const savedTheme = (localStorage.getItem('bilim_theme') ?? 'dark') as Theme
-    setXp(savedXp)
-    setTheme(savedTheme)
+    const loadProfile = async () => {
+      try {
+        const res = await fetch('/api/student/profile')
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            setUserName(data.name || 'Ученик')
+            setXp(data.xp || 0)
+            setUserAvatar(data.avatar)
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load profile:', err)
+      }
+
+      // Load theme from localStorage
+      const savedTheme = (localStorage.getItem('bilim_theme') ?? 'dark') as Theme
+      setTheme(savedTheme)
+    }
+
+    loadProfile()
   }, [])
+
+  // Load messages from API
+  useEffect(() => {
+    const loadMessages = async () => {
+      try {
+        const res = await fetch('/api/student/messages')
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            setMessages(data.messages || [])
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load messages:', err)
+      }
+    }
+
+    loadMessages()
+  }, [])
+
+  // Mark message as read
+  const markAsRead = async (messageId: string) => {
+    try {
+      const res = await fetch('/api/student/messages', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageId })
+      })
+
+      if (res.ok) {
+        setMessages(prev => 
+          prev.map(m => m.id === messageId ? { ...m, isRead: true } : m)
+        )
+      }
+    } catch (err) {
+      console.error('Failed to mark message as read:', err)
+    }
+  }
+
+  // Update XP in database when it changes
+  const updateXP = async (newXP: number) => {
+    setXp(newXP)
+    try {
+      await fetch('/api/student/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ xp: newXP })
+      })
+    } catch (err) {
+      console.error('Failed to update XP:', err)
+    }
+  }
 
   function toggleTheme() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
@@ -756,10 +894,11 @@ export default function MainPage() {
     { id:'progress',     icon:BarChart3,   label:t.nav.progress     },
     { id:'schedule',     icon:Calendar,    label:t.nav.schedule     },
     { id:'library',      icon:BookMarked,  label:t.nav.library      },
+    { id:'news',         icon:Bell,        label:t.nav.news         },
     { id:'achievements', icon:Trophy,      label:t.nav.achievements },
+    { id:'about',        icon:Shield,      label:t.nav.about        },
     { id:'map',          icon:MapPin,      label:t.nav.map          },
     { id:'profile',      icon:User,        label:t.nav.profile      },
-    { id:'settings',     icon:Settings,    label:t.nav.settings     },
   ]
 
   /* ── Sidebar component ── */
@@ -780,17 +919,23 @@ export default function MainPage() {
 
       {/* Nav */}
       <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto">
-        {NAV.map(({ id, icon:Icon, label }) => (
-          <button key={id}
-            onClick={() => { setActive(id); setSideOpen(false) }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 text-left"
-            style={active === id
-              ? { background: th.navActiveBg, color: th.navActive, border:`1px solid ${th.cardBorder}` }
-              : { color: th.navIdle, background:'transparent', border:'1px solid transparent' }}>
-            <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
-            {label}
-          </button>
-        ))}
+        {NAV.map(({ id, icon:Icon, label }) => {
+            const route = id === 'home' ? `/${lang}` : `/${lang}/${id}`
+            return (
+              <Link
+                key={id}
+                href={route}
+                onClick={() => setSideOpen(false)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 text-left"
+                style={active === id
+                  ? { background: th.navActiveBg, color: th.navActive, border:`1px solid ${th.cardBorder}` }
+                  : { color: th.navIdle, background:'transparent', border:'1px solid transparent' }}
+              >
+                <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
+                {label}
+              </Link>
+            )
+        })}
       </nav>
 
       {/* Motivate strip */}
@@ -818,12 +963,9 @@ export default function MainPage() {
             <div className="text-[9px] truncate" style={{ color: th.muted }}>{t.address}</div>
           </div>
         </div>
-        <Link href="/"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors"
-          style={{ color: th.navIdle }}>
-          <LogOut className="w-4 h-4 flex-shrink-0" strokeWidth={2}/>
-          {t.logout}
-        </Link>
+        <LogoutButton label={t.logout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors text-left hover:opacity-80 disabled:opacity-60"
+          style={{ color: th.navIdle }}/>
       </div>
     </div>
   )
@@ -842,12 +984,12 @@ export default function MainPage() {
 
         {/* Sidebar — desktop */}
         <div className="hidden lg:block w-[220px] min-w-[220px] h-screen sticky top-0">
-          <SidebarContent/>
+          {SidebarContent()}
         </div>
 
         {/* Sidebar — mobile drawer */}
         <div className={`fixed inset-y-0 left-0 z-50 w-64 lg:hidden transition-transform duration-300 ${sideOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-          <SidebarContent/>
+          {SidebarContent()}
         </div>
 
         {/* Main column */}
@@ -877,73 +1019,202 @@ export default function MainPage() {
                 <Star className="w-3.5 h-3.5"/> {xp} {t.xp}
               </div>
 
-              {/* Bell */}
-              <button className="relative p-2 rounded-xl transition-colors hover:bg-black/5"
+              {/* Bell — unread messages from admin */}
+              <button onClick={() => setMessagesOpen(true)} aria-label="Сообщения"
+                className="relative p-2 rounded-xl transition-colors hover:bg-black/5"
                 style={{ color: th.muted }}>
                 <Bell className="w-5 h-5"/>
-                <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full text-[8px] font-black text-white flex items-center justify-center"
-                  style={{ background:'#ef4444' }}>3</span>
+                {unreadMessages > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[8px] font-black text-white flex items-center justify-center"
+                    style={{ background:'#ef4444' }}>{unreadMessages > 9 ? '9+' : unreadMessages}</span>
+                )}
               </button>
 
               {/* Avatar button */}
-              <button onClick={() => setActive('profile')}
+              <Link href={`/${lang}/profile`}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl transition-colors hover:bg-black/5">
-                <AvatarThumb th={th}/>
+                <AvatarThumb th={th} avatar={userAvatar} name={userName}/>
                 <div className="hidden sm:block text-left">
                   <div className="text-xs font-black" style={{ color: th.text }}>
-                    {typeof window !== 'undefined' ? (localStorage.getItem('bilim_name') || 'Аружан') : 'Аружан'}
+                    {userName}
                   </div>
                   <div className="text-[9px]" style={{ color: th.muted }}>{t.student}</div>
                 </div>
-              </button>
+              </Link>
             </div>
           </header>
 
-          {/* Content */}
-          <div className="flex flex-1 gap-5 p-5 overflow-hidden">
-            <main className="flex-1 overflow-y-auto min-w-0">
-              {active === 'home'     && <HomeView    lang={lang} th={th} xp={xp}/>}
-              {active === 'subjects' && <SubjectsView lang={lang} th={th}/>}
-              {active === 'profile'  && <ProfileView lang={lang} th={th} xp={xp}/>}
-              {active === 'map'      && (
-                <div>
-                  <SchoolMapSection locale={lang}/>
-                </div>
-              )}
-              {!['home','subjects','profile','map'].includes(active) && <SoonView lang={lang} th={th}/>}
-            </main>
-
-            {/* Right panel — xl only */}
-            <aside className="hidden xl:flex flex-col gap-4 w-[260px] min-w-[260px]">
-            </aside>
-          </div>
+          {/* Content — the current page */}
+          <main className="flex-1 min-w-0">
+            <CabinetContext.Provider value={{ lang, th, xp }}>
+              {children}
+            </CabinetContext.Provider>
+          </main>
         </div>
       </div>
 
       {/* Floating AI */}
       {!aiOpen && <FloatingAI onOpen={() => setAiOpen(true)}/>}
       {aiOpen  && <AIChatModal lang={lang} onClose={() => setAiOpen(false)} th={th}/>}
+
+      {/* Messages Modal */}
+      {messagesOpen && (
+        <MessagesModal
+          messages={messages}
+          onClose={() => setMessagesOpen(false)}
+          onMarkRead={markAsRead}
+          th={th}
+          lang={lang}
+        />
+      )}
     </>
   )
 }
 
-/* ── Small avatar thumbnail (reads from localStorage) ── */
-function AvatarThumb({ th }: { th: typeof THEME['dark'] }) {
-  const [avatar, setAvatar] = useState<string | null>(null)
-  const [name,   setName]   = useState('АК')
+/* ══════════════════════════════════════════════════════
+   MESSAGES MODAL
+══════════════════════════════════════════════════════ */
+function MessagesModal({ 
+  messages, 
+  onClose, 
+  onMarkRead, 
+  th, 
+  lang 
+}: { 
+  messages: { id: string; subject: string; content: string; isRead: boolean; sentAt?: string }[]
+  onClose: () => void
+  onMarkRead: (id: string) => void
+  th: typeof THEME['dark']
+  lang: Locale
+}) {
+  const sortedMessages = [...messages].sort((a, b) => {
+    // Unread first
+    if (!a.isRead && b.isRead) return -1
+    if (a.isRead && !b.isRead) return 1
+    // Then by date (newest first)
+    const dateA = a.sentAt ? new Date(a.sentAt).getTime() : 0
+    const dateB = b.sentAt ? new Date(b.sentAt).getTime() : 0
+    return dateB - dateA
+  })
 
-  useEffect(() => {
-    setAvatar(localStorage.getItem('bilim_avatar'))
-    const n = localStorage.getItem('bilim_name') || 'Аружан Касымова'
-    setName(n.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase())
-  }, [])
+  const getText = () => {
+    if (lang === 'kg') {
+      return {
+        title: 'Билдирүүлөр',
+        noMessages: 'Билдирүүлөр жок',
+        from: 'Администратордон',
+        markRead: 'Окулган',
+        unread: 'окулган эмес'
+      }
+    }
+    return {
+      title: 'Сообщения',
+      noMessages: 'Нет сообщений',
+      from: 'От администратора',
+      markRead: 'Прочитано',
+      unread: 'непрочитанных'
+    }
+  }
+
+  const t = getText()
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.6)' }} onClick={onClose}>
+      <div className="relative w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl"
+        style={{ background: th.sidebar, border: `1px solid ${th.cardBorder}`, maxHeight: '80vh' }}
+        onClick={(e) => e.stopPropagation()}>
+        
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4"
+          style={{ borderBottom: `1px solid ${th.divider}` }}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ background: th.accentGrad }}>
+              <Bell className="w-5 h-5 text-white"/>
+            </div>
+            <div>
+              <div className="text-lg font-black" style={{ color: th.text }}>{t.title}</div>
+              <div className="text-xs" style={{ color: th.muted }}>
+                {messages.filter(m => !m.isRead).length} {t.unread}
+              </div>
+            </div>
+          </div>
+          <button onClick={onClose}
+            className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-white/10">
+            <X className="w-5 h-5" style={{ color: th.muted }}/>
+          </button>
+        </div>
+
+        {/* Messages list */}
+        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: 'calc(80vh - 80px)' }}>
+          {sortedMessages.length === 0 ? (
+            <div className="text-center py-16" style={{ color: th.muted }}>
+              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30"/>
+              <p className="text-sm font-semibold">{t.noMessages}</p>
+            </div>
+          ) : (
+            sortedMessages.map(msg => (
+              <div key={msg.id}
+                className="rounded-xl p-4 transition-all cursor-pointer hover:scale-[1.01]"
+                style={{ 
+                  background: msg.isRead ? th.card : th.navActiveBg,
+                  border: `1px solid ${msg.isRead ? th.cardBorder : th.accent}`,
+                  opacity: msg.isRead ? 0.7 : 1
+                }}
+                onClick={() => !msg.isRead && onMarkRead(msg.id)}
+              >
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      {!msg.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"/>
+                      )}
+                      <h3 className="font-bold text-sm" style={{ color: th.text }}>
+                        {msg.subject}
+                      </h3>
+                    </div>
+                    <p className="text-xs" style={{ color: th.muted }}>{t.from}</p>
+                  </div>
+                  {msg.sentAt && (
+                    <span className="text-xs whitespace-nowrap" style={{ color: th.muted }}>
+                      {new Date(msg.sentAt).toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: th.text }}>
+                  {msg.content}
+                </p>
+                {msg.isRead && (
+                  <div className="flex items-center gap-1 mt-2 text-xs" style={{ color: th.muted }}>
+                    <CheckCircle2 className="w-3.5 h-3.5"/>
+                    {t.markRead}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Small avatar thumbnail ── */
+function AvatarThumb({ th, avatar, name }: { th: typeof THEME['dark']; avatar: string | null; name: string }) {
+  const safeName = name || 'Ученик'
+  const initials = safeName.split(' ').filter(w => w).slice(0, 2).map((w: string) => w[0]).join('').toUpperCase() || 'У'
 
   return (
     <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center text-xs font-black text-white flex-shrink-0"
       style={{ background: avatar ? 'transparent' : th.accentGrad }}>
       {avatar
         ? <img src={avatar} alt="avatar" className="w-full h-full object-cover"/>
-        : <span>{name}</span>
+        : <span>{initials}</span>
       }
     </div>
   )

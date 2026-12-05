@@ -27,7 +27,7 @@ export default function MessagesPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Диалогов',       value: conversations.length,                              color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Диалогов',       value: conversations.length,                              color: '#334155', bg: '#F1F5F9' },
           { label: 'С участниками',  value: conversations.filter(c => c.participantCount > 1).length, color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Пустых',         value: conversations.filter(c => !c.lastMessage).length, color: '#94a3b8', bg: '#F7F8FC' },
         ].map(({ label, value, color, bg }) => (
@@ -55,8 +55,8 @@ export default function MessagesPage() {
         <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
           {conversations.map(c => (
             <div key={c.id} className="flex items-center gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-[#F3EFFF] flex items-center justify-center flex-shrink-0">
-                <MessageSquare className="w-4 h-4 text-[#7856D9]" />
+              <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center flex-shrink-0">
+                <MessageSquare className="w-4 h-4 text-[#334155]" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-[#17172F] truncate">{c.title ?? 'Диалог #' + c.id.slice(0, 8)}</div>

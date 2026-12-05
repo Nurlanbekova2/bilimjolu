@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { GRADE_TYPES } from '@/lib/content'
 
 export async function GET(req: NextRequest) {
   try {
@@ -48,5 +49,61 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error('[admin/grades GET]', err)
     return NextResponse.json({ success: false, grades: [], total: 0 }, { status: 500 })
+  }
+}
+
+/**
+ * POST { studentId, classId, subjectId, termId, value, gradeType?, comment? }
+ * Предмет должен быть в расписании класса (ClassSubject).
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const b = await req.json() as Record<string, string>
+    const value = String(b.value ?? '').trim()
+    const gradeType = (GRADE_TYPES as readonly string[]).includes(b.gradeType) ? b.gradeType : 'current'
+    if (!b.studentId || !b.classId || !b.subjectId || !b.termId || !value) {
+      return NextResponse.json({ success: false, message: 'Выберите ученика, предмет, четверть и оценку' }, { status: 400 })
+    }
+    if (value.length > 32) {
+      return NextResponse.json({ success: false, message: 'Слишком длинное значение оценки' }, { status: 400 })
+    }
+
+    const cs = await prisma.classSubject.findFirst({ where: { classId: b.classId, subjectId: b.subjectId } })
+    if (!cs) {
+      return NextResponse.json(
+        { success: false, message: 'Этого предмета нет у класса. Сначала добавьте его в расписание класса.' },
+        { status: 400 }
+      )
+    }
+
+    const num = Number(value.replace(',', '.'))
+    const grade = await prisma.grade.create({
+      data: {
+        studentId: b.studentId,
+        classSubjectId: cs.id,
+        academicTermId: b.termId,
+        gradeType,
+        valueDisplay: value,
+        numericValue: Number.isFinite(num) ? num : null,
+        comment: b.comment?.trim() ? b.comment.trim().slice(0, 500) : null,
+      },
+    })
+    return NextResponse.json({ success: true, id: grade.id })
+  } catch (err) {
+    console.error('[admin/grades POST]', err)
+    return NextResponse.json({ success: false, message: 'Ошибка при сохранении' }, { status: 500 })
+  }
+}
+
+/** DELETE ?id= */
+export async function DELETE(req: NextRequest) {
+  try {
+    const id = req.nextUrl.searchParams.get('id')
+    if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
+    await prisma.grade.delete({ where: { id } })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error('[admin/grades DELETE]', err)
+    return NextResponse.json({ success: false, message: 'Ошибка при удалении' }, { status: 500 })
   }
 }

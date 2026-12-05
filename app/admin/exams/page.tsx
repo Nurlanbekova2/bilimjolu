@@ -43,7 +43,7 @@ export default function ExamsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{exams.length}</span></p>
         </div>
         <button onClick={fetchExams}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -51,7 +51,7 @@ export default function ExamsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Всего экзаменов',  value: exams.length,                                                 color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего экзаменов',  value: exams.length,                                                 color: '#334155', bg: '#F1F5F9' },
           { label: 'Итоговых',         value: exams.filter(e => e.examType === 'final').length,             color: '#ef4444', bg: '#FEF2F2' },
           { label: 'Попыток сдачи',    value: exams.reduce((s, e) => s + e.attemptCount, 0),                color: '#06b6d4', bg: '#ECFEFF' },
         ].map(({ label, value, color, bg }) => (
@@ -77,13 +77,13 @@ export default function ExamsPage() {
           </div>
         )}
         {!loading && exams.map(e => (
-          <div key={e.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#7856D9]/20 transition-all">
+          <div key={e.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#334155]/20 transition-all">
             <div className="flex items-start justify-between mb-3">
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-black text-[#17172F] truncate">{e.title}</div>
                 <div className="text-xs text-slate-400 mt-0.5">{e.subject} · {e.class.name}</div>
               </div>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-lg flex-shrink-0 ml-2" style={{ background: '#F3EFFF', color: '#7856D9' }}>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-lg flex-shrink-0 ml-2" style={{ background: '#F1F5F9', color: '#334155' }}>
                 {TYPE_LABEL[e.examType] ?? e.examType}
               </span>
             </div>

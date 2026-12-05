@@ -13,6 +13,8 @@ const P = {
   brown: '#8B6F47',
   brownLt: '#C4A882',
   white: '#FFFFFF',
+  blue: '#3b82f6',
+  blueLt: '#60a5fa',
 }
 
 const COPY: Record<Locale, {
@@ -129,16 +131,16 @@ export default function AIChat({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex h-full min-h-[440px] flex-col rounded-2xl overflow-hidden border"
-      style={{ background:'rgba(255,255,255,0.04)', borderColor:'rgba(255,255,255,0.1)' }}>
+      style={{ background: P.white, borderColor:'rgba(0,0,0,0.1)' }}>
       <div className="flex items-center gap-3 px-5 py-4 border-b"
-        style={{ borderColor:'rgba(255,255,255,0.08)', background:'rgba(255,255,255,0.05)' }}>
+        style={{ borderColor:'rgba(0,0,0,0.08)', background:'rgba(0,0,0,0.02)' }}>
         <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-          style={{ background:`linear-gradient(135deg,${P.brown},${P.brownLt})` }}>
+          style={{ background:`linear-gradient(135deg,${P.blue},${P.blueLt})` }}>
           <Sparkles className="w-[18px] h-[18px] text-white" strokeWidth={2} />
         </div>
         <div>
-          <div className="font-black text-sm text-white">Bilim AI</div>
-          <div className="flex items-center gap-1.5 text-xs" style={{ color:'rgba(255,255,255,0.55)' }}>
+          <div className="font-black text-sm" style={{ color: '#1e293b' }}>Bilim AI</div>
+          <div className="flex items-center gap-1.5 text-xs" style={{ color:'rgba(0,0,0,0.5)' }}>
             <span className={`w-1.5 h-1.5 rounded-full ${loading ? 'bg-amber-400' : 'bg-green-400'}`} />
             {loading
               ? t.loading
@@ -156,16 +158,16 @@ export default function AIChat({ locale }: { locale: Locale }) {
           <div key={`${index}-${message.role}`} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap"
               style={message.role === 'user'
-                ? { background:`linear-gradient(135deg,${P.brown},${P.brownLt})`, color:P.white }
-                : { background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.9)' }}>
+                ? { background:`linear-gradient(135deg,${P.blue},${P.blueLt})`, color:P.white }
+                : { background:'rgba(0,0,0,0.05)', color:'#1e293b' }}>
               {message.content}
             </div>
           </div>
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="px-4 py-3 rounded-2xl" style={{ background:'rgba(255,255,255,0.08)' }}>
-              <Loader2 className="w-4 h-4 animate-spin" style={{ color:P.brownLt }} />
+            <div className="px-4 py-3 rounded-2xl" style={{ background:'rgba(0,0,0,0.05)' }}>
+              <Loader2 className="w-4 h-4 animate-spin" style={{ color:P.blue }} />
             </div>
           </div>
         )}
@@ -173,8 +175,8 @@ export default function AIChat({ locale }: { locale: Locale }) {
       </div>
 
       {error && (
-        <div className="mx-5 mb-3 rounded-xl border px-3 py-2 text-xs text-red-100"
-          style={{ background:'rgba(185,28,28,0.18)', borderColor:'rgba(252,165,165,0.25)' }}
+        <div className="mx-5 mb-3 rounded-xl border px-3 py-2 text-xs text-red-700"
+          style={{ background:'rgba(239,68,68,0.1)', borderColor:'rgba(239,68,68,0.3)' }}
           role="alert">
           {error}
         </div>
@@ -182,7 +184,7 @@ export default function AIChat({ locale }: { locale: Locale }) {
 
       <form onSubmit={sendMessage} className="px-5 pb-5">
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border"
-          style={{ background:'rgba(255,255,255,0.06)', borderColor:'rgba(255,255,255,0.1)' }}>
+          style={{ background:'rgba(0,0,0,0.03)', borderColor:'rgba(0,0,0,0.1)' }}>
           <input
             value={question}
             onChange={event => setQuestion(event.target.value)}
@@ -190,12 +192,13 @@ export default function AIChat({ locale }: { locale: Locale }) {
             disabled={loading}
             aria-label={t.inputLabel}
             placeholder={t.placeholder}
-            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+            style={{ color: '#1e293b' }}
           />
           <button type="submit" disabled={loading || !question.trim()}
             aria-label={t.sendLabel}
             className="w-9 h-9 flex-shrink-0 rounded-lg flex items-center justify-center disabled:opacity-40"
-            style={{ background:`linear-gradient(135deg,${P.brown},${P.brownLt})` }}>
+            style={{ background:`linear-gradient(135deg,${P.blue},${P.blueLt})` }}>
             {loading ? <Loader2 className="w-4 h-4 text-white animate-spin" /> : <ChevronRight className="w-4 h-4 text-white" />}
           </button>
         </div>

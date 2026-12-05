@@ -6,11 +6,14 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const search = searchParams.get('search') ?? ''
     const grade  = searchParams.get('grade')  ?? ''
-    const status = searchParams.get('status') ?? 'active'
+    const status = searchParams.get('status') ?? ''
+    const classId = searchParams.get('classId') ?? ''
+    const all = searchParams.get('all') === 'true' // Show all students including without class
 
     const students = await prisma.student.findMany({
       where: {
-        status: status || undefined,
+        ...(status && !all ? { status } : {}), // If 'all', ignore status filter
+        ...(classId ? { classEnrollments: { some: { classId, status: 'active' } } } : {}),
         ...(search
           ? {
               OR: [
@@ -34,6 +37,11 @@ export async function GET(req: NextRequest) {
         admissionDate: true,
         notes: true,
         createdAt: true,
+        classEnrollments: {
+          where: { status: 'active' },
+          take: 1,
+          select: { class: { select: { id: true, name: true } } },
+        },
       },
     })
 
@@ -62,6 +70,9 @@ export async function GET(req: NextRequest) {
         birthDate: s.birthDate,
         admissionDate: s.admissionDate,
         studentEmail: (extra.studentEmail as string) ?? '',
+        class: s.classEnrollments[0]?.class ?? null,
+        className: s.classEnrollments[0]?.class?.name || '',
+        xp: (extra.xp as number) ?? 0,
         createdAt: s.createdAt,
       }
     }).filter(Boolean)

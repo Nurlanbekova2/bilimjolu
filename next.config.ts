@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Dev-only "N" indicator: keep it away from the sidebar's logout button (bottom-left)
+  devIndicators: {
+    position: 'bottom-right',
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

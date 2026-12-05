@@ -9,7 +9,7 @@ interface StatCardProps {
   change?: string        // e.g. "+12%" or "-3"
   changeLabel?: string   // e.g. "vs last month"
   icon: React.ElementType
-  gradient: string       // Tailwind gradient string e.g. "from-[#7856D9] to-[#5B4AAA]"
+  gradient: string       // Tailwind gradient string e.g. "from-[#334155] to-[#5B4AAA]"
   iconBg?: string
 }
 

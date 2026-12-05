@@ -5,8 +5,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
 type Size    = 'sm' | 'md' | 'lg'
 
 const V: Record<Variant, string> = {
-  primary:   'bg-gradient-to-r from-[#7856D9] to-[#5B8DEF] text-white hover:opacity-90 shadow-md shadow-purple-200',
-  secondary: 'bg-[#F1ECFF] text-[#7856D9] hover:bg-purple-100',
+  primary:   'bg-gradient-to-r from-[#334155] to-[#5B8DEF] text-white hover:opacity-90 shadow-md shadow-slate-200',
+  secondary: 'bg-[#F1ECFF] text-[#334155] hover:bg-slate-100',
   ghost:     'bg-transparent text-slate-600 hover:bg-slate-100 border border-[#EEF0F8]',
   danger:    'bg-gradient-to-r from-[#F25B5B] to-[#D94444] text-white hover:opacity-90',
   success:   'bg-gradient-to-r from-[#25B987] to-[#1A9970] text-white hover:opacity-90',

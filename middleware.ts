@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
+import { getToken } from 'next-auth/jwt'
 import { hasLocale, DEFAULT_LOCALE } from './app/i18n/config'
 
 const ADMIN_COOKIE = 'admin_session'
@@ -16,48 +17,90 @@ async function isValidAdminToken(token: string): Promise<boolean> {
   }
 }
 
+/** Is there a valid NextAuth (site user) session? */
+async function hasUserSession(request: NextRequest): Promise<boolean> {
+  try {
+    const token = await getToken({
+      req: request,
+      secret: process.env.AUTH_SECRET,
+      secureCookie: request.nextUrl.protocol === 'https:',
+    })
+    return !!token
+  } catch {
+    return false
+  }
+}
+
+/** Pages a logged-out visitor may open: registration, sign-in, admin login, payment callbacks */
+const PUBLIC_PAGE_PREFIXES = ['/register', '/auth', '/admin/login', '/admin/verify', '/payment']
+function isPublicPage(pathname: string): boolean {
+  return PUBLIC_PAGE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))
+}
+
+// Admin API endpoints that must stay reachable without a session (login flow)
+const PUBLIC_ADMIN_API = ['/api/admin/login', '/api/admin/verify-otp', '/api/admin/logout']
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // ── Admin route protection ──────────────────────────────────────────────────
-  if (pathname.startsWith('/admin/dashboard') ||
-      pathname.startsWith('/admin/students') ||
-      pathname.startsWith('/admin/teachers') ||
-      pathname.startsWith('/admin/parents') ||
-      pathname.startsWith('/admin/employees') ||
-      pathname.startsWith('/admin/classes') ||
-      pathname.startsWith('/admin/subjects') ||
-      pathname.startsWith('/admin/schedule') ||
-      pathname.startsWith('/admin/attendance') ||
-      pathname.startsWith('/admin/grades') ||
-      pathname.startsWith('/admin/exams') ||
-      pathname.startsWith('/admin/assignments') ||
-      pathname.startsWith('/admin/materials') ||
-      pathname.startsWith('/admin/admissions') ||
-      pathname.startsWith('/admin/finance') ||
-      pathname.startsWith('/admin/payments') ||
-      pathname.startsWith('/admin/analytics') ||
-      pathname.startsWith('/admin/announcements') ||
-      pathname.startsWith('/admin/messages') ||
-      pathname.startsWith('/admin/reports') ||
-      pathname.startsWith('/admin/roles') ||
-      pathname.startsWith('/admin/settings') ||
-      pathname.startsWith('/admin/audit-log')) {
+  // ── Admin API protection ────────────────────────────────────────────────────
+  if (pathname.startsWith('/api/admin')) {
+    if (PUBLIC_ADMIN_API.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+      return NextResponse.next()
+    }
+    const token = request.cookies.get(ADMIN_COOKIE)?.value
+    if (!token || !(await isValidAdminToken(token))) {
+      return NextResponse.json(
+        { success: false, message: 'Требуется вход в админ-панель' },
+        { status: 401 }
+      )
+    }
+    return NextResponse.next()
+  }
+
+  // ── Admin page protection: all /admin pages require authentication except login/verify ─
+  if (pathname.startsWith('/admin')) {
+    // Allow access to login and verify pages without token
+    const isLoginOrVerify = pathname === '/admin/login' || 
+                           pathname.startsWith('/admin/login/') ||
+                           pathname === '/admin/verify' || 
+                           pathname.startsWith('/admin/verify/')
+    
+    if (isLoginOrVerify) {
+      return NextResponse.next()
+    }
+    
+    // All other admin pages require valid token
     const token = request.cookies.get(ADMIN_COOKIE)?.value
     if (!token || !(await isValidAdminToken(token))) {
       const loginUrl = request.nextUrl.clone()
-      loginUrl.pathname = '/admin'
+      loginUrl.pathname = '/admin/login'
       loginUrl.search = ''
       return NextResponse.redirect(loginUrl)
     }
     return NextResponse.next()
   }
 
+  // ── Site pages require a signed-in user; logged-out visitors only see registration ──
+  if (
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/api') &&
+    !pathname.includes('.') &&
+    !isPublicPage(pathname) &&
+    !(await hasUserSession(request))
+  ) {
+    const registerUrl = request.nextUrl.clone()
+    registerUrl.pathname = '/register'
+    registerUrl.search = ''
+    return NextResponse.redirect(registerUrl)
+  }
+
   // ── Skip Next.js internals, static assets, public admin/auth/register pages ──
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
-    pathname.startsWith('/admin') ||
+    pathname.startsWith('/admin/login') ||
+    pathname.startsWith('/admin/verify') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/payment') ||
     pathname.startsWith('/register') ||
@@ -91,5 +134,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|api|favicon.ico).*)'],
+  matcher: ['/((?!_next|api|favicon.ico).*)', '/api/admin/:path*'],
 }
+

@@ -9,13 +9,13 @@ interface Teacher {
   phone: string; email: string; hireDate: string; createdAt: string
 }
 
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
 function avatarColor(name: string) { return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length] }
 function initials(name: string) { return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() }
 
 const CATEGORY_BADGE: Record<string, { bg: string; color: string }> = {
   'Высшая категория': { bg: '#FEF3C7', color: '#d97706' },
-  'I категория':      { bg: '#F3EFFF', color: '#7856D9' },
+  'I категория':      { bg: '#F1F5F9', color: '#334155' },
   'II категория':     { bg: '#EFF6FF', color: '#3b82f6' },
 }
 
@@ -52,7 +52,7 @@ export default function TeachersPage() {
           </p>
         </div>
         <button onClick={fetchTeachers}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -60,7 +60,7 @@ export default function TeachersPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего учителей',   value: teachers.length,                                               color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего учителей',   value: teachers.length,                                               color: '#334155', bg: '#F1F5F9' },
           { label: 'Предметов',        value: subjects.length,                                                color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Высш. категория',  value: teachers.filter(t => t.category === 'Высшая категория').length, color: '#d97706', bg: '#FEF9C3' },
           { label: 'I категория',      value: teachers.filter(t => t.category === 'I категория').length,      color: '#3b82f6', bg: '#EFF6FF' },
@@ -82,10 +82,10 @@ export default function TeachersPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchTeachers()}
               placeholder="Поиск по имени или предмету..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors" />
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors" />
           </div>
           <button onClick={fetchTeachers}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
             Найти
           </button>
         </div>
@@ -113,7 +113,7 @@ export default function TeachersPage() {
         {!loading && teachers.map((t) => {
           const badge = CATEGORY_BADGE[t.category] ?? { bg: '#F7F8FC', color: '#64748b' }
           return (
-            <div key={t.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#7856D9]/20 transition-all">
+            <div key={t.id} className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm hover:shadow-md hover:border-[#334155]/20 transition-all">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-black text-white flex-shrink-0"
                   style={{ background: avatarColor(t.name) }}>

@@ -9,7 +9,7 @@ const subjects = [
   { id: 1, name: 'Математика', icon: '🔢', color: 'from-blue-500 to-cyan-500', description: 'Алгебра, геометрия, анализ' },
   { id: 2, name: 'Русский язык', icon: '📚', color: 'from-red-500 to-pink-500', description: 'Грамматика, литература' },
   { id: 3, name: 'Английский', icon: '🌍', color: 'from-green-500 to-emerald-500', description: 'Разговорный и письменный' },
-  { id: 4, name: 'Физика', icon: '⚛️', color: 'from-purple-500 to-indigo-500', description: 'Механика, оптика, электричество' },
+  { id: 4, name: 'Физика', icon: '⚛️', color: 'from-slate-500 to-slate-500', description: 'Механика, оптика, электричество' },
   { id: 5, name: 'Химия', icon: '🧪', color: 'from-yellow-500 to-orange-500', description: 'Органика и неорганика' },
   { id: 6, name: 'Биология', icon: '🌱', color: 'from-green-600 to-lime-500', description: 'Ботаника, зоология, анатомия' },
   { id: 7, name: 'История', icon: '📜', color: 'from-amber-600 to-yellow-600', description: 'Мировая и отечественная' },
@@ -75,7 +75,7 @@ export default function HomePage() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-50 to-pink-50 flex items-center justify-center">
         <div className="text-4xl">⌛</div>
       </div>
     )
@@ -89,7 +89,7 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <span className="text-4xl">🏫</span>
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-slate-600 to-pink-600 bg-clip-text text-transparent">
                 Bilimjolu
               </h1>
               <p className="text-xs text-gray-600">Частная школа</p>
@@ -101,7 +101,7 @@ export default function HomePage() {
             </span>
             <button
               onClick={() => router.push('/admin')}
-              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:scale-105 transition-transform"
+              className="px-4 py-2 bg-gradient-to-r from-slate-600 to-pink-600 text-white rounded-lg hover:scale-105 transition-transform"
             >
               Панель управления
             </button>
@@ -116,7 +116,7 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-16"
         >
-          <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 bg-clip-text text-transparent">
+          <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-pink-600 to-slate-600 bg-clip-text text-transparent">
             Добро пожаловать в Bilimjolu!
           </h2>
           <p className="text-xl text-gray-700 max-w-2xl mx-auto">
@@ -186,7 +186,7 @@ export default function HomePage() {
                     setCurrentIndex(index)
                   }}
                   className={`h-2 rounded-full transition-all ${
-                    index === currentIndex ? 'w-8 bg-purple-600' : 'w-2 bg-gray-300'
+                    index === currentIndex ? 'w-8 bg-slate-600' : 'w-2 bg-gray-300'
                   }`}
                 />
               ))}
@@ -250,24 +250,24 @@ export default function HomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl p-12 text-white text-center"
+          className="bg-gradient-to-r from-slate-600 to-pink-600 rounded-3xl p-12 text-white text-center"
         >
           <h3 className="text-3xl font-bold mb-4">Почему выбирают нас?</h3>
           <div className="grid md:grid-cols-3 gap-8 mt-8">
             <div>
               <div className="text-5xl mb-3">🎓</div>
               <h4 className="font-semibold mb-2">Квалифицированные учителя</h4>
-              <p className="text-purple-100">Педагоги с международными сертификатами</p>
+              <p className="text-slate-100">Педагоги с международными сертификатами</p>
             </div>
             <div>
               <div className="text-5xl mb-3">💻</div>
               <h4 className="font-semibold mb-2">Современное оборудование</h4>
-              <p className="text-purple-100">Интерактивные доски и лаборатории</p>
+              <p className="text-slate-100">Интерактивные доски и лаборатории</p>
             </div>
             <div>
               <div className="text-5xl mb-3">🌍</div>
               <h4 className="font-semibold mb-2">Международные программы</h4>
-              <p className="text-purple-100">Обмен студентами и стажировки</p>
+              <p className="text-slate-100">Обмен студентами и стажировки</p>
             </div>
           </div>
         </motion.section>

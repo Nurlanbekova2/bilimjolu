@@ -9,7 +9,7 @@ interface Parent {
   workplace: string; createdAt: string; children: Child[]
 }
 
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
 function avatarColor(name: string) { return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length] }
 function initials(name: string) { return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() }
 
@@ -45,7 +45,7 @@ export default function ParentsPage() {
           </p>
         </div>
         <button onClick={fetchParents}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -53,7 +53,7 @@ export default function ParentsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Всего родителей',   value: parents.length,                                     color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего родителей',   value: parents.length,                                     color: '#334155', bg: '#F1F5F9' },
           { label: 'С детьми',          value: parents.filter(p => p.children.length > 0).length,  color: '#10b981', bg: '#ECFDF5' },
           { label: 'С телефоном',       value: parents.filter(p => p.phone).length,                 color: '#06b6d4', bg: '#ECFEFF' },
         ].map(({ label, value, color, bg }) => (
@@ -74,10 +74,10 @@ export default function ParentsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchParents()}
               placeholder="Поиск по имени, телефону, email..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors" />
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors" />
           </div>
           <button onClick={fetchParents}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
             Найти
           </button>
         </div>
@@ -117,7 +117,7 @@ export default function ParentsPage() {
               </div>
               <div className="flex items-center gap-3 flex-shrink-0">
                 {p.children.length > 0 && (
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg" style={{ background: '#F3EFFF', color: '#7856D9' }}>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg" style={{ background: '#F1F5F9', color: '#334155' }}>
                     {p.children.length} {p.children.length === 1 ? 'ребёнок' : p.children.length < 5 ? 'детей' : 'детей'}
                   </span>
                 )}
@@ -134,9 +134,9 @@ export default function ParentsPage() {
                       <div className="space-y-1.5">
                         {p.children.map(c => (
                           <div key={c.id} className="flex items-center gap-3 p-2 rounded-xl bg-white border border-[#EEF0F8]">
-                            <GraduationCap className="w-4 h-4 text-[#7856D9] flex-shrink-0" />
+                            <GraduationCap className="w-4 h-4 text-[#334155] flex-shrink-0" />
                             <span className="text-sm font-semibold text-[#17172F]">{c.name}</span>
-                            {c.grade && <span className="text-xs px-2 py-0.5 rounded-lg font-bold" style={{ background: '#F3EFFF', color: '#7856D9' }}>{c.grade} кл.</span>}
+                            {c.grade && <span className="text-xs px-2 py-0.5 rounded-lg font-bold" style={{ background: '#F1F5F9', color: '#334155' }}>{c.grade} кл.</span>}
                             {c.studentCode && <span className="text-xs font-mono text-slate-400">#{c.studentCode}</span>}
                             <span className="text-xs text-slate-400 ml-auto">{c.relationshipType}</span>
                           </div>

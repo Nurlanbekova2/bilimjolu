@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { LOCALES, hasLocale } from '../i18n/dictionaries'
 import type { Locale } from '../i18n/config'
+import LocaleDocumentMeta from './LocaleDocumentMeta'
 
 const localeMetadata: Record<Locale, { title: string; description: string }> = {
   ru: {
@@ -24,21 +26,26 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }))
 }
 
-export async function generateMetadata({
-  params,
-}: LayoutProps<'/[lang]'>) {
+// Reads the locale from the URL inside <Suspense> so the shared shell
+// (and instant navigations) don't wait on URL data. Unknown locales are
+// normally redirected by the proxy before reaching this layout.
+async function LocaleMeta({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) {
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
 
-  return localeMetadata[lang]
+  return <LocaleDocumentMeta lang={lang} title={localeMetadata[lang].title} />
 }
 
-export default async function LangLayout({
+export default function LangLayout({
   children,
   params,
 }: LayoutProps<'/[lang]'>) {
-  const { lang } = await params
-  if (!hasLocale(lang)) notFound()
-
-  return <>{children}</>
+  return (
+    <>
+      <Suspense fallback={null}>
+        <LocaleMeta params={params} />
+      </Suspense>
+      {children}
+    </>
+  )
 }

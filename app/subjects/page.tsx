@@ -9,8 +9,8 @@ const subjects = [
     name: 'Физика',
     subtitle: 'Законы вселенной',
     icon: '⚛️',
-    color: 'from-purple-600 to-purple-800',
-    bgColor: 'bg-gradient-to-br from-purple-600 to-purple-800',
+    color: 'from-slate-600 to-slate-800',
+    bgColor: 'bg-gradient-to-br from-slate-600 to-slate-800',
     grades: 'Уч. 1-4',
     questions: '10 вопросов'
   },
@@ -29,8 +29,8 @@ const subjects = [
     name: 'Математика',
     subtitle: 'Числа и логика',
     icon: '🔢',
-    color: 'from-indigo-600 to-purple-700',
-    bgColor: 'bg-gradient-to-br from-indigo-600 to-purple-700',
+    color: 'from-slate-600 to-slate-700',
+    bgColor: 'bg-gradient-to-br from-slate-600 to-slate-700',
     grades: 'Уч. 1-4',
     questions: '10 вопросов'
   },
@@ -69,8 +69,8 @@ const subjects = [
     name: 'Алгебра',
     subtitle: 'Уравнения и функции',
     icon: 'Σ',
-    color: 'from-purple-700 to-indigo-800',
-    bgColor: 'bg-gradient-to-br from-purple-700 to-indigo-800',
+    color: 'from-slate-700 to-slate-800',
+    bgColor: 'bg-gradient-to-br from-slate-700 to-slate-800',
     grades: 'Уч. 1-4',
     questions: '10 вопросов'
   },
@@ -108,7 +108,7 @@ const subjects = [
 
 export default function SubjectsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Заголовок */}
         <motion.div

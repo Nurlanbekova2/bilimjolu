@@ -1,6 +1,8 @@
 import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
+import Credentials from 'next-auth/providers/credentials'
 import { prisma } from '@/lib/prisma'
+import bcrypt from 'bcryptjs'
 
 // Use the inferred transaction client type to avoid Prisma import issues
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
@@ -81,6 +83,69 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
+    Credentials({
+      name: 'Email and Password',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          console.log('[auth] Missing credentials')
+          return null
+        }
+
+        const email = (credentials.email as string).toLowerCase().trim()
+        const password = credentials.password as string
+
+        console.log('[auth] Attempting login for:', email)
+
+        try {
+          const user = await prisma.user.findUnique({
+            where: { email },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              passwordHash: true,
+              isActive: true,
+            },
+          })
+
+          console.log('[auth] User found:', !!user)
+          console.log('[auth] User has password:', !!user?.passwordHash)
+          console.log('[auth] User is active:', user?.isActive)
+
+          if (!user || !user.passwordHash) {
+            console.log('[auth] No user or no password hash')
+            return null
+          }
+
+          if (!user.isActive) {
+            console.log('[auth] User is not active')
+            return null
+          }
+
+          const isPasswordValid = await bcrypt.compare(password, user.passwordHash)
+          console.log('[auth] Password valid:', isPasswordValid)
+
+          if (!isPasswordValid) {
+            console.log('[auth] Invalid password')
+            return null
+          }
+
+          console.log('[auth] Login successful for:', user.email)
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+          }
+        } catch (error) {
+          console.error('[auth] Credentials error:', error)
+          return null
+        }
+      },
+    }),
   ],
   pages: {
     signIn: '/auth/login',
@@ -93,8 +158,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   callbacks: {
     async signIn({ user, account }) {
-      // Only allow Google sign-in
-      if (account?.provider !== 'google' || !user.email) return false
+      if (!user.email) return false
+
+      // Handle credentials provider
+      if (account?.provider === 'credentials') {
+        // User already authenticated in authorize function
+        return true
+      }
+
+      // Handle Google provider
+      if (account?.provider !== 'google') return false
+      
       const email = user.email.trim().toLowerCase()
 
       try {

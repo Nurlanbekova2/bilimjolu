@@ -75,11 +75,11 @@ export default function SubjectsPage() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={fetchSubjects}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
             <RefreshCw className="w-4 h-4" /> Обновить
           </button>
           <button onClick={() => setShowForm(v => !v)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-all">
             <Plus className="w-4 h-4" /> Добавить предмет
           </button>
         </div>
@@ -88,7 +88,7 @@ export default function SubjectsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Всего предметов', value: subjects.length, color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего предметов', value: subjects.length, color: '#334155', bg: '#F1F5F9' },
           { label: 'Активных',        value: active.length,   color: '#10b981', bg: '#ECFDF5' },
           { label: 'Неактивных',      value: inactive.length, color: '#94a3b8', bg: '#F7F8FC' },
         ].map(({ label, value, color, bg }) => (
@@ -104,7 +104,7 @@ export default function SubjectsPage() {
 
       {/* Add form */}
       {showForm && (
-        <div className="bg-white rounded-2xl border border-[#7856D9]/30 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-[#334155]/30 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-[#17172F]">Новый предмет</h2>
             <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
@@ -116,23 +116,23 @@ export default function SubjectsPage() {
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Код *</label>
               <input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
                 placeholder="MATH, PHYS, HIST…" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Название (рус) *</label>
               <input value={form.nameRu} onChange={e => setForm(f => ({ ...f, nameRu: e.target.value }))}
                 placeholder="Математика" required
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">Название (кырг)</label>
               <input value={form.nameKy} onChange={e => setForm(f => ({ ...f, nameKy: e.target.value }))}
                 placeholder="Математика"
-                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
             </div>
             <div className="sm:col-span-3 flex items-center gap-3">
               <button type="submit" disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center gap-2">
+                className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center gap-2">
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Сохранение...</> : 'Создать предмет'}
               </button>
               {error && <p className="text-xs text-red-500">{error}</p>}
@@ -148,10 +148,10 @@ export default function SubjectsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchSubjects()}
               placeholder="Поиск по коду или названию..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40" />
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40" />
           </div>
           <button onClick={fetchSubjects}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
             Найти
           </button>
         </div>

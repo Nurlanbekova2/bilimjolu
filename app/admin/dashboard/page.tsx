@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
         </div>
         <button
           onClick={fetchStudents}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all"
         >
           <RefreshCw className="w-4 h-4" />
           Обновить
@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
       {/* Quick stat cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего учеников', value: students.length, icon: Users,       color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего учеников', value: students.length, icon: Users,       color: '#334155', bg: '#F1F5F9' },
           { label: 'Классов',        value: grades.length,   icon: BookOpen,     color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Мальчиков',      value: students.filter(s => s.gender === 'male').length,   icon: UserCheck, color: '#3b82f6', bg: '#EFF6FF' },
           { label: 'Девочек',        value: students.filter(s => s.gender === 'female').length, icon: UserCheck, color: '#ec4899', bg: '#FDF2F8' },
@@ -95,14 +95,14 @@ export default function AdminDashboardPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Поиск по имени, коду или классу..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors"
             />
           </div>
           {/* Grade filter */}
           <select
             value={filterGrade}
             onChange={e => setFilterGrade(e.target.value)}
-            className="px-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 transition-colors min-w-[160px]"
+            className="px-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[160px]"
           >
             <option value="">Все классы</option>
             {grades.map(g => (
@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
               {students.length === 0 ? 'Ученики ещё не зарегистрированы' : 'Ничего не найдено'}
             </div>
             {search && (
-              <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#7856D9] hover:underline">
+              <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#334155] hover:underline">
                 Сбросить поиск
               </button>
             )}
@@ -148,7 +148,7 @@ export default function AdminDashboardPage() {
         {/* Rows */}
         {!loading && filtered.map((student, i) => {
           const initials = student.name.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase()
-          const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6']
+          const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
           const color = COLORS[(student.name.charCodeAt(0) + (student.name.charCodeAt(1) || 0)) % COLORS.length]
 
           return (
@@ -176,7 +176,7 @@ export default function AdminDashboardPage() {
               <div className="flex items-center">
                 {student.grade ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold"
-                    style={{ background: '#F3EFFF', color: '#7856D9' }}>
+                    style={{ background: '#F1F5F9', color: '#334155' }}>
                     <GraduationCap className="w-3 h-3" />
                     {student.grade} класс
                   </span>
@@ -221,7 +221,7 @@ export default function AdminDashboardPage() {
             {filterGrade && (
               <button
                 onClick={() => setFilterGrade('')}
-                className="text-xs text-[#7856D9] hover:underline font-semibold"
+                className="text-xs text-[#334155] hover:underline font-semibold"
               >
                 Сбросить фильтр
               </button>
@@ -244,8 +244,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setFilterGrade(filterGrade === grade ? '' : grade)}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02] ${
                     filterGrade === grade
-                      ? 'bg-[#F3EFFF] border-[#7856D9]/30 text-[#7856D9]'
-                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#7856D9]/20'
+                      ? 'bg-[#F1F5F9] border-[#334155]/30 text-[#334155]'
+                      : 'bg-[#F7F8FC] border-[#EEF0F8] text-slate-600 hover:border-[#334155]/20'
                   }`}
                 >
                   <div>

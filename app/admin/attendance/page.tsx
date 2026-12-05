@@ -58,7 +58,7 @@ export default function AttendancePage() {
           </p>
         </div>
         <button onClick={fetchAttendance}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -69,7 +69,7 @@ export default function AttendancePage() {
           { label: 'Присутствовали', value: stats.present, color: '#16a34a', bg: '#ECFDF5' },
           { label: 'Отсутствовали',  value: stats.absent,  color: '#ef4444', bg: '#FEF2F2' },
           { label: 'Опоздали',       value: stats.late,    color: '#d97706', bg: '#FFFBEB' },
-          { label: '% посещаемости', value: `${presentPct}%`, color: '#7856D9', bg: '#F3EFFF' },
+          { label: '% посещаемости', value: `${presentPct}%`, color: '#334155', bg: '#F1F5F9' },
         ].map(({ label, value, color, bg }) => (
           <div key={label} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
@@ -86,7 +86,7 @@ export default function AttendancePage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative">
             <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[180px]">
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[180px]">
               <option value="">Все статусы</option>
               <option value="present">Присутствовал</option>
               <option value="absent">Отсутствовал</option>
@@ -98,15 +98,15 @@ export default function AttendancePage() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 whitespace-nowrap">С:</span>
             <input value={filterFrom} onChange={e => setFilterFrom(e.target.value)} type="date"
-              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 whitespace-nowrap">По:</span>
             <input value={filterTo} onChange={e => setFilterTo(e.target.value)} type="date"
-              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40" />
+              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
           </div>
           <button onClick={fetchAttendance}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
             Применить
           </button>
           {(filterStatus || filterFrom || filterTo) && (

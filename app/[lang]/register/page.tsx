@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, GraduationCap, BookOpen, LogIn } from 'lucide-react'
@@ -70,7 +71,22 @@ const ROLES = [
   },
 ] as const
 
-export default async function RegisterPage({
+const PAGE_BG = 'linear-gradient(135deg,#1A2744 0%,#243358 55%,#8B6F47 100%)'
+
+// Content depends on the locale in the URL, so it is read inside <Suspense>.
+export default function RegisterPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}) {
+  return (
+    <Suspense fallback={<main className="min-h-screen" style={{ background: PAGE_BG }} />}>
+      <RegisterContent params={params} />
+    </Suspense>
+  )
+}
+
+async function RegisterContent({
   params,
 }: {
   params: Promise<{ lang: string }>
@@ -82,7 +98,7 @@ export default async function RegisterPage({
   return (
     <main
       className="min-h-screen flex flex-col items-center justify-center px-5 py-16"
-      style={{ background: 'linear-gradient(135deg,#1A2744 0%,#243358 55%,#8B6F47 100%)' }}
+      style={{ background: PAGE_BG }}
     >
       <Link
         href={`/${lang}`}

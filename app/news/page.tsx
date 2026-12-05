@@ -12,7 +12,7 @@ export default function NewsPage() {
           <p className="text-slate-500">Последние новости и события</p>
         </div>
 
-        <NewsFeed type="news" limit={20} />
+        <NewsFeed type="news" limit={50} />
       </div>
     </div>
   )

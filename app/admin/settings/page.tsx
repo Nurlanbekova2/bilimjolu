@@ -31,7 +31,7 @@ export default function SettingsPage() {
         {/* School info */}
         <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
-            <School className="w-4 h-4 text-[#7856D9]" />
+            <School className="w-4 h-4 text-[#334155]" />
             <h2 className="text-sm font-black text-[#17172F]">Данные школы</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -47,7 +47,7 @@ export default function SettingsPage() {
                   value={form[key as keyof typeof form] as string}
                   onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                   placeholder={placeholder}
-                  className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors"
                 />
               </div>
             ))}
@@ -57,13 +57,13 @@ export default function SettingsPage() {
         {/* Locale */}
         <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
-            <Globe className="w-4 h-4 text-[#7856D9]" />
+            <Globe className="w-4 h-4 text-[#334155]" />
             <h2 className="text-sm font-black text-[#17172F]">Язык и региональные настройки</h2>
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1.5">Язык по умолчанию</label>
             <select value={form.defaultLocale} onChange={e => setForm(f => ({ ...f, defaultLocale: e.target.value }))}
-              className="px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[200px]">
+              className="px-3 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[200px]">
               <option value="ru">Русский</option>
               <option value="ky">Кыргызча</option>
               <option value="en">English</option>
@@ -74,7 +74,7 @@ export default function SettingsPage() {
         {/* Notifications */}
         <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
-            <Bell className="w-4 h-4 text-[#7856D9]" />
+            <Bell className="w-4 h-4 text-[#334155]" />
             <h2 className="text-sm font-black text-[#17172F]">Уведомления</h2>
           </div>
           <div className="space-y-3">
@@ -82,14 +82,14 @@ export default function SettingsPage() {
               { key: 'enableNotifications', label: 'Системные уведомления',  desc: 'Уведомления внутри системы' },
               { key: 'enableTelegram',       label: 'Telegram-уведомления',   desc: 'Отправка сообщений через Telegram-бот' },
             ].map(({ key, label, desc }) => (
-              <label key={key} className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8FC] cursor-pointer hover:bg-[#F3EFFF] transition-colors">
+              <label key={key} className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8FC] cursor-pointer hover:bg-[#F1F5F9] transition-colors">
                 <div>
                   <div className="text-sm font-semibold text-slate-700">{label}</div>
                   <div className="text-xs text-slate-400">{desc}</div>
                 </div>
                 <input type="checkbox" checked={form[key as keyof typeof form] as boolean}
                   onChange={e => setForm(f => ({ ...f, [key]: e.target.checked }))}
-                  className="w-4 h-4 rounded accent-[#7856D9]" />
+                  className="w-4 h-4 rounded accent-[#334155]" />
               </label>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default function SettingsPage() {
         {/* Security info */}
         <div className="bg-white rounded-2xl border border-[#EEF0F8] p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <Shield className="w-4 h-4 text-[#7856D9]" />
+            <Shield className="w-4 h-4 text-[#334155]" />
             <h2 className="text-sm font-black text-[#17172F]">Безопасность</h2>
           </div>
           <div className="text-xs text-slate-400 space-y-1">
@@ -109,7 +109,7 @@ export default function SettingsPage() {
         </div>
 
         <button type="submit" disabled={saving}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors shadow-md shadow-purple-900/20">
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors shadow-md shadow-slate-900/20">
           {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Сохранение...</> : <><Save className="w-4 h-4" /> Сохранить</>}
         </button>
         {saved && <p className="text-sm text-[#16a34a] font-semibold">✅ Настройки сохранены</p>}

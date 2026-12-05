@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation'
 import { hasLocale } from '@/app/i18n/config'
 import { notFound } from 'next/navigation'
 
+// This page only redirects, so navigating to it is allowed to block.
+export const instant = false
+
 export default async function LocalizedStudentRegisterPage({
   params,
 }: {

@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         break
       case '/contact':
       case 'contact':
-        answer = `<b>Контакты школы</b>\nТелефон: ${SCHOOL_PHONE}\nАдрес: ул. Авазова, 23, Бишкек\nhttps://go.2gis.com/0S8Er`
+        answer = `<b>Контакты школы</b>\nТелефон: ${SCHOOL_PHONE}\nАдрес: ул. Ауэзова, 23, Бишкек\nhttps://go.2gis.com/0S8Er`
         break
       case '/schedule':
       case 'schedule':

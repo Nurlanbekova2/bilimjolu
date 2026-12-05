@@ -10,7 +10,7 @@ import {
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
   Newspaper, CalendarClock, MessageSquare, PieChart, FileBarChart2,
   ShieldCheck, Settings, ScrollText, LogOut, ChevronDown,
-  ChevronRight, Bell, Menu, X, Search,
+  ChevronRight, Bell, Menu, X, Search, Library, Trophy,
 } from 'lucide-react'
 import { Avatar } from '@/app/components/dashboard/Avatar'
 
@@ -20,6 +20,7 @@ const MENU = [
     section: 'Главная',
     items: [
       { icon: LayoutDashboard, label: 'Дашборд',       href: '/admin/dashboard' },
+      { icon: Users,           label: 'Управление',    href: '/admin' },
     ],
   },
   {
@@ -42,6 +43,8 @@ const MENU = [
       { icon: FlaskConical, label: 'Экзамены',         href: '/admin/exams' },
       { icon: FileText,     label: 'Домашние задания', href: '/admin/assignments' },
       { icon: BookCopy,     label: 'Материалы',        href: '/admin/materials' },
+      { icon: Library,      label: 'Библиотека',       href: '/admin/library' },
+      { icon: Trophy,       label: 'Достижения',       href: '/admin/achievements' },
     ],
   },
   {
@@ -114,7 +117,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         {/* Logo */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
           <Link href="/admin/dashboard" className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
               <GraduationCap className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div>
@@ -144,7 +147,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                 </button>
 
                 {!isCollapsed && items.map(({ icon: Icon, label, href }) => {
-                  const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(href))
+                  const active = pathname === href || (href !== '/admin/dashboard' && href !== '/admin' && pathname.startsWith(href))
                   return (
                     <Link
                       key={href}
@@ -153,7 +156,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                       className={`
                         flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
                         ${active
-                          ? 'bg-[#7856D9] text-white shadow-md shadow-purple-900/40'
+                          ? 'bg-[#334155] text-white shadow-md shadow-slate-900/40'
                           : 'text-[#A8A8C8] hover:text-white hover:bg-white/8'}
                       `}
                     >
@@ -197,7 +200,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
   // Derive page title from pathname
   const segment = pathname.split('/').pop() ?? 'dashboard'
   const TITLES: Record<string, string> = {
-    dashboard: 'Главная панель', students: 'Ученики', parents: 'Родители',
+    admin: 'Управление учениками', dashboard: 'Главная панель', students: 'Ученики', parents: 'Родители',
     teachers: 'Учителя', employees: 'Сотрудники', classes: 'Классы',
     subjects: 'Предметы', 'academic-years': 'Учебные годы', schedule: 'Расписание',
     attendance: 'Посещаемость', grades: 'Оценки', exams: 'Экзамены',
@@ -235,7 +238,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
 
         {/* Notifications */}
-        <button className="relative p-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 hover:bg-[#F1ECFF] transition-all">
+        <button className="relative p-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 hover:bg-[#F1ECFF] transition-all">
           <Bell className="w-4.5 h-4.5" strokeWidth={2} style={{ width: 18, height: 18 }} />
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F25B5B]" />
         </button>
@@ -252,7 +255,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname()
 
   // Страницы входа и верификации — без сайдбара
-  const isAuthPage = pathname === '/admin' || pathname === '/admin/verify'
+  const isAuthPage = pathname === '/admin/login' || pathname === '/admin/verify'
 
   if (isAuthPage) {
     return <>{children}</>

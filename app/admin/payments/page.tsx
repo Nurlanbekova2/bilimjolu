@@ -14,7 +14,7 @@ const STATUS_STYLE: Record<string, { label: string; bg: string; color: string }>
   completed: { label: 'Выполнен',  bg: '#ECFDF5', color: '#16a34a' },
   pending:   { label: 'Ожидает',   bg: '#FFFBEB', color: '#d97706' },
   failed:    { label: 'Ошибка',    bg: '#FEF2F2', color: '#ef4444' },
-  refunded:  { label: 'Возврат',   bg: '#F3EFFF', color: '#7856D9' },
+  refunded:  { label: 'Возврат',   bg: '#F1F5F9', color: '#334155' },
 }
 
 const METHOD_LABEL: Record<string, string> = {
@@ -55,7 +55,7 @@ export default function PaymentsPage() {
           </p>
         </div>
         <button onClick={fetchPayments}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -64,7 +64,7 @@ export default function PaymentsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
           { label: 'Доход (сом)',   value: stats.totalRevenue.toLocaleString('ru-RU'), color: '#16a34a', bg: '#ECFDF5' },
-          { label: 'Успешных',      value: stats.completed,                            color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Успешных',      value: stats.completed,                            color: '#334155', bg: '#F1F5F9' },
           { label: 'Ожидают',       value: stats.pending,                              color: '#d97706', bg: '#FFFBEB' },
           { label: 'Ошибки',        value: stats.failed,                               color: '#ef4444', bg: '#FEF2F2' },
         ].map(({ label, value, color, bg }) => (
@@ -82,7 +82,7 @@ export default function PaymentsPage() {
       <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm flex gap-3">
         <div className="relative">
           <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[160px]">
+            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[160px]">
             <option value="">Все статусы</option>
             {Object.entries(STATUS_STYLE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>

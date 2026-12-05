@@ -9,7 +9,7 @@ interface Employee {
   phone: string; email: string; hireDate: string; createdAt: string
 }
 
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
 function avatarColor(name: string) { return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length] }
 function initials(name: string) { return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() }
 
@@ -49,7 +49,7 @@ export default function EmployeesPage() {
           <p className="text-sm text-slate-400 mt-0.5">Всего: <span className="font-semibold text-slate-600">{employees.length}</span></p>
         </div>
         <button onClick={fetchEmployees}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -57,7 +57,7 @@ export default function EmployeesPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего сотрудников', value: employees.length,                                 color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего сотрудников', value: employees.length,                                 color: '#334155', bg: '#F1F5F9' },
           { label: 'Педагогов',         value: employees.filter(e => e.isTeacher).length,         color: '#06b6d4', bg: '#ECFEFF' },
           { label: 'Персонала',         value: employees.filter(e => !e.isTeacher).length,        color: '#10b981', bg: '#ECFDF5' },
           { label: 'Активных',          value: employees.filter(e => e.status === 'active').length, color: '#f59e0b', bg: '#FFFBEB' },
@@ -79,11 +79,11 @@ export default function EmployeesPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchEmployees()}
               placeholder="Поиск по имени или должности..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#7856D9]/40 transition-colors" />
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 transition-colors" />
           </div>
           <div className="relative">
             <select value={filterRole} onChange={e => setFilterRole(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[150px]">
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[150px]">
               <option value="">Все роли</option>
               <option value="teacher">Учителя</option>
               <option value="staff">Персонал</option>
@@ -92,14 +92,14 @@ export default function EmployeesPage() {
           </div>
           <div className="relative">
             <select value={filterDept} onChange={e => setFilterDept(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[160px]">
+              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[160px]">
               <option value="">Все отделы</option>
               {departments.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
           </div>
           <button onClick={fetchEmployees}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
             Применить
           </button>
         </div>
@@ -136,7 +136,7 @@ export default function EmployeesPage() {
                 <div className="text-sm font-bold text-[#17172F] truncate">{e.name}</div>
                 <div className="text-xs text-slate-400 mt-0.5">
                   {e.isTeacher
-                    ? <span className="text-[#7856D9] font-semibold">Учитель</span>
+                    ? <span className="text-[#334155] font-semibold">Учитель</span>
                     : <span className="text-slate-400">Сотрудник</span>}
                 </div>
               </div>

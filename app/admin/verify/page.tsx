@@ -117,16 +117,16 @@ function AdminVerifyContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-violet-50/20 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-50/30 to-slate-50/20 flex items-center justify-center p-4">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-to-b from-indigo-100/60 to-transparent rounded-full blur-3xl" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-to-b from-slate-100/60 to-transparent rounded-full blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-md">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/60 p-8">
           {/* Logo */}
           <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-200">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-600 to-slate-600 flex items-center justify-center shadow-lg shadow-slate-200">
               <GraduationCap className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div>
@@ -137,8 +137,8 @@ function AdminVerifyContent() {
 
           {/* Title */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 mb-4">
-              <CheckCircle2 className="w-7 h-7 text-indigo-600" strokeWidth={1.75} />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-50 mb-4">
+              <CheckCircle2 className="w-7 h-7 text-slate-600" strokeWidth={1.75} />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Введите код</h1>
             <p className="text-sm text-slate-500">
@@ -167,7 +167,7 @@ function AdminVerifyContent() {
                 onKeyDown={(e) => handleKeyDown(i, e)}
                 onPaste={i === 0 ? handlePaste : undefined}
                 disabled={loading}
-                className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white transition disabled:opacity-50"
+                className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-900 focus:outline-none focus:border-slate-500 focus:bg-white transition disabled:opacity-50"
               />
             ))}
           </div>
@@ -184,7 +184,7 @@ function AdminVerifyContent() {
             type="button"
             disabled={loading || digits.some((d) => !d)}
             onClick={() => submitCode(digits.join(''))}
-            className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 text-sm shadow-lg shadow-indigo-200"
+            className="w-full h-11 bg-slate-600 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 text-sm shadow-lg shadow-slate-200"
           >
             {loading ? (
               <>
@@ -211,7 +211,7 @@ function AdminVerifyContent() {
               type="button"
               onClick={handleResend}
               disabled={resendTimer > 0 || resending}
-              className="text-sm text-indigo-600 hover:text-indigo-700 disabled:text-slate-400 disabled:cursor-not-allowed transition"
+              className="text-sm text-slate-600 hover:text-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed transition"
             >
               {resendTimer > 0
                 ? `Повторить через ${resendTimer}с`

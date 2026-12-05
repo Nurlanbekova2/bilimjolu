@@ -37,7 +37,7 @@ export default function AuditLogPage() {
     CREATE: { bg: '#ECFDF5', color: '#16a34a' },
     UPDATE: { bg: '#EFF6FF', color: '#2563eb' },
     DELETE: { bg: '#FEF2F2', color: '#dc2626' },
-    LOGIN:  { bg: '#F3EFFF', color: '#7856D9' },
+    LOGIN:  { bg: '#F1F5F9', color: '#334155' },
     LOGOUT: { bg: '#F7F8FC', color: '#94a3b8' },
   }
 
@@ -54,7 +54,7 @@ export default function AuditLogPage() {
           <p className="text-sm text-slate-400 mt-0.5">Записей: <span className="font-semibold text-slate-600">{logs.length}</span></p>
         </div>
         <button onClick={fetchLogs}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -71,9 +71,9 @@ export default function AuditLogPage() {
         </div>
         <input value={filterAction} onChange={e => setFilterAction(e.target.value)}
           placeholder="Фильтр по действию..."
-          className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#7856D9]/40 min-w-[200px]" />
+          className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[200px]" />
         <button onClick={fetchLogs}
-          className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#7856D9] text-white hover:bg-[#6a4cc7] transition-colors">
+          className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
           Применить
         </button>
       </div>

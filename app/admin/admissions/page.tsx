@@ -17,7 +17,7 @@ interface Application {
 const STATUS_STYLE: Record<string, { label: string; bg: string; color: string }> = {
   new:        { label: 'Новая',      bg: '#EFF6FF', color: '#3b82f6' },
   reviewing:  { label: 'На рассмотрении', bg: '#FFFBEB', color: '#d97706' },
-  interview:  { label: 'Собеседование', bg: '#F3EFFF', color: '#7856D9' },
+  interview:  { label: 'Собеседование', bg: '#F1F5F9', color: '#334155' },
   approved:   { label: 'Принят',     bg: '#ECFDF5', color: '#16a34a' },
   rejected:   { label: 'Отклонён',   bg: '#FEF2F2', color: '#ef4444' },
   waitlisted: { label: 'Лист ожидания', bg: '#FFF7ED', color: '#ea580c' },
@@ -71,7 +71,7 @@ export default function AdmissionsPage() {
           <p className="text-sm text-slate-400 mt-0.5">Заявок: <span className="font-semibold text-slate-600">{stats.total}</span></p>
         </div>
         <button onClick={fetchApps}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#7856D9] hover:border-[#7856D9]/30 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
@@ -79,7 +79,7 @@ export default function AdmissionsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Всего заявок',  value: stats.total,    color: '#7856D9', bg: '#F3EFFF' },
+          { label: 'Всего заявок',  value: stats.total,    color: '#334155', bg: '#F1F5F9' },
           { label: 'Новых',         value: stats.new,      color: '#3b82f6', bg: '#EFF6FF' },
           { label: 'Принято',       value: stats.approved, color: '#16a34a', bg: '#ECFDF5' },
           { label: 'Отклонено',     value: stats.rejected, color: '#ef4444', bg: '#FEF2F2' },
@@ -98,7 +98,7 @@ export default function AdmissionsPage() {
       <div className="flex gap-2 flex-wrap">
         {[['', 'Все'], ['new', 'Новые'], ['reviewing', 'На рассмотрении'], ['interview', 'Собеседование'], ['approved', 'Принятые'], ['rejected', 'Отклонённые']].map(([v, l]) => (
           <button key={v} onClick={() => setFilterStatus(v)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${filterStatus === v ? 'bg-[#7856D9] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#7856D9]/30'}`}>
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${filterStatus === v ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>
             {l}
           </button>
         ))}

@@ -70,7 +70,7 @@ export function SubjectCardsSection({ subjects, locale, lang }: Props) {
           <h2 className="text-xl font-black text-[#17172F]">{title}</h2>
           <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
         </div>
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F1ECFF] text-[#7856D9]">
+        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F1ECFF] text-[#334155]">
           {displayItems.length}
         </span>
       </div>

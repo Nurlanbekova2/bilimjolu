@@ -12,7 +12,7 @@ export default function AnnouncementsPage() {
           <p className="text-slate-500">Важные объявления и уведомления</p>
         </div>
 
-        <NewsFeed type="announcement" limit={20} />
+        <NewsFeed type="announcement" limit={50} />
       </div>
     </div>
   )

@@ -1,24 +1,52 @@
 "use client"
 
 import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 
+/** Shown right after registration; "Войти на сайт" opens the student cabinet. */
 export default function WelcomePage() {
   const router = useRouter()
+  const { data: session } = useSession()
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] ?? ''
+  const [roleAssigned, setRoleAssigned] = useState(false)
+
+  useEffect(() => {
+    // Check for pending role in localStorage
+    const pendingRole = localStorage.getItem('pending_role')
+    
+    if (pendingRole && session?.user?.id && !roleAssigned) {
+      // Assign the role
+      fetch('/api/auth/assign-role', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: pendingRole }),
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            console.log('Role assigned:', pendingRole)
+            localStorage.removeItem('pending_role')
+            setRoleAssigned(true)
+          }
+        })
+        .catch(err => console.error('Failed to assign role:', err))
+    }
+  }, [session, roleAssigned])
 
   const handleCardClick = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('hasVisited', 'true')
-    }
-    router.push('/auth/register')
+    // cabinet in the language the visitor last used (cookie set by the proxy)
+    const lang = document.cookie.match(/(?:^|; )lang=(ru|kg|en)/)?.[1] ?? 'ru'
+    router.push(`/${lang}`)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-pink-50 p-6">
       {/* Анимированный фон */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute top-20 left-10 w-64 h-64 bg-purple-300/20 rounded-full blur-3xl"
+          className="absolute top-20 left-10 w-64 h-64 bg-slate-300/20 rounded-full blur-3xl"
           animate={{
             scale: [1, 1.2, 1],
             opacity: [0.3, 0.6, 0.3],
@@ -54,10 +82,10 @@ export default function WelcomePage() {
           onClick={handleCardClick}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-purple-200/60"
+          className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-slate-200/60"
         >
           {/* Верхняя часть - Картинка школы */}
-          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500">
+          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
             {/* Картинка школы (если есть) */}
             <img 
               src="/images/school-building.jpg" 
@@ -69,7 +97,7 @@ export default function WelcomePage() {
             />
             
             {/* Декоративные элементы */}
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-600/70 via-indigo-600/60 to-blue-600/70" />
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-600/70 via-slate-600/60 to-blue-600/70" />
             
             {/* Иконка школы (показывается всегда или если нет картинки) */}
             <div className="absolute inset-0 flex items-center justify-center">
@@ -102,47 +130,47 @@ export default function WelcomePage() {
           </div>
 
           {/* Нижняя часть - Контент */}
-          <div className="p-10 text-center bg-gradient-to-b from-white to-purple-50/30">
+          <div className="p-10 text-center bg-gradient-to-b from-white to-slate-50/30">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
               {/* Заголовок */}
-              <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
-                Bilimjolu
+              <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
+                {firstName ? `Добро пожаловать, ${firstName}!` : 'Добро пожаловать!'}
               </h1>
 
               {/* Подзаголовок */}
-              <p className="text-3xl font-semibold text-gray-800 mb-3">
-                Частная школа
+              <p className="text-2xl font-semibold text-gray-800 mb-3">
+                Регистрация в Bilimjolu завершена
               </p>
 
               {/* Слоган */}
-              <p className="text-xl text-gray-600 mb-8">
-                Learn. Grow. Achieve more!
+              <p className="text-lg text-gray-600 mb-8">
+                Частная школа · Learn. Grow. Achieve more!
               </p>
 
               {/* Преимущества */}
               <div className="flex flex-wrap justify-center gap-4 mb-8">
-                <div className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium">
+                <div className="bg-slate-100 text-slate-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Опытные педагоги
                 </div>
                 <div className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Современные методики
                 </div>
-                <div className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium">
+                <div className="bg-slate-100 text-slate-700 px-4 py-2 rounded-full text-sm font-medium">
                   ✓ Индивидуальный подход
                 </div>
               </div>
 
               {/* Кнопка с анимацией */}
               <motion.div
-                className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300"
+                className="inline-flex items-center gap-3 bg-gradient-to-r from-slate-600 to-blue-600 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <span>Нажмите для входа</span>
+                <span>Войти на сайт</span>
                 <motion.svg
                   className="w-6 h-6"
                   fill="none"
@@ -157,7 +185,7 @@ export default function WelcomePage() {
 
               {/* Подсказка */}
               <p className="mt-6 text-sm text-gray-500">
-                Нажмите на любое место карточки для продолжения
+                Откроется ваш личный кабинет: предметы, расписание, оценки и новости школы
               </p>
             </motion.div>
           </div>

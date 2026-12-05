@@ -24,7 +24,7 @@ const GRADE_HINTS = [
   '9А','9Б','9В','10А','10Б','10В','11А','11Б','11В',
 ]
 
-const COLORS = ['#7856D9','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6']
+const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
 function avatarColor(name: string) {
   return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length]
 }
@@ -50,7 +50,7 @@ export default function StudentRegisterPage() {
   const router = useRouter()
   const [form, setForm] = useState({
     lastName: '', firstName: '', middleName: '',
-    grade: '', gender: '', birthYear: '', studentEmail: '',
+    grade: '', gender: '', birthYear: '', studentEmail: '', password: '', confirmPassword: '',
   })
   const [loading, setLoading]   = useState(false)
   const [success, setSuccess]   = useState<{ code: string } | null>(null)
@@ -100,7 +100,7 @@ export default function StudentRegisterPage() {
       const data = await res.json()
       if (data.success) {
         setSuccess({ code: data.studentCode ?? '' })
-        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'' })
+        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'', password:'', confirmPassword:'' })
         fetchStudents()
       } else {
         setError(data.message ?? 'Ошибка при регистрации')
@@ -126,7 +126,7 @@ export default function StudentRegisterPage() {
 
   const inputCls = `w-full px-3 py-2.5 rounded-xl text-sm font-medium outline-none transition-all
     bg-white/5 border border-white/10 text-white placeholder:text-[#A8A8C8]/50
-    focus:border-[#7856D9]/60 focus:ring-2 focus:ring-[#7856D9]/20`
+    focus:border-[#334155]/60 focus:ring-2 focus:ring-[#334155]/20`
 
   return (
     <div className="min-h-screen flex" style={{ background: '#0f0f1e', fontFamily: 'var(--font-geist-sans,system-ui,sans-serif)' }}>
@@ -140,7 +140,7 @@ export default function StudentRegisterPage() {
 
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
             <GraduationCap className="w-5 h-5 text-white" strokeWidth={2} />
           </div>
           <div>
@@ -159,7 +159,7 @@ export default function StudentRegisterPage() {
           ].map(({ href, icon: Icon, label, active }) => (
             <Link key={href} href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
-                ${active ? 'bg-[#7856D9] text-white shadow-md shadow-purple-900/40' : 'text-[#A8A8C8] hover:text-white hover:bg-white/8'}`}>
+                ${active ? 'bg-[#334155] text-white shadow-md shadow-slate-900/40' : 'text-[#A8A8C8] hover:text-white hover:bg-white/8'}`}>
               <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={active ? 2.5 : 2} />
               {label}
               {active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white/60" />}
@@ -184,13 +184,13 @@ export default function StudentRegisterPage() {
         <header className="lg:hidden flex items-center justify-between px-5 py-4"
           style={{ background: '#17172F', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center">
               <GraduationCap className="w-4 h-4 text-white" strokeWidth={2} />
             </div>
             <span className="font-black text-white text-sm">Bilimjolu</span>
           </div>
           <nav className="flex items-center gap-1 p-1 rounded-xl" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <Link href="/register/student" className="px-3 py-1.5 rounded-lg text-xs font-black text-white" style={{ background: '#7856D9' }}>Ученик</Link>
+            <Link href="/register/student" className="px-3 py-1.5 rounded-lg text-xs font-black text-white" style={{ background: '#334155' }}>Ученик</Link>
             <Link href="/register/teacher" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#A8A8C8] hover:text-white transition-colors">Учитель</Link>
             <Link href="/register"         className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#A8A8C8] hover:text-white transition-colors">Гость</Link>
           </nav>
@@ -202,7 +202,7 @@ export default function StudentRegisterPage() {
 
             {/* Page header */}
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7856D9] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
                 <UserPlus className="w-5 h-5 text-white" strokeWidth={2} />
               </div>
               <div>
@@ -219,7 +219,7 @@ export default function StudentRegisterPage() {
 
                   {/* Instruction banner */}
                   <div className="rounded-xl p-3 mb-5 text-xs leading-relaxed"
-                    style={{ background: 'rgba(120,86,217,0.12)', border: '1px solid rgba(120,86,217,0.25)', color: '#c4b5fd' }}>
+                    style={{ background: 'rgba(51,65,85,0.12)', border: '1px solid rgba(51,65,85,0.25)', color: '#e2e8f0' }}>
                     <span className="font-black">Как заполнять:</span><br/>
                     1. Введите Google email (для входа в кабинет)<br/>
                     2. Укажите класс: <strong>7А</strong>, <strong>10Б</strong><br/>
@@ -237,9 +237,9 @@ export default function StudentRegisterPage() {
                       <div className="text-2xl font-black" style={{ color: '#10b981' }}>{success.code}</div>
                       <div className="text-xs text-[#A8A8C8] mt-2 mb-4">Сохраните этот код — он понадобится для связи профиля.</div>
                       <button
-                        onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/student')}`)}
+                        onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/welcome')}`)}
                         className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-white transition-all hover:scale-105"
-                        style={{ background: 'linear-gradient(135deg,#7856D9,#5B8DEF)' }}>
+                        style={{ background: 'linear-gradient(135deg,#334155,#5B8DEF)' }}>
                         <ChevronRight className="w-4 h-4" /> Войти в личный кабинет
                       </button>
                     </div>
@@ -312,7 +312,7 @@ export default function StudentRegisterPage() {
 
                     <button type="submit" disabled={loading}
                       className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-black text-sm text-white transition-all hover:scale-[1.02] active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-                      style={{ background: 'linear-gradient(135deg,#7856D9,#5B8DEF)', boxShadow: '0 4px 20px rgba(120,86,217,0.4)' }}>
+                      style={{ background: 'linear-gradient(135deg,#334155,#5B8DEF)', boxShadow: '0 4px 20px rgba(51,65,85,0.4)' }}>
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <User className="w-4 h-4" />}
                       {loading ? 'Сохраняем...' : 'Зарегистрироваться'}
                     </button>
@@ -332,10 +332,10 @@ export default function StudentRegisterPage() {
                   <div className="px-5 py-4 flex items-center justify-between gap-3 flex-wrap"
                     style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                     <div className="flex items-center gap-2">
-                      <Users className="w-4 h-4 text-[#7856D9]" />
+                      <Users className="w-4 h-4 text-[#334155]" />
                       <span className="text-sm font-black text-white">Список учеников</span>
                       <span className="text-xs font-bold px-2 py-0.5 rounded-lg text-white"
-                        style={{ background: '#7856D9' }}>{students.length}</span>
+                        style={{ background: '#334155' }}>{students.length}</span>
                     </div>
                     <div className="relative flex-1 min-w-[180px] max-w-xs">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#A8A8C8]/50 pointer-events-none" />
@@ -368,7 +368,7 @@ export default function StudentRegisterPage() {
                         <div className="text-sm font-semibold">
                           {search ? `Ничего не найдено по «${search}»` : 'Нет зарегистрированных учеников'}
                         </div>
-                        {search && <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#7856D9] hover:underline">Сбросить</button>}
+                        {search && <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#334155] hover:underline">Сбросить</button>}
                       </div>
                     )}
                     {!listLoading && grades.map(grade => {
@@ -376,9 +376,9 @@ export default function StudentRegisterPage() {
                       return (
                         <React.Fragment key={grade}>
                           <div className="px-5 py-2 flex items-center gap-2"
-                            style={{ background: 'rgba(120,86,217,0.06)' }}>
-                            <BookMarked className="w-3 h-3 text-[#7856D9]" />
-                            <span className="text-xs font-black text-[#7856D9]">{grade} класс</span>
+                            style={{ background: 'rgba(51,65,85,0.06)' }}>
+                            <BookMarked className="w-3 h-3 text-[#334155]" />
+                            <span className="text-xs font-black text-[#334155]">{grade} класс</span>
                             <span className="text-[10px] text-[#A8A8C8]/50 ml-1">{gradeStudents.length} уч.</span>
                           </div>
                           {gradeStudents.map(s => (
@@ -398,7 +398,7 @@ export default function StudentRegisterPage() {
                                 </div>
                               </div>
                               <div className="flex items-center">
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(120,86,217,0.15)', color: '#a78bfa' }}>
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(51,65,85,0.15)', color: '#cbd5e1' }}>
                                   {s.grade}
                                 </span>
                               </div>
@@ -428,7 +428,7 @@ export default function StudentRegisterPage() {
                       </span>
                       {search && (
                         <button onClick={() => setSearch('')}
-                          className="text-xs text-[#7856D9] hover:underline flex items-center gap-1">
+                          className="text-xs text-[#334155] hover:underline flex items-center gap-1">
                           <X className="w-3 h-3" /> Сбросить фильтр
                         </button>
                       )}

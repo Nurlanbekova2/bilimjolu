@@ -83,18 +83,18 @@ export function ImageUpload({ value, onChange, disabled }: ImageUploadProps) {
             className={`flex items-center justify-center gap-2 w-full px-4 py-8 rounded-xl border-2 border-dashed transition-colors cursor-pointer ${
               disabled || uploading
                 ? 'border-slate-200 bg-slate-50 cursor-not-allowed'
-                : 'border-[#7856D9]/30 bg-[#F3EFFF]/30 hover:bg-[#F3EFFF]/50 hover:border-[#7856D9]/50'
+                : 'border-[#334155]/30 bg-[#F1F5F9]/30 hover:bg-[#F1F5F9]/50 hover:border-[#334155]/50'
             }`}
           >
             {uploading ? (
               <>
-                <Loader2 className="w-5 h-5 text-[#7856D9] animate-spin" />
-                <span className="text-sm font-semibold text-[#7856D9]">Загрузка...</span>
+                <Loader2 className="w-5 h-5 text-[#334155] animate-spin" />
+                <span className="text-sm font-semibold text-[#334155]">Загрузка...</span>
               </>
             ) : (
               <>
-                <Upload className="w-5 h-5 text-[#7856D9]" />
-                <span className="text-sm font-semibold text-[#7856D9]">Загрузить фото</span>
+                <Upload className="w-5 h-5 text-[#334155]" />
+                <span className="text-sm font-semibold text-[#334155]">Загрузить фото</span>
               </>
             )}
           </label>
@@ -120,7 +120,7 @@ export function ImageUpload({ value, onChange, disabled }: ImageUploadProps) {
             </div>
           </div>
           <div className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-white/90 backdrop-blur-sm">
-            <ImageIcon className="w-4 h-4 text-[#7856D9]" />
+            <ImageIcon className="w-4 h-4 text-[#334155]" />
           </div>
         </div>
       )}

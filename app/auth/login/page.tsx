@@ -3,8 +3,8 @@
 import { Suspense, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { ArrowLeft, GraduationCap, Loader2 } from 'lucide-react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { ArrowLeft, GraduationCap, Loader2, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 
 const P = {
   navy: '#1A2744', navyMid: '#243358', brown: '#8B6F47',
@@ -19,8 +19,40 @@ function AuthLoginContent() {
     requestedCallback.startsWith('/') && !requestedCallback.startsWith('//')
       ? requestedCallback
       : '/'
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [emailLoading, setEmailLoading] = useState(false)
+
+  async function handleEmailSignIn(e: React.FormEvent) {
+    e.preventDefault()
+    setError('')
+    if (!email.trim() || !password) {
+      setError('Введите email и пароль')
+      return
+    }
+    setEmailLoading(true)
+    try {
+      const res = await signIn('credentials', {
+        email: email.toLowerCase().trim(),
+        password,
+        redirect: false,
+      })
+      if (res?.ok && !res.error) {
+        router.push(callbackUrl)
+        router.refresh()
+      } else {
+        setError('Неверный email или пароль')
+        setEmailLoading(false)
+      }
+    } catch {
+      setError('Ошибка соединения с сервером')
+      setEmailLoading(false)
+    }
+  }
 
   async function handleGoogleSignIn() {
     setLoading(true)
@@ -90,7 +122,7 @@ function AuthLoginContent() {
               Вход в личный кабинет
             </h1>
             <p className="text-sm leading-relaxed text-center mb-7" style={{ color: P.gray }}>
-              Используйте тот же Google email, который указали при регистрации.
+              Войдите с email и паролем или через Google — так же, как при регистрации.
             </p>
 
             {(error || authError) && (
@@ -98,6 +130,39 @@ function AuthLoginContent() {
                 {error || authError}
               </div>
             )}
+
+            <form onSubmit={handleEmailSignIn} className="space-y-3 mb-5">
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: P.brownLt }} />
+                <input type="email" autoComplete="email" placeholder="Email" value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  className="w-full pl-11 pr-4 rounded-2xl border-2 text-sm outline-none transition-colors"
+                  style={{ height: 52, borderColor: P.beigeD, color: P.navy, background: P.beige }} />
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: P.brownLt }} />
+                <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Пароль" value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  className="w-full pl-11 pr-12 rounded-2xl border-2 text-sm outline-none transition-colors"
+                  style={{ height: 52, borderColor: P.beigeD, color: P.navy, background: P.beige }} />
+                <button type="button" onClick={() => setShowPassword(v => !v)} aria-label="Показать пароль"
+                  className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: P.gray }}>
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <button type="submit" disabled={emailLoading || loading}
+                className="w-full flex items-center justify-center gap-2 rounded-2xl font-black text-sm text-white transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{ height: 52, background: `linear-gradient(135deg, ${P.navy}, ${P.navyMid})` }}>
+                {emailLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {emailLoading ? 'Входим...' : 'Войти'}
+              </button>
+            </form>
+
+            <div className="flex items-center gap-3 mb-5">
+              <div className="flex-1 h-px" style={{ background: P.beigeD }} />
+              <span className="text-xs font-semibold" style={{ color: P.gray }}>или</span>
+              <div className="flex-1 h-px" style={{ background: P.beigeD }} />
+            </div>
 
             <button
               type="button"

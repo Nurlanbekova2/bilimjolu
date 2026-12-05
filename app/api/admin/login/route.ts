@@ -1,14 +1,11 @@
 import { NextRequest } from 'next/server'
 import { sendOtpCode } from '@/lib/telegram'
+import { createOtpToken, OTP_COOKIE_NAME, OTP_TTL_SECONDS } from '@/lib/auth'
 
 // Временные учётные данные (потом перенести в БД)
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'admin123'
 const ADMIN_TELEGRAM_CHAT_ID = process.env.ADMIN_TELEGRAM_CHAT_ID ?? ''
-
-// Хранилище OTP кодов в памяти (для разработки)
-// Ключ = email, значение = { code, expiresAt }
-export const otpStore = new Map<string, { code: string; expiresAt: number }>()
 
 function generateOtp(): string {
   return Math.floor(100000 + Math.random() * 900000).toString()
@@ -47,10 +44,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Генерация и сохранение OTP (5 минут)
+    // Генерация OTP (5 минут); хэш кода уходит в подписанную cookie
     const code = generateOtp()
-    const expiresAt = Date.now() + 5 * 60 * 1000
-    otpStore.set(email.toLowerCase(), { code, expiresAt })
+    const otpToken = await createOtpToken(email.trim().toLowerCase(), code)
 
     // Отправка в Telegram
     const sent = await sendOtpCode(ADMIN_TELEGRAM_CHAT_ID, code)
@@ -62,7 +58,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return Response.json({ success: true, message: 'Код отправлен в Telegram' })
+    const headers = new Headers({ 'Content-Type': 'application/json' })
+    headers.append(
+      'Set-Cookie',
+      `${OTP_COOKIE_NAME}=${otpToken}; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age=${OTP_TTL_SECONDS}`
+    )
+    return new Response(
+      JSON.stringify({ success: true, message: 'Код отправлен в Telegram' }),
+      { status: 200, headers }
+    )
   } catch (err) {
     console.error('[admin/login]', err)
     return Response.json(

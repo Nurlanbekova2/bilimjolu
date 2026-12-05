@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen, Zap, Star, CheckCircle } from 'lucide-react'
@@ -263,7 +264,23 @@ function HeroBg({ code, colors }: { code: string; colors: { primary: string; sec
   }
 }
 
-export default async function SubjectDetailPage({
+const PAGE_BG = 'linear-gradient(135deg,#0f0a2a 0%,#1a1040 40%,#0d1a3a 100%)'
+
+// The page content depends on the URL (lang + slug), so it is read inside
+// <Suspense>; the dark background shows instantly while it streams in.
+export default function SubjectDetailPage({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen" style={{ background: PAGE_BG }} />}>
+      <SubjectDetail params={params} />
+    </Suspense>
+  )
+}
+
+async function SubjectDetail({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>
@@ -280,7 +297,7 @@ export default async function SubjectDetailPage({
 
   return (
     <div className="min-h-screen"
-      style={{ background: 'linear-gradient(135deg,#0f0a2a 0%,#1a1040 40%,#0d1a3a 100%)' }}>
+      style={{ background: PAGE_BG }}>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <div className="relative overflow-hidden" style={{ minHeight: 320, background: cardGradient }}>

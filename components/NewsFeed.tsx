@@ -30,27 +30,27 @@ export function NewsFeed({ type, limit = 10, locale = 'ru' }: NewsFeedProps) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchPosts()
-  }, [type, limit])
+    let cancelled = false
+    async function fetchPosts() {
+      try {
+        const params = new URLSearchParams()
+        if (type) params.append('type', type)
+        params.append('limit', limit.toString())
 
-  async function fetchPosts() {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams()
-      if (type) params.append('type', type)
-      params.append('limit', limit.toString())
-
-      const res = await fetch(`/api/cms/posts?${params}`)
-      const data = await res.json()
-      if (data.success) {
-        setPosts(data.posts)
+        const res = await fetch(`/api/cms/posts?${params}`)
+        const data = await res.json()
+        if (!cancelled && data.success) {
+          setPosts(data.posts)
+        }
+      } catch (error) {
+        console.error('Failed to fetch posts:', error)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-    } catch (error) {
-      console.error('Failed to fetch posts:', error)
-    } finally {
-      setLoading(false)
     }
-  }
+    fetchPosts()
+    return () => { cancelled = true }
+  }, [type, limit])
 
   if (loading) {
     return (
@@ -83,7 +83,7 @@ export function NewsFeed({ type, limit = 10, locale = 'ru' }: NewsFeedProps) {
           <article
             key={post.id}
             className={`bg-white rounded-2xl border shadow-sm hover:shadow-md transition-all overflow-hidden ${
-              post.isFeatured ? 'border-[#7856D9]/30 ring-2 ring-[#7856D9]/10' : 'border-[#EEF0F8]'
+              post.isFeatured ? 'border-[#334155]/30 ring-2 ring-[#334155]/10' : 'border-[#EEF0F8]'
             }`}
           >
             {imageUrl && (
@@ -94,7 +94,7 @@ export function NewsFeed({ type, limit = 10, locale = 'ru' }: NewsFeedProps) {
                   className="w-full h-full object-cover"
                 />
                 {post.isFeatured && (
-                  <div className="absolute top-3 left-3 px-2 py-1 rounded-lg bg-[#7856D9] text-white text-xs font-bold flex items-center gap-1">
+                  <div className="absolute top-3 left-3 px-2 py-1 rounded-lg bg-[#334155] text-white text-xs font-bold flex items-center gap-1">
                     <Star className="w-3 h-3 fill-current" />
                     Важное
                   </div>
@@ -104,7 +104,7 @@ export function NewsFeed({ type, limit = 10, locale = 'ru' }: NewsFeedProps) {
             
             <div className="p-5">
               {!imageUrl && post.isFeatured && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg bg-[#F3EFFF] text-[#7856D9] mb-2">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg bg-[#F1F5F9] text-[#334155] mb-2">
                   <Star className="w-3 h-3 fill-current" />
                   Важное
                 </span>

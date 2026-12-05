@@ -16,46 +16,47 @@ datasource db {
 // =============================================================================
 
 model User {
-  id                   String    @id @default(uuid())
-  email                String?   @unique @db.VarChar(255)
-  phone                String?   @unique @db.VarChar(32)
-  passwordHash         String?   @map("password_hash")
-  locale               String    @default("ru") @db.VarChar(8)
-  isActive             Boolean   @default(true) @map("is_active")
-  twoFactorEnabled     Boolean   @default(false) @map("two_factor_enabled")
-  twoFactorSecret      String?   @map("two_factor_secret")
-  failedLoginAttempts  Int       @default(0) @map("failed_login_attempts")
-  lockedUntil          DateTime? @map("locked_until") @db.Timestamptz()
-  lastLoginAt          DateTime? @map("last_login_at") @db.Timestamptz()
-  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  id                  String    @id @default(uuid())
+  email               String?   @unique @db.VarChar(255)
+  name                String?   @db.VarChar(255)
+  phone               String?   @unique @db.VarChar(32)
+  passwordHash        String?   @map("password_hash")
+  locale              String    @default("ru") @db.VarChar(8)
+  isActive            Boolean   @default(true) @map("is_active")
+  twoFactorEnabled    Boolean   @default(false) @map("two_factor_enabled")
+  twoFactorSecret     String?   @map("two_factor_secret")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamptz()
+  lastLoginAt         DateTime? @map("last_login_at") @db.Timestamptz()
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
   // Relations
-  userRoles               UserRole[]
-  sessions                UserSession[]
-  employee                Employee?
-  student                 Student?
-  parent                  Parent?
-  auditLogs               AuditLog[]
-  grantedConsents         PersonalDataConsent[]  @relation("GrantedBy")
-  subjectConsents         PersonalDataConsent[]  @relation("SubjectUser")
-  assignedRoles           UserRole[]             @relation("AssignedBy")
-  attendanceMarked        Attendance[]           @relation("MarkedBy")
-  gradesGiven             Grade[]                @relation("GradedBy")
-  behaviorNotes           BehaviorNote[]
-  learningMaterials       LearningMaterial[]
-  submissionReviews       Submission[]           @relation("ReviewedBy")
-  uploadedFiles           MediaFile[]
-  uploadedDocuments       Document[]
-  cmsPostsAuthored        CmsPost[]
-  admissionReviews        AdmissionApplication[] @relation("Reviewer")
-  channelSettings         UserChannelSetting?
-  notifications           Notification[]
+  userRoles                UserRole[]
+  sessions                 UserSession[]
+  employee                 Employee?
+  student                  Student?
+  parent                   Parent?
+  auditLogs                AuditLog[]
+  grantedConsents          PersonalDataConsent[]     @relation("GrantedBy")
+  subjectConsents          PersonalDataConsent[]     @relation("SubjectUser")
+  assignedRoles            UserRole[]                @relation("AssignedBy")
+  attendanceMarked         Attendance[]              @relation("MarkedBy")
+  gradesGiven              Grade[]                   @relation("GradedBy")
+  behaviorNotes            BehaviorNote[]
+  learningMaterials        LearningMaterial[]
+  submissionReviews        Submission[]              @relation("ReviewedBy")
+  uploadedFiles            MediaFile[]
+  uploadedDocuments        Document[]
+  cmsPostsAuthored         CmsPost[]
+  admissionReviews         AdmissionApplication[]    @relation("Reviewer")
+  channelSettings          UserChannelSetting?
+  notifications            Notification[]
   conversationParticipants ConversationParticipant[]
-  sentMessages            ChatMessage[]
-  inventoryMovements      InventoryMovement[]
-  eventParticipants       EventParticipant[]
-  reviews                 Review[]
+  sentMessages             ChatMessage[]
+  inventoryMovements       InventoryMovement[]
+  eventParticipants        EventParticipant[]
+  reviews                  Review[]
 
   @@map("users")
 }
@@ -75,9 +76,9 @@ model Role {
 }
 
 model Permission {
-  id          String @id @default(uuid())
-  resource    String @db.VarChar(100)
-  action      String @db.VarChar(50)
+  id          String  @id @default(uuid())
+  resource    String  @db.VarChar(100)
+  action      String  @db.VarChar(50)
   description String?
 
   rolePermissions RolePermission[]
@@ -116,7 +117,7 @@ model UserSession {
   id               String    @id @default(uuid())
   userId           String    @map("user_id")
   refreshTokenHash String    @map("refresh_token_hash")
-  deviceInfo       String?   @db.VarChar(255) @map("device_info")
+  deviceInfo       String?   @map("device_info") @db.VarChar(255)
   ipAddress        String?   @map("ip_address")
   expiresAt        DateTime  @map("expires_at") @db.Timestamptz()
   revokedAt        DateTime? @map("revoked_at") @db.Timestamptz()
@@ -132,15 +133,15 @@ model PersonalDataConsent {
   subjectUserId   String?   @map("subject_user_id")
   studentId       String?   @map("student_id")
   grantedByUserId String    @map("granted_by_user_id")
-  consentType     String    @db.VarChar(64) @map("consent_type")
+  consentType     String    @map("consent_type") @db.VarChar(64)
   isGranted       Boolean   @map("is_granted")
   documentId      String?   @map("document_id")
   grantedAt       DateTime  @default(now()) @map("granted_at") @db.Timestamptz()
   revokedAt       DateTime? @map("revoked_at") @db.Timestamptz()
 
-  subjectUser User?    @relation("SubjectUser", fields: [subjectUserId], references: [id], onDelete: SetNull)
-  grantedBy   User     @relation("GrantedBy", fields: [grantedByUserId], references: [id])
-  student     Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  subjectUser User?     @relation("SubjectUser", fields: [subjectUserId], references: [id], onDelete: SetNull)
+  grantedBy   User      @relation("GrantedBy", fields: [grantedByUserId], references: [id])
+  student     Student?  @relation(fields: [studentId], references: [id], onDelete: SetNull)
   document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
   @@map("personal_data_consents")
@@ -150,7 +151,7 @@ model AuditLog {
   id          String   @id @default(uuid())
   actorUserId String?  @map("actor_user_id")
   action      String   @db.VarChar(100)
-  entityType  String   @db.VarChar(100) @map("entity_type")
+  entityType  String   @map("entity_type") @db.VarChar(100)
   entityId    String?  @map("entity_id")
   oldValues   Json?    @map("old_values")
   newValues   Json?    @map("new_values")
@@ -171,14 +172,14 @@ model AuditLog {
 model Employee {
   id              String    @id @default(uuid())
   userId          String?   @unique @map("user_id")
-  personnelNumber String?   @db.VarChar(50) @map("personnel_number")
-  lastName        String    @db.VarChar(100) @map("last_name")
-  firstName       String    @db.VarChar(100) @map("first_name")
-  middleName      String?   @db.VarChar(100) @map("middle_name")
+  personnelNumber String?   @map("personnel_number") @db.VarChar(50)
+  lastName        String    @map("last_name") @db.VarChar(100)
+  firstName       String    @map("first_name") @db.VarChar(100)
+  middleName      String?   @map("middle_name") @db.VarChar(100)
   birthDate       DateTime? @map("birth_date") @db.Date
   gender          String?   @db.VarChar(16)
   photoFileId     String?   @map("photo_file_id")
-  positionTitle   String?   @db.VarChar(150) @map("position_title")
+  positionTitle   String?   @map("position_title") @db.VarChar(150)
   department      String?   @db.VarChar(100)
   isTeacher       Boolean   @default(false) @map("is_teacher")
   hireDate        DateTime? @map("hire_date") @db.Date
@@ -188,17 +189,17 @@ model Employee {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
-  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
-  photo          MediaFile?    @relation("EmployeePhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
-  homeroomClasses Class[]      @relation("HomeroomTeacher")
-  classSubjects   ClassSubject[] @relation("TeacherSubject")
-  lessons         Lesson[]      @relation("ActualTeacher")
-  assignments     Assignment[]
-  transportRoutes TransportRoute[]
-  payrollRecords  PayrollRecord[]
-  libraryLoans    LibraryLoan[]  @relation("EmployeeLoan")
+  user                  User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  photo                 MediaFile?       @relation("EmployeePhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  homeroomClasses       Class[]          @relation("HomeroomTeacher")
+  classSubjects         ClassSubject[]   @relation("TeacherSubject")
+  lessons               Lesson[]         @relation("ActualTeacher")
+  assignments           Assignment[]
+  transportRoutes       TransportRoute[]
+  payrollRecords        PayrollRecord[]
+  libraryLoans          LibraryLoan[]    @relation("EmployeeLoan")
   medicalVisitsRecorded MedicalVisit[]
-  documents       Document[]    @relation("EmployeeDoc")
+  documents             Document[]       @relation("EmployeeDoc")
 
   @@map("employees")
 }
@@ -206,10 +207,10 @@ model Employee {
 model Student {
   id                   String    @id @default(uuid())
   userId               String?   @unique @map("user_id")
-  studentCode          String?   @unique @db.VarChar(50) @map("student_code")
-  lastName             String    @db.VarChar(100) @map("last_name")
-  firstName            String    @db.VarChar(100) @map("first_name")
-  middleName           String?   @db.VarChar(100) @map("middle_name")
+  studentCode          String?   @unique @map("student_code") @db.VarChar(50)
+  lastName             String    @map("last_name") @db.VarChar(100)
+  firstName            String    @map("first_name") @db.VarChar(100)
+  middleName           String?   @map("middle_name") @db.VarChar(100)
   birthDate            DateTime? @map("birth_date") @db.Date
   gender               String?   @db.VarChar(16)
   photoFileId          String?   @map("photo_file_id")
@@ -221,28 +222,29 @@ model Student {
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
-  user                User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  photo               MediaFile?              @relation("StudentPhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
-  studentParents      StudentParent[]
-  classEnrollments    ClassEnrollment[]
-  attendance          Attendance[]
-  grades              Grade[]
-  behaviorNotes       BehaviorNote[]
-  submissions         Submission[]
-  quizAttempts        QuizAttempt[]
-  invoices            Invoice[]
-  payments            Payment[]
-  consentSubjects     PersonalDataConsent[]
-  libraryLoans        LibraryLoan[]
-  mealOrders          MealOrder[]
+  user                   User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  photo                  MediaFile?               @relation("StudentPhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  studentParents         StudentParent[]
+  classEnrollments       ClassEnrollment[]
+  attendance             Attendance[]
+  grades                 Grade[]
+  behaviorNotes          BehaviorNote[]
+  submissions            Submission[]
+  quizAttempts           QuizAttempt[]
+  invoices               Invoice[]
+  payments               Payment[]
+  consentSubjects        PersonalDataConsent[]
+  libraryLoans           LibraryLoan[]
+  badges                 StudentBadge[]
+  mealOrders             MealOrder[]
   transportSubscriptions TransportSubscription[]
-  medicalRecord       MedicalRecord?
-  medicalVisits       MedicalVisit[]
-  eventParticipants   EventParticipant[]
-  studentContracts    StudentTuitionContract[]
-  documents           Document[]              @relation("StudentDoc")
-  admissionApplications AdmissionApplication[] @relation("EnrolledStudent")
-  conversations       Conversation[]
+  medicalRecord          MedicalRecord?
+  medicalVisits          MedicalVisit[]
+  eventParticipants      EventParticipant[]
+  studentContracts       StudentTuitionContract[]
+  documents              Document[]               @relation("StudentDoc")
+  admissionApplications  AdmissionApplication[]   @relation("EnrolledStudent")
+  conversations          Conversation[]
 
   @@map("students")
 }
@@ -250,11 +252,11 @@ model Student {
 model Parent {
   id             String   @id @default(uuid())
   userId         String?  @unique @map("user_id")
-  lastName       String   @db.VarChar(100) @map("last_name")
-  firstName      String   @db.VarChar(100) @map("first_name")
-  middleName     String?  @db.VarChar(100) @map("middle_name")
+  lastName       String   @map("last_name") @db.VarChar(100)
+  firstName      String   @map("first_name") @db.VarChar(100)
+  middleName     String?  @map("middle_name") @db.VarChar(100)
   phone          String?  @db.VarChar(32)
-  secondaryPhone String?  @db.VarChar(32) @map("secondary_phone")
+  secondaryPhone String?  @map("secondary_phone") @db.VarChar(32)
   email          String?  @db.VarChar(255)
   workplace      String?  @db.VarChar(255)
   address        String?
@@ -269,14 +271,14 @@ model Parent {
 }
 
 model StudentParent {
-  id                   String  @id @default(uuid())
-  studentId            String  @map("student_id")
-  parentId             String  @map("parent_id")
-  relationshipType     String  @db.VarChar(32) @map("relationship_type")
-  isPrimaryContact     Boolean @default(false) @map("is_primary_contact")
+  id                    String  @id @default(uuid())
+  studentId             String  @map("student_id")
+  parentId              String  @map("parent_id")
+  relationshipType      String  @map("relationship_type") @db.VarChar(32)
+  isPrimaryContact      Boolean @default(false) @map("is_primary_contact")
   receivesNotifications Boolean @default(true) @map("receives_notifications")
-  isPayer              Boolean @default(false) @map("is_payer")
-  canPickup            Boolean @default(true) @map("can_pickup")
+  isPayer               Boolean @default(false) @map("is_payer")
+  canPickup             Boolean @default(true) @map("can_pickup")
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
@@ -297,13 +299,13 @@ model AcademicYear {
   isCurrent Boolean  @default(false) @map("is_current")
   status    String   @default("planned") @db.VarChar(24)
 
-  academicTerms       AcademicTerm[]
-  classes             Class[]
-  classEnrollments    ClassEnrollment[]
-  bellSchedules       BellSchedule[]
-  tuitionPlans        TuitionPlan[]
+  academicTerms         AcademicTerm[]
+  classes               Class[]
+  classEnrollments      ClassEnrollment[]
+  bellSchedules         BellSchedule[]
+  tuitionPlans          TuitionPlan[]
   admissionApplications AdmissionApplication[]
-  behaviorNotes       BehaviorNote[]
+  behaviorNotes         BehaviorNote[]
 
   @@map("academic_years")
 }
@@ -332,30 +334,30 @@ model Room {
   equipment String?
   isActive  Boolean @default(true) @map("is_active")
 
-  defaultClasses     Class[]            @relation("DefaultRoom")
-  scheduleTemplates  ScheduleTemplate[]
-  lessons            Lesson[]           @relation("ActualRoom")
-  exams              Exam[]
+  defaultClasses    Class[]            @relation("DefaultRoom")
+  scheduleTemplates ScheduleTemplate[]
+  lessons           Lesson[]           @relation("ActualRoom")
+  exams             Exam[]
 
   @@map("rooms")
 }
 
 model Class {
-  id               String  @id @default(uuid())
-  academicYearId   String  @map("academic_year_id")
-  name             String  @db.VarChar(32)
-  gradeLevel       Int     @map("grade_level")
+  id                String  @id @default(uuid())
+  academicYearId    String  @map("academic_year_id")
+  name              String  @db.VarChar(32)
+  gradeLevel        Int     @map("grade_level")
   homeroomTeacherId String? @map("homeroom_teacher_id")
-  defaultRoomId    String? @map("default_room_id")
-  maxCapacity      Int?    @map("max_capacity")
-  languageTrack    String  @default("ru") @db.VarChar(16) @map("language_track")
+  defaultRoomId     String? @map("default_room_id")
+  maxCapacity       Int?    @map("max_capacity")
+  languageTrack     String  @default("ru") @map("language_track") @db.VarChar(16)
 
-  academicYear    AcademicYear  @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
-  homeroomTeacher Employee?     @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
-  defaultRoom     Room?         @relation("DefaultRoom", fields: [defaultRoomId], references: [id], onDelete: SetNull)
+  academicYear     AcademicYear      @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  homeroomTeacher  Employee?         @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+  defaultRoom      Room?             @relation("DefaultRoom", fields: [defaultRoomId], references: [id], onDelete: SetNull)
   classEnrollments ClassEnrollment[]
-  classSubjects   ClassSubject[]
-  events          Event[]
+  classSubjects    ClassSubject[]
+  events           Event[]
 
   @@map("classes")
 }
@@ -390,12 +392,12 @@ model Subject {
 }
 
 model ClassSubject {
-  id            String          @id @default(uuid())
-  classId       String          @map("class_id")
-  subjectId     String          @map("subject_id")
-  teacherId     String          @map("teacher_id")
-  hoursPerWeek  Decimal         @default(0) @db.Decimal(4, 1) @map("hours_per_week")
-  gradingSystem String          @default("grade_5") @db.VarChar(32) @map("grading_system")
+  id            String  @id @default(uuid())
+  classId       String  @map("class_id")
+  subjectId     String  @map("subject_id")
+  teacherId     String  @map("teacher_id")
+  hoursPerWeek  Decimal @default(0) @map("hours_per_week") @db.Decimal(4, 1)
+  gradingSystem String  @default("grade_5") @map("grading_system") @db.VarChar(32)
 
   class             Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
   subject           Subject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -415,7 +417,7 @@ model BellSchedule {
   academicYearId String   @map("academic_year_id")
   name           String   @db.VarChar(100)
   slotNumber     Int      @map("slot_number")
-  slotType       String   @db.VarChar(24) @map("slot_type")
+  slotType       String   @map("slot_type") @db.VarChar(24)
   startTime      DateTime @map("start_time") @db.Time()
   endTime        DateTime @map("end_time") @db.Time()
 
@@ -443,18 +445,18 @@ model ScheduleTemplate {
 }
 
 model Lesson {
-  id                 String    @id @default(uuid())
-  scheduleTemplateId String?   @map("schedule_template_id")
-  classSubjectId     String    @map("class_subject_id")
-  actualTeacherId    String    @map("actual_teacher_id")
-  actualRoomId       String?   @map("actual_room_id")
-  lessonDate         DateTime  @map("lesson_date") @db.Date
-  startTime          DateTime  @map("start_time") @db.Time()
-  endTime            DateTime  @map("end_time") @db.Time()
-  topic              String?   @db.VarChar(255)
-  homeworkSummary    String?   @map("homework_summary")
-  status             String    @default("scheduled") @db.VarChar(24)
-  changeReason       String?   @map("change_reason")
+  id                 String   @id @default(uuid())
+  scheduleTemplateId String?  @map("schedule_template_id")
+  classSubjectId     String   @map("class_subject_id")
+  actualTeacherId    String   @map("actual_teacher_id")
+  actualRoomId       String?  @map("actual_room_id")
+  lessonDate         DateTime @map("lesson_date") @db.Date
+  startTime          DateTime @map("start_time") @db.Time()
+  endTime            DateTime @map("end_time") @db.Time()
+  topic              String?  @db.VarChar(255)
+  homeworkSummary    String?  @map("homework_summary")
+  status             String   @default("scheduled") @db.VarChar(24)
+  changeReason       String?  @map("change_reason")
 
   scheduleTemplate ScheduleTemplate? @relation(fields: [scheduleTemplateId], references: [id], onDelete: SetNull)
   classSubject     ClassSubject      @relation(fields: [classSubjectId], references: [id], onDelete: Cascade)
@@ -492,12 +494,12 @@ model Grade {
   academicTermId String   @map("academic_term_id")
   lessonId       String?  @map("lesson_id")
   examId         String?  @map("exam_id")
-  gradeType      String   @db.VarChar(32) @map("grade_type")
-  valueDisplay   String   @db.VarChar(32) @map("value_display")
-  numericValue   Decimal? @db.Decimal(6, 2) @map("numeric_value")
+  gradeType      String   @map("grade_type") @db.VarChar(32)
+  valueDisplay   String   @map("value_display") @db.VarChar(32)
+  numericValue   Decimal? @map("numeric_value") @db.Decimal(6, 2)
   weight         Decimal  @default(1.00) @db.Decimal(4, 2)
   comment        String?
-  gradedBy       String   @map("graded_by")
+  gradedBy       String?  @map("graded_by")
   gradedAt       DateTime @default(now()) @map("graded_at") @db.Timestamptz()
 
   student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -505,21 +507,21 @@ model Grade {
   academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Cascade)
   lesson       Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   exam         Exam?        @relation(fields: [examId], references: [id], onDelete: SetNull)
-  grader       User         @relation("GradedBy", fields: [gradedBy], references: [id])
+  grader       User?        @relation("GradedBy", fields: [gradedBy], references: [id], onDelete: SetNull)
 
   @@map("grades")
 }
 
 model BehaviorNote {
-  id              String   @id @default(uuid())
-  studentId       String   @map("student_id")
-  academicYearId  String   @map("academic_year_id")
-  authorUserId    String   @map("author_user_id")
-  category        String   @db.VarChar(32)
-  title           String   @db.VarChar(200)
-  description     String?
-  visibleToParents Boolean @default(true) @map("visible_to_parents")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  id               String   @id @default(uuid())
+  studentId        String   @map("student_id")
+  academicYearId   String   @map("academic_year_id")
+  authorUserId     String   @map("author_user_id")
+  category         String   @db.VarChar(32)
+  title            String   @db.VarChar(200)
+  description      String?
+  visibleToParents Boolean  @default(true) @map("visible_to_parents")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
   student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
@@ -533,16 +535,16 @@ model BehaviorNote {
 // =============================================================================
 
 model LearningMaterial {
-  id               String   @id @default(uuid())
-  classSubjectId   String?  @map("class_subject_id")
-  authorUserId     String   @map("author_user_id")
-  title            String   @db.VarChar(255)
-  description      String?
-  materialType     String   @db.VarChar(32) @map("material_type")
-  fileId           String?  @map("file_id")
-  externalUrl      String?  @map("external_url")
-  isOfflineCacheable Boolean @default(false) @map("is_offline_cacheable")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  id                 String   @id @default(uuid())
+  classSubjectId     String?  @map("class_subject_id")
+  authorUserId       String   @map("author_user_id")
+  title              String   @db.VarChar(255)
+  description        String?
+  materialType       String   @map("material_type") @db.VarChar(32)
+  fileId             String?  @map("file_id")
+  externalUrl        String?  @map("external_url")
+  isOfflineCacheable Boolean  @default(false) @map("is_offline_cacheable")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
   classSubject ClassSubject? @relation(fields: [classSubjectId], references: [id], onDelete: SetNull)
   author       User          @relation(fields: [authorUserId], references: [id])
@@ -559,13 +561,13 @@ model Assignment {
   title          String    @db.VarChar(255)
   description    String?
   dueAt          DateTime? @map("due_at") @db.Timestamptz()
-  maxScore       Decimal?  @db.Decimal(6, 2) @map("max_score")
+  maxScore       Decimal?  @map("max_score") @db.Decimal(6, 2)
   isPublished    Boolean   @default(false) @map("is_published")
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
-  classSubject ClassSubject          @relation(fields: [classSubjectId], references: [id], onDelete: Cascade)
-  lesson       Lesson?               @relation(fields: [lessonId], references: [id], onDelete: SetNull)
-  teacher      Employee              @relation(fields: [teacherId], references: [id])
+  classSubject ClassSubject           @relation(fields: [classSubjectId], references: [id], onDelete: Cascade)
+  lesson       Lesson?                @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  teacher      Employee               @relation(fields: [teacherId], references: [id])
   attachments  AssignmentAttachment[]
   submissions  Submission[]
 
@@ -584,17 +586,17 @@ model AssignmentAttachment {
 }
 
 model Submission {
-  id           String    @id @default(uuid())
-  assignmentId String    @map("assignment_id")
-  studentId    String    @map("student_id")
-  answerText   String?   @map("answer_text")
-  fileId       String?   @map("file_id")
-  submittedAt  DateTime  @default(now()) @map("submitted_at") @db.Timestamptz()
-  isLate       Boolean   @default(false) @map("is_late")
-  status       String    @default("draft") @db.VarChar(24)
-  teacherComment String? @map("teacher_comment")
-  reviewedBy   String?   @map("reviewed_by")
-  reviewedAt   DateTime? @map("reviewed_at") @db.Timestamptz()
+  id             String    @id @default(uuid())
+  assignmentId   String    @map("assignment_id")
+  studentId      String    @map("student_id")
+  answerText     String?   @map("answer_text")
+  fileId         String?   @map("file_id")
+  submittedAt    DateTime  @default(now()) @map("submitted_at") @db.Timestamptz()
+  isLate         Boolean   @default(false) @map("is_late")
+  status         String    @default("draft") @db.VarChar(24)
+  teacherComment String?   @map("teacher_comment")
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at") @db.Timestamptz()
 
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -610,19 +612,19 @@ model Exam {
   classSubjectId  String    @map("class_subject_id")
   academicTermId  String    @map("academic_term_id")
   title           String    @db.VarChar(255)
-  examType        String    @db.VarChar(32) @map("exam_type")
+  examType        String    @map("exam_type") @db.VarChar(32)
   roomId          String?   @map("room_id")
   scheduledAt     DateTime? @map("scheduled_at") @db.Timestamptz()
   durationMinutes Int?      @map("duration_minutes")
-  maxScore        Decimal   @db.Decimal(6, 2) @map("max_score")
-  passingScore    Decimal?  @db.Decimal(6, 2) @map("passing_score")
+  maxScore        Decimal   @map("max_score") @db.Decimal(6, 2)
+  passingScore    Decimal?  @map("passing_score") @db.Decimal(6, 2)
 
-  classSubject  ClassSubject   @relation(fields: [classSubjectId], references: [id], onDelete: Cascade)
-  academicTerm  AcademicTerm   @relation(fields: [academicTermId], references: [id], onDelete: Cascade)
-  room          Room?          @relation(fields: [roomId], references: [id], onDelete: SetNull)
-  questions     QuizQuestion[]
-  attempts      QuizAttempt[]
-  grades        Grade[]
+  classSubject ClassSubject   @relation(fields: [classSubjectId], references: [id], onDelete: Cascade)
+  academicTerm AcademicTerm   @relation(fields: [academicTermId], references: [id], onDelete: Cascade)
+  room         Room?          @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  questions    QuizQuestion[]
+  attempts     QuizAttempt[]
+  grades       Grade[]
 
   @@map("exams")
 }
@@ -631,7 +633,7 @@ model QuizQuestion {
   id           String  @id @default(uuid())
   examId       String  @map("exam_id")
   questionText String  @map("question_text")
-  questionType String  @db.VarChar(24) @map("question_type")
+  questionType String  @map("question_type") @db.VarChar(24)
   options      Json?
   points       Decimal @db.Decimal(5, 2)
   orderIndex   Int     @map("order_index")
@@ -648,8 +650,8 @@ model QuizAttempt {
   startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz()
   submittedAt DateTime? @map("submitted_at") @db.Timestamptz()
   answers     Json?
-  autoScore   Decimal?  @db.Decimal(6, 2) @map("auto_score")
-  finalScore  Decimal?  @db.Decimal(6, 2) @map("final_score")
+  autoScore   Decimal?  @map("auto_score") @db.Decimal(6, 2)
+  finalScore  Decimal?  @map("final_score") @db.Decimal(6, 2)
   status      String    @default("in_progress") @db.VarChar(24)
 
   exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
@@ -663,16 +665,16 @@ model QuizAttempt {
 // =============================================================================
 
 model TuitionPlan {
-  id             String   @id @default(uuid())
-  academicYearId String   @map("academic_year_id")
-  name           String   @db.VarChar(150)
-  billingCycle   String   @db.VarChar(24) @map("billing_cycle")
-  amount         Decimal  @db.Decimal(12, 2)
-  currency       String   @default("KGS") @db.VarChar(8)
-  dueDay         Int?     @map("due_day_of_month")
+  id             String  @id @default(uuid())
+  academicYearId String  @map("academic_year_id")
+  name           String  @db.VarChar(150)
+  billingCycle   String  @map("billing_cycle") @db.VarChar(24)
+  amount         Decimal @db.Decimal(12, 2)
+  currency       String  @default("KGS") @db.VarChar(8)
+  dueDay         Int?    @map("due_day_of_month")
 
-  academicYear      AcademicYear             @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
-  studentContracts  StudentTuitionContract[]
+  academicYear     AcademicYear             @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  studentContracts StudentTuitionContract[]
 
   @@map("tuition_plans")
 }
@@ -681,9 +683,9 @@ model StudentTuitionContract {
   id             String    @id @default(uuid())
   studentId      String    @map("student_id")
   tuitionPlanId  String    @map("tuition_plan_id")
-  customAmount   Decimal?  @db.Decimal(12, 2) @map("custom_amount")
-  discountType   String    @default("none") @db.VarChar(24) @map("discount_type")
-  discountValue  Decimal?  @db.Decimal(12, 2) @map("discount_value")
+  customAmount   Decimal?  @map("custom_amount") @db.Decimal(12, 2)
+  discountType   String    @default("none") @map("discount_type") @db.VarChar(24)
+  discountValue  Decimal?  @map("discount_value") @db.Decimal(12, 2)
   discountReason String?   @map("discount_reason")
   startDate      DateTime  @map("start_date") @db.Date
   endDate        DateTime? @map("end_date") @db.Date
@@ -695,38 +697,38 @@ model StudentTuitionContract {
 }
 
 model Invoice {
-  id            String    @id @default(uuid())
-  invoiceNumber String    @unique @db.VarChar(64) @map("invoice_number")
-  studentId     String    @map("student_id")
-  payerParentId String?   @map("payer_parent_id")
-  category      String    @db.VarChar(32)
-  periodLabel   String?   @db.VarChar(64) @map("period_label")
-  grossAmount   Decimal   @db.Decimal(12, 2) @map("gross_amount")
-  discountAmount Decimal  @default(0) @db.Decimal(12, 2) @map("discount_amount")
-  netAmount     Decimal   @db.Decimal(12, 2) @map("net_amount")
-  paidAmount    Decimal   @default(0) @db.Decimal(12, 2) @map("paid_amount")
-  dueDate       DateTime  @map("due_date") @db.Date
-  status        String    @default("draft") @db.VarChar(24)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  id             String   @id @default(uuid())
+  invoiceNumber  String   @unique @map("invoice_number") @db.VarChar(64)
+  studentId      String   @map("student_id")
+  payerParentId  String?  @map("payer_parent_id")
+  category       String   @db.VarChar(32)
+  periodLabel    String?  @map("period_label") @db.VarChar(64)
+  grossAmount    Decimal  @map("gross_amount") @db.Decimal(12, 2)
+  discountAmount Decimal  @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  netAmount      Decimal  @map("net_amount") @db.Decimal(12, 2)
+  paidAmount     Decimal  @default(0) @map("paid_amount") @db.Decimal(12, 2)
+  dueDate        DateTime @map("due_date") @db.Date
+  status         String   @default("draft") @db.VarChar(24)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-  student      Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  payerParent  Parent?             @relation("PayerParent", fields: [payerParentId], references: [id], onDelete: SetNull)
-  allocations  PaymentAllocation[]
-  mealOrders   MealOrder[]
+  student     Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payerParent Parent?             @relation("PayerParent", fields: [payerParentId], references: [id], onDelete: SetNull)
+  allocations PaymentAllocation[]
+  mealOrders  MealOrder[]
 
   @@map("invoices")
 }
 
 model Payment {
-  id            String    @id @default(uuid())
-  studentId     String    @map("student_id")
-  paidByUserId  String?   @map("paid_by_user_id")
-  amount        Decimal   @db.Decimal(12, 2)
-  currency      String    @default("KGS") @db.VarChar(8)
-  paymentMethod String    @db.VarChar(32) @map("payment_method")
-  externalTxId  String?   @db.VarChar(255) @map("external_tx_id")
-  status        String    @default("pending") @db.VarChar(24)
-  paidAt        DateTime  @default(now()) @map("paid_at") @db.Timestamptz()
+  id            String   @id @default(uuid())
+  studentId     String   @map("student_id")
+  paidByUserId  String?  @map("paid_by_user_id")
+  amount        Decimal  @db.Decimal(12, 2)
+  currency      String   @default("KGS") @db.VarChar(8)
+  paymentMethod String   @map("payment_method") @db.VarChar(32)
+  externalTxId  String?  @map("external_tx_id") @db.VarChar(255)
+  status        String   @default("pending") @db.VarChar(24)
+  paidAt        DateTime @default(now()) @map("paid_at") @db.Timestamptz()
   comment       String?
 
   student     Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -739,7 +741,7 @@ model PaymentAllocation {
   id              String  @id @default(uuid())
   paymentId       String  @map("payment_id")
   invoiceId       String  @map("invoice_id")
-  allocatedAmount Decimal @db.Decimal(12, 2) @map("allocated_amount")
+  allocatedAmount Decimal @map("allocated_amount") @db.Decimal(12, 2)
 
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -765,7 +767,7 @@ model CmsPage {
 
 model CmsPost {
   id           String    @id @default(uuid())
-  postType     String    @db.VarChar(32) @map("post_type")
+  postType     String    @map("post_type") @db.VarChar(32)
   authorUserId String?   @map("author_user_id")
   title        Json
   body         Json?
@@ -780,26 +782,26 @@ model CmsPost {
 }
 
 model AdmissionApplication {
-  id                  String    @id @default(uuid())
-  applicationNumber   String    @unique @db.VarChar(50) @map("application_number")
-  academicYearId      String    @map("academic_year_id")
-  targetGradeLevel    Int       @map("target_grade_level")
-  studentLastName     String    @db.VarChar(100) @map("student_last_name")
-  studentFirstName    String    @db.VarChar(100) @map("student_first_name")
-  studentMiddleName   String?   @db.VarChar(100) @map("student_middle_name")
-  studentBirthDate    DateTime? @map("student_birth_date") @db.Date
-  studentGender       String?   @db.VarChar(16) @map("student_gender")
-  parentFullName      String?   @db.VarChar(200) @map("parent_full_name")
-  parentPhone         String?   @db.VarChar(32) @map("parent_phone")
-  parentEmail         String?   @db.VarChar(255) @map("parent_email")
-  comment             String?
-  status              String    @default("new") @db.VarChar(32)
-  examOrInterviewAt   DateTime? @map("exam_or_interview_at") @db.Timestamptz()
-  reviewerUserId      String?   @map("reviewer_user_id")
-  decisionNotes       String?   @map("decision_notes")
-  enrolledStudentId   String?   @map("enrolled_student_id")
-  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  id                String    @id @default(uuid())
+  applicationNumber String    @unique @map("application_number") @db.VarChar(50)
+  academicYearId    String    @map("academic_year_id")
+  targetGradeLevel  Int       @map("target_grade_level")
+  studentLastName   String    @map("student_last_name") @db.VarChar(100)
+  studentFirstName  String    @map("student_first_name") @db.VarChar(100)
+  studentMiddleName String?   @map("student_middle_name") @db.VarChar(100)
+  studentBirthDate  DateTime? @map("student_birth_date") @db.Date
+  studentGender     String?   @map("student_gender") @db.VarChar(16)
+  parentFullName    String?   @map("parent_full_name") @db.VarChar(200)
+  parentPhone       String?   @map("parent_phone") @db.VarChar(32)
+  parentEmail       String?   @map("parent_email") @db.VarChar(255)
+  comment           String?
+  status            String    @default("new") @db.VarChar(32)
+  examOrInterviewAt DateTime? @map("exam_or_interview_at") @db.Timestamptz()
+  reviewerUserId    String?   @map("reviewer_user_id")
+  decisionNotes     String?   @map("decision_notes")
+  enrolledStudentId String?   @map("enrolled_student_id")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
   academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
   reviewer        User?        @relation("Reviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
@@ -816,8 +818,8 @@ model AdmissionApplication {
 model UserChannelSetting {
   id               String    @id @default(uuid())
   userId           String    @unique @map("user_id")
-  telegramChatId   String?   @db.VarChar(64) @map("telegram_chat_id")
-  telegramUsername String?   @db.VarChar(100) @map("telegram_username")
+  telegramChatId   String?   @map("telegram_chat_id") @db.VarChar(64)
+  telegramUsername String?   @map("telegram_username") @db.VarChar(100)
   telegramLinkedAt DateTime? @map("telegram_linked_at") @db.Timestamptz()
   pushSubscription Json?     @map("push_subscription")
   enableInApp      Boolean   @default(true) @map("enable_in_app")
@@ -833,7 +835,7 @@ model UserChannelSetting {
 model Notification {
   id              String    @id @default(uuid())
   recipientUserId String    @map("recipient_user_id")
-  eventType       String    @db.VarChar(64) @map("event_type")
+  eventType       String    @map("event_type") @db.VarChar(64)
   title           String    @db.VarChar(255)
   message         String
   payload         Json?
@@ -850,13 +852,13 @@ model Notification {
 
 model Conversation {
   id               String   @id @default(uuid())
-  conversationType String   @db.VarChar(24) @map("conversation_type")
+  conversationType String   @map("conversation_type") @db.VarChar(24)
   subject          String?  @db.VarChar(255)
   studentId        String?  @map("student_id")
   status           String   @default("open") @db.VarChar(24)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-  student      Student?                 @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  student      Student?                  @relation(fields: [studentId], references: [id], onDelete: SetNull)
   participants ConversationParticipant[]
   messages     ChatMessage[]
 
@@ -897,44 +899,44 @@ model ChatMessage {
 model MediaFile {
   id           String   @id @default(uuid())
   storageKey   String   @unique @map("storage_key")
-  originalName String   @db.VarChar(255) @map("original_name")
-  mimeType     String   @db.VarChar(128) @map("mime_type")
+  originalName String   @map("original_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(128)
   sizeBytes    BigInt   @map("size_bytes")
   uploadedBy   String?  @map("uploaded_by")
   isPublic     Boolean  @default(false) @map("is_public")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-  uploader             User?                  @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
-  employeePhotos       Employee[]             @relation("EmployeePhoto")
-  studentPhotos        Student[]              @relation("StudentPhoto")
-  learningMaterials    LearningMaterial[]     @relation("MaterialFile")
+  uploader              User?                  @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  employeePhotos        Employee[]             @relation("EmployeePhoto")
+  studentPhotos         Student[]              @relation("StudentPhoto")
+  learningMaterials     LearningMaterial[]     @relation("MaterialFile")
   assignmentAttachments AssignmentAttachment[]
-  submissions          Submission[]           @relation("SubmissionFile")
-  cmsPostMedia         CmsPost[]              @relation("PostMedia")
-  chatMessages         ChatMessage[]          @relation("MessageFile")
-  documents            Document[]
+  submissions           Submission[]           @relation("SubmissionFile")
+  cmsPostMedia          CmsPost[]              @relation("PostMedia")
+  chatMessages          ChatMessage[]          @relation("MessageFile")
+  documents             Document[]
 
   @@map("media_files")
 }
 
 model Document {
-  id            String    @id @default(uuid())
-  docType       String    @db.VarChar(48) @map("doc_type")
-  title         String    @db.VarChar(255)
-  docNumber     String?   @db.VarChar(64) @map("doc_number")
-  studentId     String?   @map("student_id")
-  employeeId    String?   @map("employee_id")
-  applicationId String?   @map("application_id")
-  fileId        String    @map("file_id")
-  status        String    @default("draft") @db.VarChar(24)
-  uploadedBy    String    @map("uploaded_by")
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  id            String   @id @default(uuid())
+  docType       String   @map("doc_type") @db.VarChar(48)
+  title         String   @db.VarChar(255)
+  docNumber     String?  @map("doc_number") @db.VarChar(64)
+  studentId     String?  @map("student_id")
+  employeeId    String?  @map("employee_id")
+  applicationId String?  @map("application_id")
+  fileId        String   @map("file_id")
+  status        String   @default("draft") @db.VarChar(24)
+  uploadedBy    String   @map("uploaded_by")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-  student     Student?             @relation("StudentDoc", fields: [studentId], references: [id], onDelete: SetNull)
-  employee    Employee?            @relation("EmployeeDoc", fields: [employeeId], references: [id], onDelete: SetNull)
+  student     Student?              @relation("StudentDoc", fields: [studentId], references: [id], onDelete: SetNull)
+  employee    Employee?             @relation("EmployeeDoc", fields: [employeeId], references: [id], onDelete: SetNull)
   application AdmissionApplication? @relation("ApplicationDoc", fields: [applicationId], references: [id], onDelete: SetNull)
-  file        MediaFile            @relation(fields: [fileId], references: [id])
-  uploader    User                 @relation(fields: [uploadedBy], references: [id])
+  file        MediaFile             @relation(fields: [fileId], references: [id])
+  uploader    User                  @relation(fields: [uploadedBy], references: [id])
   consents    PersonalDataConsent[]
 
   @@map("documents")
@@ -943,13 +945,20 @@ model Document {
 // --- Библиотека ---
 
 model LibraryBook {
-  id              String  @id @default(uuid())
-  isbn            String? @db.VarChar(32)
-  title           String  @db.VarChar(255)
-  author          String? @db.VarChar(255)
-  subjectId       String? @map("subject_id")
-  totalCopies     Int     @default(1) @map("total_copies")
-  availableCopies Int     @default(1) @map("available_copies")
+  id              String   @id @default(uuid())
+  isbn            String?  @db.VarChar(32)
+  title           String   @db.VarChar(255)
+  author          String?  @db.VarChar(255)
+  subjectId       String?  @map("subject_id")
+  totalCopies     Int      @default(1) @map("total_copies")
+  availableCopies Int      @default(1) @map("available_copies")
+  description     String?
+  gradeLevel      Int?     @map("grade_level")
+  publishYear     Int?     @map("publish_year")
+  coverUrl        String?  @map("cover_url")
+  fileUrl         String?  @map("file_url")
+  isPublished     Boolean  @default(true) @map("is_published")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
   subject Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   loans   LibraryLoan[]
@@ -979,7 +988,7 @@ model LibraryLoan {
 model MealMenu {
   id          String   @id @default(uuid())
   menuDate    DateTime @map("menu_date") @db.Date
-  mealType    String   @db.VarChar(24) @map("meal_type")
+  mealType    String   @map("meal_type") @db.VarChar(24)
   title       String   @db.VarChar(255)
   description String?
   price       Decimal  @db.Decimal(12, 2)
@@ -1006,11 +1015,11 @@ model MealOrder {
 // --- Транспорт ---
 
 model TransportRoute {
-  id              String  @id @default(uuid())
-  name            String  @db.VarChar(150)
-  busNumber       String? @db.VarChar(32) @map("bus_number")
+  id               String  @id @default(uuid())
+  name             String  @db.VarChar(150)
+  busNumber        String? @map("bus_number") @db.VarChar(32)
   driverEmployeeId String? @map("driver_employee_id")
-  capacity        Int?
+  capacity         Int?
 
   driver        Employee?               @relation(fields: [driverEmployeeId], references: [id], onDelete: SetNull)
   stops         TransportStop[]
@@ -1020,12 +1029,12 @@ model TransportRoute {
 }
 
 model TransportStop {
-  id           String    @id @default(uuid())
-  routeId      String    @map("route_id")
-  name         String    @db.VarChar(150)
-  pickupTime   DateTime? @map("pickup_time") @db.Time()
-  dropoffTime  DateTime? @map("dropoff_time") @db.Time()
-  orderIndex   Int       @map("order_index")
+  id          String    @id @default(uuid())
+  routeId     String    @map("route_id")
+  name        String    @db.VarChar(150)
+  pickupTime  DateTime? @map("pickup_time") @db.Time()
+  dropoffTime DateTime? @map("dropoff_time") @db.Time()
+  orderIndex  Int       @map("order_index")
 
   route         TransportRoute          @relation(fields: [routeId], references: [id], onDelete: Cascade)
   subscriptions TransportSubscription[]
@@ -1051,16 +1060,16 @@ model TransportSubscription {
 // --- Зарплата ---
 
 model PayrollRecord {
-  id           String    @id @default(uuid())
-  employeeId   String    @map("employee_id")
-  periodMonth  Int       @map("period_month")
-  periodYear   Int       @map("period_year")
-  baseSalary   Decimal   @db.Decimal(12, 2) @map("base_salary")
-  bonuses      Decimal   @default(0) @db.Decimal(12, 2)
-  deductions   Decimal   @default(0) @db.Decimal(12, 2)
-  netPay       Decimal   @db.Decimal(12, 2) @map("net_pay")
-  status       String    @default("calculated") @db.VarChar(24)
-  paidAt       DateTime? @map("paid_at") @db.Timestamptz()
+  id          String    @id @default(uuid())
+  employeeId  String    @map("employee_id")
+  periodMonth Int       @map("period_month")
+  periodYear  Int       @map("period_year")
+  baseSalary  Decimal   @map("base_salary") @db.Decimal(12, 2)
+  bonuses     Decimal   @default(0) @db.Decimal(12, 2)
+  deductions  Decimal   @default(0) @db.Decimal(12, 2)
+  netPay      Decimal   @map("net_pay") @db.Decimal(12, 2)
+  status      String    @default("calculated") @db.VarChar(24)
+  paidAt      DateTime? @map("paid_at") @db.Timestamptz()
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
@@ -1071,13 +1080,13 @@ model PayrollRecord {
 // --- Склад и инвентарь ---
 
 model InventoryItem {
-  id           String  @id @default(uuid())
-  sku          String? @unique @db.VarChar(64)
-  name         String  @db.VarChar(255)
-  category     String? @db.VarChar(64)
-  quantity     Decimal @default(0) @db.Decimal(12, 2)
-  unit         String? @db.VarChar(32)
-  minThreshold Decimal? @db.Decimal(12, 2) @map("min_threshold")
+  id           String   @id @default(uuid())
+  sku          String?  @unique @db.VarChar(64)
+  name         String   @db.VarChar(255)
+  category     String?  @db.VarChar(64)
+  quantity     Decimal  @default(0) @db.Decimal(12, 2)
+  unit         String?  @db.VarChar(32)
+  minThreshold Decimal? @map("min_threshold") @db.Decimal(12, 2)
 
   movements InventoryMovement[]
 
@@ -1087,7 +1096,7 @@ model InventoryItem {
 model InventoryMovement {
   id           String   @id @default(uuid())
   itemId       String   @map("item_id")
-  movementType String   @db.VarChar(24) @map("movement_type")
+  movementType String   @map("movement_type") @db.VarChar(24)
   quantity     Decimal  @db.Decimal(12, 2)
   actorUserId  String?  @map("actor_user_id")
   note         String?
@@ -1102,13 +1111,13 @@ model InventoryMovement {
 // --- Медкабинет ---
 
 model MedicalRecord {
-  id                 String    @id @default(uuid())
-  studentId          String    @unique @map("student_id")
-  bloodType          String?   @db.VarChar(8) @map("blood_type")
-  allergies          String?
-  chronicConditions  String?   @map("chronic_conditions")
-  contraindications  String?
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  id                String   @id @default(uuid())
+  studentId         String   @unique @map("student_id")
+  bloodType         String?  @map("blood_type") @db.VarChar(8)
+  allergies         String?
+  chronicConditions String?  @map("chronic_conditions")
+  contraindications String?
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
@@ -1134,16 +1143,16 @@ model MedicalVisit {
 // --- Мероприятия ---
 
 model Event {
-  id           String    @id @default(uuid())
-  title        String    @db.VarChar(255)
-  eventType    String    @db.VarChar(32) @map("event_type")
-  description  String?
-  location     String?   @db.VarChar(255)
-  startsAt     DateTime  @map("starts_at") @db.Timestamptz()
-  endsAt       DateTime? @map("ends_at") @db.Timestamptz()
-  targetClassId String?  @map("target_class_id")
+  id            String    @id @default(uuid())
+  title         String    @db.VarChar(255)
+  eventType     String    @map("event_type") @db.VarChar(32)
+  description   String?
+  location      String?   @db.VarChar(255)
+  startsAt      DateTime  @map("starts_at") @db.Timestamptz()
+  endsAt        DateTime? @map("ends_at") @db.Timestamptz()
+  targetClassId String?   @map("target_class_id")
 
-  targetClass  Class?           @relation(fields: [targetClassId], references: [id], onDelete: SetNull)
+  targetClass  Class?             @relation(fields: [targetClassId], references: [id], onDelete: SetNull)
   participants EventParticipant[]
 
   @@map("events")
@@ -1154,7 +1163,7 @@ model EventParticipant {
   eventId    String  @map("event_id")
   userId     String? @map("user_id")
   studentId  String? @map("student_id")
-  rsvpStatus String  @default("invited") @db.VarChar(24) @map("rsvp_status")
+  rsvpStatus String  @default("invited") @map("rsvp_status") @db.VarChar(24)
 
   event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -1163,21 +1172,19 @@ model EventParticipant {
   @@map("event_participants")
 }
 
-
-
 // =============================================================================
 // БЛОК 9. Администраторы и двухфакторная аутентификация
 // =============================================================================
 
 /// Аккаунт администратора (отдельная таблица, не связана с users)
 model AdminAccount {
-  id           String   @id @default(uuid())
-  login        String   @unique @db.VarChar(100)
-  passwordHash String   @map("password_hash")
+  id             String   @id @default(uuid())
+  login          String   @unique @db.VarChar(100)
+  passwordHash   String   @map("password_hash")
   /// Telegram chat_id для отправки OTP
-  telegramChatId String @map("telegram_chat_id") @db.VarChar(64)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  telegramChatId String   @map("telegram_chat_id") @db.VarChar(64)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
   otpCodes AdminOtpCode[]
 
@@ -1186,12 +1193,12 @@ model AdminAccount {
 
 /// Временные OTP-коды для двухфакторной аутентификации администратора
 model AdminOtpCode {
-  id          String   @id @default(uuid())
-  adminId     String   @map("admin_id")
-  code        String   @db.VarChar(6)
-  expiresAt   DateTime @map("expires_at") @db.Timestamptz()
-  usedAt      DateTime? @map("used_at") @db.Timestamptz()
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  id        String    @id @default(uuid())
+  adminId   String    @map("admin_id")
+  code      String    @db.VarChar(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz()
+  usedAt    DateTime? @map("used_at") @db.Timestamptz()
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
   admin AdminAccount @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
@@ -1205,7 +1212,7 @@ model AdminOtpCode {
 model Review {
   id         String   @id @default(uuid())
   userId     String?  @map("user_id")
-  authorName String   @db.VarChar(120) @map("author_name")
+  authorName String   @map("author_name") @db.VarChar(120)
   initials   String   @default("") @db.VarChar(8)
   color      String   @default("#7c3aed") @db.VarChar(32)
   stars      Int      @default(5)
@@ -1218,4 +1225,34 @@ model Review {
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@map("reviews")
+}
+
+// ── Achievements: badges created in the admin panel and awarded to students ──
+model Badge {
+  id          String   @id @default(uuid())
+  name        Json // { ru, kg, en }
+  description Json? // { ru, kg, en }
+  icon        String   @default("star") @db.VarChar(32)
+  color       String   @default("#7856D9") @db.VarChar(16)
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  awards StudentBadge[]
+
+  @@map("badges")
+}
+
+model StudentBadge {
+  id        String   @id @default(uuid())
+  studentId String   @map("student_id")
+  badgeId   String   @map("badge_id")
+  note      String?
+  awardedAt DateTime @default(now()) @map("awarded_at") @db.Timestamptz()
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  badge   Badge   @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, badgeId])
+  @@map("student_badges")
 }
