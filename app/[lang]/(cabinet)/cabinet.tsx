@@ -370,7 +370,7 @@ function AIChatModal({ lang, onClose, th }: { lang: Locale; onClose: () => void;
                 onClick={() => handleSuggestionClick(suggestion)}
                 className="text-left px-4 py-3 rounded-xl text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
                 style={{ 
-                  background: th.cardBg,
+                  background: th.card,
                   color: th.text,
                   border: `1px solid ${th.cardBorder}`
                 }}>
