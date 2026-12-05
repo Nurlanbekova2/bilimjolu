@@ -1,29 +1,30 @@
-import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-/**
- * GET /api/student/messages
- * Returns messages/notifications for the current student from admin
- * TODO: Implement proper message system with Conversation/ChatMessage models
- */
-export async function GET() {
-  const session = await auth()
-  if (!session?.user?.id) {
-    return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
-  }
-
+// GET - Load messages from student notes
+export async function GET(req: NextRequest) {
   try {
-    const student = await prisma.student.findUnique({
-      where: { userId: session.user.id },
-      select: { id: true, notes: true }
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { success: false, message: 'Not authenticated' },
+        { status: 401 }
+      )
+    }
+
+    // Find student by email
+    const student = await prisma.student.findFirst({
+      where: { studentEmail: session.user.email },
+      select: { notes: true }
     })
 
     if (!student) {
-      return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 404 })
+      return NextResponse.json({ success: true, messages: [] })
     }
 
-    // Parse messages from notes
+    // Parse notes to get messages
     let notes: any = {}
     try {
       notes = JSON.parse(student.notes || '{}')
@@ -35,36 +36,70 @@ export async function GET() {
       content: m.content,
       sentAt: m.sentAt,
       isRead: m.read || false,
-      priority: m.priority || 'normal',
-      senderName: 'Администратор',
+      from: m.from || 'admin'
     }))
 
-    return NextResponse.json({ 
-      success: true, 
-      messages
-    })
+    return NextResponse.json({ success: true, messages })
   } catch (err) {
     console.error('[student/messages GET]', err)
-    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
+    return NextResponse.json(
+      { success: false, message: 'Server error' },
+      { status: 500 }
+    )
   }
 }
 
-/**
- * PATCH /api/student/messages/:id/read
- * Mark a message as read
- * TODO: Implement when message system is ready
- */
-export async function PATCH(req: Request) {
-  const session = await auth()
-  if (!session?.user?.id) {
-    return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
-  }
-
+// PATCH - Mark message as read
+export async function PATCH(req: NextRequest) {
   try {
-    // TODO: Implement mark as read functionality
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { success: false, message: 'Not authenticated' },
+        { status: 401 }
+      )
+    }
+
+    const { messageId } = await req.json()
+
+    // Find student by email
+    const student = await prisma.student.findFirst({
+      where: { studentEmail: session.user.email },
+      select: { id: true, notes: true }
+    })
+
+    if (!student) {
+      return NextResponse.json(
+        { success: false, message: 'Student not found' },
+        { status: 404 }
+      )
+    }
+
+    // Parse notes
+    let notes: any = {}
+    try {
+      notes = JSON.parse(student.notes || '{}')
+    } catch {}
+
+    // Mark message as read
+    if (notes.messages) {
+      notes.messages = notes.messages.map((m: any) => 
+        m.id === messageId ? { ...m, read: true } : m
+      )
+    }
+
+    // Update student notes
+    await prisma.student.update({
+      where: { id: student.id },
+      data: { notes: JSON.stringify(notes) }
+    })
+
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error('[student/messages PATCH]', err)
-    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
+    return NextResponse.json(
+      { success: false, message: 'Server error' },
+      { status: 500 }
+    )
   }
 }
