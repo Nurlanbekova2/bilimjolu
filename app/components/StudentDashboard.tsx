@@ -389,6 +389,8 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   const [search,     setSearch]     = useState('')
   const [userAvatar, setUserAvatar] = useState<string | null>(null)
   const [userName,   setUserName]   = useState<string>('user')
+  const [dashboardData, setDashboardData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
 
   /* Load XP and user profile from localStorage */
   useEffect(() => {
@@ -398,6 +400,23 @@ export default function StudentDashboard({ lang }: DashboardProps) {
     const name   = localStorage.getItem('bilim_name')
     if (avatar) setUserAvatar(avatar)
     if (name)   setUserName(name)
+
+    // Fetch dashboard data from API
+    async function fetchDashboard() {
+      try {
+        setLoading(true)
+        const res = await fetch('/api/student/dashboard')
+        const json = await res.json()
+        if (json.success) {
+          setDashboardData(json.data)
+        }
+      } catch (error) {
+        console.error('Failed to load dashboard:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchDashboard()
   }, [])
 
   const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [
@@ -641,48 +660,174 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         <div className="text-white/50 text-xs mt-1">{xp} / 1000 XP</div>
       </div>
 
-      {/* Badges */}
+      {/* Badges from admin */}
       <div>
         <h3 className="text-sm font-black db-text mb-3">
           {lang === 'kg' ? 'Жетишкендик белгилери' : lang === 'en' ? 'Achievement badges' : 'Значки достижений'}
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {badges.length === 0 && (
-            <div className="db-card col-span-full text-xs text-center py-6" style={{ color: 'rgba(148,163,184,0.8)' }}>
-              {lang === 'kg' ? 'Белгилер азырынча жок' : lang === 'en' ? 'No badges yet' : 'Значков пока нет'}
-            </div>
-          )}
-          {badges.map((b) => {
-            const earned = b.earned
-            return (
-            <div key={b.id}
-              className="db-card flex items-center gap-3"
-              title={pickText(b.description, lang) || undefined}
-              style={{ opacity: earned ? 1 : 0.4 }}>
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: earned ? b.color : 'rgba(100,100,120,0.15)' }}>
-                <BadgeIcon icon={b.icon} className="w-6 h-6" style={{ color: earned ? 'white' : 'rgba(148,163,184,0.8)' }} />
+        {loading ? (
+          <div className="db-card text-center py-6">
+            <Loader2 className="w-5 h-5 animate-spin mx-auto db-muted" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {(!dashboardData?.badges || dashboardData.badges.length === 0) && (
+              <div className="db-card col-span-full text-xs text-center py-6" style={{ color: 'rgba(148,163,184,0.8)' }}>
+                {lang === 'kg' ? 'Белгилер азырынча жок' : lang === 'en' ? 'No badges yet' : 'Значков пока нет'}
               </div>
-              <div>
-                <div className="text-xs font-black db-text">{pickText(b.name, lang)}</div>
-                {earned ? (
+            )}
+            {dashboardData?.badges?.map((badge: any) => (
+              <div key={badge.id}
+                className="db-card flex items-center gap-3"
+                title={pickText(badge.description, lang) || badge.note || undefined}>
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: badge.color || '#3b82f6' }}>
+                  <BadgeIcon icon={badge.icon} className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <div className="text-xs font-black db-text">{pickText(badge.name, lang)}</div>
                   <div className="flex items-center gap-1 text-[10px] mt-0.5" style={{ color: '#10b981' }}>
                     <CheckCircle className="w-3 h-3"/>
                     {lang === 'kg' ? 'Алынды' : lang === 'en' ? 'Earned' : 'Получено'}
                   </div>
-                ) : (
-                  <div className="text-[10px] mt-0.5" style={{ color: 'rgba(148,163,184,0.6)' }}>
-                    🔒 Не получен
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Regulations from admin */}
+      {dashboardData?.regulations && dashboardData.regulations.length > 0 && (
+        <div>
+          <h3 className="text-sm font-black db-text mb-3">
+            {lang === 'kg' ? 'Мектеп регламенттери' : lang === 'en' ? 'School regulations' : 'Регламент школы'}
+          </h3>
+          <div className="space-y-2">
+            {dashboardData.regulations.map((reg: any) => (
+              <div key={reg.id} className="db-card">
+                <div className="flex items-start gap-2">
+                  <div className="text-lg flex-shrink-0">📋</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-bold db-text">{reg.title}</div>
+                    <div className="text-xs db-muted mt-1">{reg.content}</div>
+                    {reg.className && (
+                      <div className="inline-block text-[10px] font-semibold mt-2 px-2 py-0.5 rounded-full"
+                        style={{ background: 'rgba(59,130,246,0.15)', color: '#3b82f6' }}>
+                        {reg.className}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Behavior notes from admin */}
+      {dashboardData?.behaviorNotes && dashboardData.behaviorNotes.length > 0 && (
+        <div>
+          <h3 className="text-sm font-black db-text mb-3">
+            {lang === 'kg' ? 'Жүрүм-турум баамдары' : lang === 'en' ? 'Behavior notes' : 'Заметки о поведении'}
+          </h3>
+          <div className="space-y-2">
+            {dashboardData.behaviorNotes.map((note: any) => (
+              <div key={note.id} className="db-card">
+                <div className="flex items-start gap-2">
+                  <div className="text-lg flex-shrink-0">
+                    {note.category === 'positive' ? '⭐' : note.category === 'negative' ? '⚠️' : '📝'}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-sm font-bold db-text">{note.title}</div>
+                    {note.description && (
+                      <div className="text-xs db-muted mt-1">{note.description}</div>
+                    )}
+                    <div className="text-[10px] db-muted mt-1">
+                      {new Date(note.createdAt).toLocaleDateString(lang === 'kg' ? 'ky-KG' : lang === 'en' ? 'en-US' : 'ru-RU')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
+  /* ── Progress view: grades and performance ─────────────────────────────── */
+  const ProgressView = () => (
+    <div className="space-y-5">
+      <h2 className="text-xl font-black db-text">{t.nav.progress}</h2>
+
+      {loading ? (
+        <div className="db-card text-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto db-muted" />
+        </div>
+      ) : !dashboardData ? (
+        <div className="db-card text-center py-12">
+          <div className="text-sm db-muted">
+            {lang === 'kg' ? 'Маалымат жок' : lang === 'en' ? 'No data available' : 'Нет данных'}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Grade average */}
+          {dashboardData.grades && dashboardData.grades.average > 0 && (
+            <div className="db-hero rounded-2xl p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
+                  <span className="text-2xl font-black text-white">{dashboardData.grades.average.toFixed(1)}</span>
+                </div>
+                <div>
+                  <div className="text-white/60 text-sm">
+                    {lang === 'kg' ? 'Орточо баа' : lang === 'en' ? 'Average grade' : 'Средний балл'}
+                  </div>
+                  <div className="text-white/50 text-xs">
+                    {dashboardData.grades.total} {lang === 'kg' ? 'баа' : lang === 'en' ? 'grades' : 'оценок'}
+                  </div>
+                </div>
               </div>
             </div>
-            )
-          })}
-        </div>
-        </div>
-      </div>
+          )}
+
+          {/* Recent grades */}
+          {dashboardData.grades?.recent && dashboardData.grades.recent.length > 0 && (
+            <div>
+              <h3 className="text-sm font-black db-text mb-3">
+                {lang === 'kg' ? 'Акыркы баалар' : lang === 'en' ? 'Recent grades' : 'Последние оценки'}
+              </h3>
+              <div className="space-y-2">
+                {dashboardData.grades.recent.map((grade: any) => (
+                  <div key={grade.id} className="db-card">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="text-sm font-bold db-text">{grade.subject}</div>
+                        <div className="text-xs db-muted mt-0.5">
+                          {grade.term} • {new Date(grade.gradedAt).toLocaleDateString(lang === 'kg' ? 'ky-KG' : lang === 'en' ? 'en-US' : 'ru-RU')}
+                        </div>
+                        {grade.comment && (
+                          <div className="text-xs db-muted mt-1 italic">{grade.comment}</div>
+                        )}
+                      </div>
+                      <div className="flex-shrink-0 ml-4">
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg"
+                          style={{ 
+                            background: grade.numericValue >= 4 ? 'rgba(16,185,129,0.15)' : grade.numericValue >= 3 ? 'rgba(251,191,36,0.15)' : 'rgba(239,68,68,0.15)',
+                            color: grade.numericValue >= 4 ? '#10b981' : grade.numericValue >= 3 ? '#fbbf24' : '#ef4444'
+                          }}>
+                          {grade.value}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 
@@ -811,9 +956,10 @@ export default function StudentDashboard({ lang }: DashboardProps) {
           {/* Main content */}
           <main className="flex-1 overflow-y-auto">
             {active === 'home'         && HomeView()}
+            {active === 'progress'     && ProgressView()}
             {active === 'achievements' && AchievementsView()}
             {active === 'profile'      && ProfileView()}
-            {(active === 'path' || active === 'progress' || active === 'schedule' ||
+            {(active === 'path' || active === 'schedule' ||
               active === 'library' || active === 'news' || active === 'map' ||
               active === 'settings') && (
               <div className="text-center py-24">

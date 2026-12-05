@@ -1,27 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-
-// TODO: Получить ID текущего ученика из сессии
-async function getCurrentStudentId(): Promise<string | null> {
-  // Временная заглушка - в реальном проекте здесь должна быть проверка JWT токена или сессии
-  // Для тестирования можно вернуть ID первого ученика
-  const student = await prisma.student.findFirst({ where: { status: 'active' } })
-  return student?.id || null
-}
+import { getCurrentStudent } from '@/lib/student'
 
 export async function GET(request: NextRequest) {
   try {
-    const studentId = await getCurrentStudentId()
+    const result = await getCurrentStudent()
     
-    if (!studentId) {
+    if (result.status === 'unauthenticated') {
       return NextResponse.json(
-        { success: false, message: 'Ученик не найден' },
+        { success: false, message: 'Требуется авторизация' },
+        { status: 401 }
+      )
+    }
+    
+    if (result.status === 'not-student') {
+      return NextResponse.json(
+        { success: false, message: 'Профиль ученика не найден' },
         { status: 404 }
       )
     }
+    
+    const { student, class: studentClass } = result
+    const studentId = student.id
+    const classId = studentClass?.id
 
-    // Получаем данные ученика
-    const student = await prisma.student.findUnique({
+    // Получаем полные данные ученика
+    const fullStudent = await prisma.student.findUnique({
       where: { id: studentId },
       include: {
         classEnrollments: {
@@ -81,7 +85,7 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    if (!student) {
+    if (!fullStudent) {
       return NextResponse.json(
         { success: false, message: 'Ученик не найден' },
         { status: 404 }
@@ -89,7 +93,6 @@ export async function GET(request: NextRequest) {
     }
 
     // Получаем расписание для класса ученика
-    const classId = student.classEnrollments[0]?.class.id
     let schedule: any[] = []
     
     if (classId) {
@@ -144,10 +147,15 @@ export async function GET(request: NextRequest) {
     // В реальном проекте это должна быть отдельная таблица в БД
     const regulationsResponse = await fetch(`${request.nextUrl.origin}/api/admin/regulations`)
     const regulationsData = await regulationsResponse.json()
-    const regulations = regulationsData.rules || []
+    
+    // Фильтруем регламенты по классу ученика
+    const allRegulations = regulationsData.rules || []
+    const regulations = classId 
+      ? allRegulations.filter((r: any) => !r.classId || r.classId === classId)
+      : allRegulations
 
     // Вычисляем статистику по оценкам
-    const grades = student.grades.filter(g => g.numericValue !== null)
+    const grades = fullStudent.grades.filter(g => g.numericValue !== null)
     const numericGrades = grades.map(g => Number(g.numericValue))
     const averageGrade = numericGrades.length > 0
       ? numericGrades.reduce((sum, g) => sum + g, 0) / numericGrades.length
@@ -158,15 +166,15 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         student: {
-          id: student.id,
-          name: `${student.lastName} ${student.firstName}`,
-          firstName: student.firstName,
-          lastName: student.lastName,
-          studentCode: student.studentCode,
-          className: student.classEnrollments[0]?.class.name || null,
-          gradeLevel: student.classEnrollments[0]?.class.gradeLevel || null,
+          id: fullStudent.id,
+          name: `${fullStudent.lastName} ${fullStudent.firstName}`,
+          firstName: fullStudent.firstName,
+          lastName: fullStudent.lastName,
+          studentCode: fullStudent.studentCode,
+          className: studentClass?.name || null,
+          gradeLevel: null, // TODO: Add gradeLevel to getCurrentStudent's class selection
         },
-        badges: student.badges.map((sb) => ({
+        badges: fullStudent.badges.map((sb) => ({
           id: sb.id,
           badgeId: sb.badge.id,
           name: sb.badge.name,
@@ -177,7 +185,7 @@ export async function GET(request: NextRequest) {
           note: sb.note,
         })),
         grades: {
-          recent: student.grades.map((g) => ({
+          recent: fullStudent.grades.map((g) => ({
             id: g.id,
             subject: g.classSubject.subject.name,
             term: g.academicTerm.name,
@@ -189,7 +197,7 @@ export async function GET(request: NextRequest) {
           average: Number(averageGrade.toFixed(2)),
           total: grades.length,
         },
-        behaviorNotes: student.behaviorNotes.map((note) => ({
+        behaviorNotes: fullStudent.behaviorNotes.map((note) => ({
           id: note.id,
           category: note.category,
           title: note.title,
