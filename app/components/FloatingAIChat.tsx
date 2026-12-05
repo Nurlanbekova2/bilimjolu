@@ -25,8 +25,8 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
       {/* Floating button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed top-6 right-6 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+        className={`fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
         }`}
         style={{ 
           background: `linear-gradient(135deg, ${P.blue}, ${P.blueLt})`,
@@ -63,11 +63,11 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
           
           {/* Chat container */}
           <div 
-            className="fixed top-24 right-6 w-[calc(100vw-3rem)] max-w-md z-50 shadow-2xl rounded-2xl overflow-hidden animate-slide-down"
+            className="fixed bottom-24 right-6 w-[calc(100vw-3rem)] max-w-md z-50 shadow-2xl rounded-2xl overflow-hidden animate-slide-up"
             style={{ 
               background: P.white,
               maxHeight: 'calc(100vh - 10rem)',
-              animation: 'slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             <AIChat locale={locale} />
@@ -86,10 +86,10 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
           }
         }
         
-        @keyframes slideDown {
+        @keyframes slideUp {
           from {
             opacity: 0;
-            transform: translateY(-20px) scale(0.95);
+            transform: translateY(20px) scale(0.95);
           }
           to {
             opacity: 1;

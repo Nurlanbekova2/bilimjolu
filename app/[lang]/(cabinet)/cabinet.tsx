@@ -304,35 +304,6 @@ function ThemeToggle({ theme, onToggle, th }: { theme: Theme; onToggle: () => vo
 
 /* ══════════════════════════════════════════════════════
 /* ══════════════════════════════════════════════════════
-   AI FLOATING BUTTON
-══════════════════════════════════════════════════════ */
-function FloatingAI({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button
-      onClick={onOpen}
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95"
-      style={{ 
-        background: '#3b82f6',
-        boxShadow: '0 4px 20px rgba(59, 130, 246, 0.4), 0 0 0 3px rgba(59, 130, 246, 0.2)'
-      }}
-      aria-label="AI Chat"
-    >
-      <svg 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        className="w-6 h-6 text-white"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
-    </button>
-  )
-}
-
-/* ══════════════════════════════════════════════════════
    AI MODAL
 ══════════════════════════════════════════════════════ */
 function AIChatModal({ lang, onClose, th }: { lang: Locale; onClose: () => void; th: typeof THEME['dark'] }) {
@@ -1128,10 +1099,6 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
-
-      {/* Floating AI */}
-      {!aiOpen && <FloatingAI onOpen={() => setAiOpen(true)}/>}
-      {aiOpen  && <AIChatModal lang={lang} onClose={() => setAiOpen(false)} th={th}/>}
 
       {/* Messages Modal */}
       {messagesOpen && (
