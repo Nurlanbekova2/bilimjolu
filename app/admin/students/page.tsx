@@ -1,9 +1,10 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
+import Link from 'next/link'
 import {
   Users, Search, RefreshCw, Loader2, GraduationCap, Hash,
-  Filter, UserX, ChevronDown,
+  Filter, UserX, ChevronDown, Edit,
 } from 'lucide-react'
 
 interface Student {
@@ -245,7 +246,14 @@ export default function StudentsPage() {
             <div className="flex items-center text-xs font-semibold text-slate-500">
               {s.gender === 'male' ? '👦 Мальчик' : s.gender === 'female' ? '👧 Девочка' : '—'}
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/admin/students/${s.id}`}
+                className="p-1.5 rounded-lg text-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                title="Управление учеником"
+              >
+                <Edit className="w-4 h-4" />
+              </Link>
               <button onClick={() => deactivate(s.id)} title="Деактивировать"
                 className="p-1.5 rounded-lg text-slate-300 hover:text-red-400 hover:bg-red-50 transition-colors">
                 <UserX className="w-4 h-4" />
