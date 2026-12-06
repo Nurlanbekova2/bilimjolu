@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+    "postinstall": "prisma generate",
     "telegram:setup": "node --env-file=.env scripts/setup-telegram-webhook.mjs",
     "telegram:test": "node --env-file=.env scripts/test-telegram-bot.mjs",
     "user:create": "node --env-file=.env scripts/create-test-user.mjs",
@@ -17,11 +17,9 @@
     "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@mancho.devs/authorizer": "^2.12.8",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/client": "^5.22.0",
     "@types/pg": "^8.23.1",
     "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
     "framer-motion": "^14.14.0",
     "jose": "^6.2.18",
     "jsonwebtoken": "^9.0.3",
@@ -37,8 +35,6 @@
     "swiper": "^14.4.0"
   },
   "devDependencies": {
-    "@prisma/config": "^7.10.1",
-    "@prisma/prisma7": "^7.10.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
@@ -49,12 +45,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "prisma": "^7.10.1",
+    "prisma": "^5.22.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  },
-  "allowScripts": {
-    "@prisma/engines@7.10.1": true,
-    "prisma@7.10.1": true
   }
 }
