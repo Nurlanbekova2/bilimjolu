@@ -358,6 +358,7 @@ model Class {
   classEnrollments ClassEnrollment[]
   classSubjects    ClassSubject[]
   events           Event[]
+  regulations      SchoolRegulation[]
 
   @@map("classes")
 }
@@ -1255,4 +1256,27 @@ model StudentBadge {
 
   @@unique([studentId, badgeId])
   @@map("student_badges")
+}
+
+// =============================================================================
+// БЛОК: РЕГЛАМЕНТЫ (ПРАВИЛА) ШКОЛЫ
+// =============================================================================
+
+model SchoolRegulation {
+  id          String   @id @default(uuid())
+  title       String   @db.VarChar(255)
+  description String   @db.Text
+  category    String   @db.VarChar(50)  // attendance, behavior, uniform, homework, general
+  severity    String   @db.VarChar(20)  // info, warning, critical
+  isActive    Boolean  @default(true) @map("is_active")
+  classId     String?  @map("class_id") // Если null - для всех классов
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  class Class? @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([classId])
+  @@index([category])
+  @@index([isActive])
+  @@map("school_regulations")
 }

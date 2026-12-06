@@ -62,6 +62,8 @@ interface RegulationRule {
   category: string
   severity: 'info' | 'warning' | 'critical'
   isActive: boolean
+  classId?: string | null
+  className?: string
   createdAt: string
 }
 
@@ -761,10 +763,16 @@ function RegulationsTab() {
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState({
-    title: '', description: '', category: 'general', severity: 'info' as 'info' | 'warning' | 'critical', isActive: true,
+    title: '', 
+    description: '', 
+    category: 'general', 
+    severity: 'info' as 'info' | 'warning' | 'critical', 
+    isActive: true,
+    classId: '', // Добавили поле для класса
   })
   const [saving, setSaving] = useState(false)
   const [filterCategory, setFilterCategory] = useState('')
+  const [classes, setClasses] = useState<Array<{ id: string; name: string }>>([])
 
   const fetchRules = useCallback(async () => {
     setLoading(true)
@@ -781,11 +789,20 @@ function RegulationsTab() {
 
   useEffect(() => {
     fetchRules()
+    // Загружаем список классов
+    fetch('/api/admin/classes')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          setClasses(data.classes || [])
+        }
+      })
+      .catch(err => console.error('Failed to load classes:', err))
   }, [fetchRules])
 
   function openNew() {
     setEditingId(null)
-    setForm({ title: '', description: '', category: 'general', severity: 'info', isActive: true })
+    setForm({ title: '', description: '', category: 'general', severity: 'info', isActive: true, classId: '' })
     setShowForm(true)
   }
 
@@ -797,6 +814,7 @@ function RegulationsTab() {
       category: rule.category,
       severity: rule.severity,
       isActive: rule.isActive,
+      classId: rule.classId || '',
     })
     setShowForm(true)
   }
@@ -868,7 +886,7 @@ function RegulationsTab() {
           </div>
           <input required placeholder="Название регламента *" maxLength={200} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
           <textarea required placeholder="Описание правила *" maxLength={2000} rows={4} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="relative">
               <select required value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
                 {REGULATION_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
@@ -880,6 +898,13 @@ function RegulationsTab() {
                 <option value="info">Информация</option>
                 <option value="warning">Предупреждение</option>
                 <option value="critical">Критично</option>
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            </div>
+            <div className="relative">
+              <select value={form.classId} onChange={e => setForm(f => ({ ...f, classId: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
+                <option value="">Все классы</option>
+                {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             </div>
@@ -927,6 +952,11 @@ function RegulationsTab() {
                     {sev.label}
                   </span>
                   <span className="text-xs text-slate-400">{cat.icon} {cat.label}</span>
+                  {rule.className && (
+                    <span className="inline-flex px-2 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      {rule.className}
+                    </span>
+                  )}
                 </div>
                 <div className="text-sm text-slate-600 line-clamp-2">{rule.description}</div>
                 <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">

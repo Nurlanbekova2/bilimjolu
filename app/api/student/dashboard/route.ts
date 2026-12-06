@@ -143,16 +143,36 @@ export async function GET(request: NextRequest) {
       }))
     }
 
-    // Получаем регламенты (используем временное хранилище из regulations API)
-    // В реальном проекте это должна быть отдельная таблица в БД
-    const regulationsResponse = await fetch(`${request.nextUrl.origin}/api/admin/regulations`)
-    const regulationsData = await regulationsResponse.json()
-    
-    // Фильтруем регламенты по классу ученика
-    const allRegulations = regulationsData.rules || []
-    const regulations = classId 
-      ? allRegulations.filter((r: any) => !r.classId || r.classId === classId)
-      : allRegulations
+    // Получаем регламенты из базы данных
+    const allRegulations = await prisma.schoolRegulation.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { classId: null }, // Регламенты для всех классов
+          { classId: classId || undefined }, // Регламенты для конкретного класса
+        ],
+      },
+      include: {
+        class: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    })
+
+    const regulations = allRegulations.map((reg) => ({
+      id: reg.id,
+      title: reg.title,
+      content: reg.description,
+      category: reg.category,
+      severity: reg.severity,
+      className: reg.class?.name,
+      createdAt: reg.createdAt.toISOString(),
+    }))
 
     // Вычисляем статистику по оценкам
     const grades = fullStudent.grades.filter(g => g.numericValue !== null)

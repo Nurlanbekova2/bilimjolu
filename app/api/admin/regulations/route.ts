@@ -1,60 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-// Временная таблица для регламентов (можно позже добавить в schema.prisma)
-// Пока используем хранилище в памяти как пример
-// В реальном приложении нужно создать модель RegulationRule в Prisma
-
-let regulations: Array<{
-  id: string
-  title: string
-  description: string
-  category: string
-  severity: 'info' | 'warning' | 'critical'
-  isActive: boolean
-  createdAt: string
-}> = [
-  {
-    id: '1',
-    title: 'Обязательное посещение занятий',
-    description: 'Все ученики обязаны посещать занятия согласно расписанию. Пропуски допускаются только по уважительным причинам (болезнь, семейные обстоятельства) при наличии документов.',
-    category: 'attendance',
-    severity: 'critical',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    title: 'Школьная форма',
-    description: 'Ученики должны приходить в школу в установленной школьной форме. Одежда должна быть чистой и опрятной.',
-    category: 'uniform',
-    severity: 'warning',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    title: 'Выполнение домашних заданий',
-    description: 'Домашние задания должны выполняться в срок. Систематическое невыполнение заданий влечет за собой беседу с родителями.',
-    category: 'homework',
-    severity: 'warning',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-]
-
+// GET - получить регламенты
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const category = searchParams.get('category') || ''
+    const category = searchParams.get('category')
+    const classId = searchParams.get('classId')
 
-    const filtered = category
-      ? regulations.filter(r => r.category === category)
-      : regulations
+    const where: any = {}
+    if (category) where.category = category
+    if (classId) where.classId = classId
+
+    const regulations = await prisma.schoolRegulation.findMany({
+      where,
+      include: {
+        class: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    })
+
+    const rules = regulations.map((reg) => ({
+      id: reg.id,
+      title: reg.title,
+      description: reg.description,
+      category: reg.category,
+      severity: reg.severity,
+      isActive: reg.isActive,
+      classId: reg.classId,
+      className: reg.class?.name,
+      createdAt: reg.createdAt.toISOString(),
+    }))
 
     return NextResponse.json({
       success: true,
-      rules: filtered,
+      rules,
     })
   } catch (error) {
     console.error('Error fetching regulations:', error)
@@ -65,10 +52,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// POST - создать регламент
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { title, description, category, severity, isActive } = body
+    const { title, description, category, severity, isActive, classId } = body
 
     if (!title || !description || !category || !severity) {
       return NextResponse.json(
@@ -77,21 +65,38 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const newRule = {
-      id: Date.now().toString(),
-      title,
-      description,
-      category,
-      severity,
-      isActive: isActive ?? true,
-      createdAt: new Date().toISOString(),
-    }
-
-    regulations.push(newRule)
+    const regulation = await prisma.schoolRegulation.create({
+      data: {
+        title,
+        description,
+        category,
+        severity,
+        isActive: isActive ?? true,
+        classId: classId || null,
+      },
+      include: {
+        class: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    })
 
     return NextResponse.json({
       success: true,
-      rule: newRule,
+      rule: {
+        id: regulation.id,
+        title: regulation.title,
+        description: regulation.description,
+        category: regulation.category,
+        severity: regulation.severity,
+        isActive: regulation.isActive,
+        classId: regulation.classId,
+        className: regulation.class?.name,
+        createdAt: regulation.createdAt.toISOString(),
+      },
     })
   } catch (error) {
     console.error('Error creating regulation:', error)
@@ -102,10 +107,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// PUT - обновить регламент
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json()
-    const { id, title, description, category, severity, isActive } = body
+    const { id, title, description, category, severity, isActive, classId } = body
 
     if (!id) {
       return NextResponse.json(
@@ -114,26 +120,39 @@ export async function PUT(request: NextRequest) {
       )
     }
 
-    const index = regulations.findIndex(r => r.id === id)
-    if (index === -1) {
-      return NextResponse.json(
-        { success: false, message: 'Регламент не найден' },
-        { status: 404 }
-      )
-    }
-
-    regulations[index] = {
-      ...regulations[index],
-      ...(title && { title }),
-      ...(description && { description }),
-      ...(category && { category }),
-      ...(severity && { severity }),
-      isActive: isActive ?? regulations[index].isActive,
-    }
+    const regulation = await prisma.schoolRegulation.update({
+      where: { id },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(category !== undefined && { category }),
+        ...(severity !== undefined && { severity }),
+        ...(isActive !== undefined && { isActive }),
+        classId: classId === '' ? null : classId,
+      },
+      include: {
+        class: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    })
 
     return NextResponse.json({
       success: true,
-      rule: regulations[index],
+      rule: {
+        id: regulation.id,
+        title: regulation.title,
+        description: regulation.description,
+        category: regulation.category,
+        severity: regulation.severity,
+        isActive: regulation.isActive,
+        classId: regulation.classId,
+        className: regulation.class?.name,
+        createdAt: regulation.createdAt.toISOString(),
+      },
     })
   } catch (error) {
     console.error('Error updating regulation:', error)
@@ -144,6 +163,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
+// DELETE - удалить регламент
 export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -156,7 +176,9 @@ export async function DELETE(request: NextRequest) {
       )
     }
 
-    regulations = regulations.filter(r => r.id !== id)
+    await prisma.schoolRegulation.delete({
+      where: { id },
+    })
 
     return NextResponse.json({ success: true })
   } catch (error) {
