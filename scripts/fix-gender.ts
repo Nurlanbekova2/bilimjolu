@@ -4,17 +4,8 @@
  * Run with:  npx tsx scripts/fix-gender.ts
  */
 import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
-import * as dotenv from 'dotenv'
 
-dotenv.config()
-
-const connectionString = process.env.DATABASE_URL
-if (!connectionString) throw new Error('DATABASE_URL is not set')
-
-const adapter = new PrismaPg({ connectionString })
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const prisma = new PrismaClient({ adapter } as any)
+const prisma = new PrismaClient()
 
 async function main() {
   const maleFix = await prisma.student.updateMany({

@@ -90,10 +90,8 @@ if (process.env.DATABASE_URL) {
   console.log('\n🔌 Проверка подключения к базе данных...')
   try {
     const { PrismaClient } = await import('@prisma/client')
-    const { PrismaPg } = await import('@prisma/adapter-pg')
     
-    const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
-    const prisma = new PrismaClient({ adapter })
+    const prisma = new PrismaClient()
     
     await prisma.$connect()
     console.log('✅ Подключение к базе данных успешно!')
