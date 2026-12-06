@@ -27,7 +27,18 @@ export async function GET(request: NextRequest) {
     // Получаем полные данные ученика
     const fullStudent = await prisma.student.findUnique({
       where: { id: studentId },
-      include: {
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        studentCode: true,
+        notes: true,
+        user: {
+          select: {
+            email: true,
+            name: true,
+          },
+        },
         classEnrollments: {
           where: { status: 'active' },
           include: {
@@ -182,6 +193,17 @@ export async function GET(request: NextRequest) {
       : 0
 
     // Формируем ответ
+    // Email может быть в user.email (если вошёл через Google) или в notes (если ещё не вошёл)
+    let studentEmail = fullStudent.user?.email || null
+    if (!studentEmail && fullStudent.notes) {
+      try {
+        const notesData = JSON.parse(fullStudent.notes)
+        studentEmail = notesData.studentEmail || null
+      } catch {
+        // Ignore JSON parse errors
+      }
+    }
+
     return NextResponse.json({
       success: true,
       data: {
@@ -191,6 +213,7 @@ export async function GET(request: NextRequest) {
           firstName: fullStudent.firstName,
           lastName: fullStudent.lastName,
           studentCode: fullStudent.studentCode,
+          email: studentEmail,
           className: studentClass?.name || null,
           gradeLevel: null, // TODO: Add gradeLevel to getCurrentStudent's class selection
         },

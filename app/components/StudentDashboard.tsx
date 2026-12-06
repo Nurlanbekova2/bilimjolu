@@ -832,22 +832,32 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   )
 
   /* ── Profile view ──────────────────────────────────────────────────────── */
-  const ProfileView = () => (
+  const ProfileView = () => {
+    // Используем данные из API если есть, иначе из localStorage
+    const studentData = dashboardData?.student
+    const displayName = studentData?.name || userName
+    const studentEmail = dashboardData?.student?.email || localStorage.getItem('bilim_email') || ''
+    const studentClass = studentData?.className || '—'
+    const studentCode = studentData?.studentCode || '—'
+
+    return (
     <div className="space-y-5 max-w-lg">
       <h2 className="text-xl font-black db-text">{t.nav.profile}</h2>
 
       <div className="db-card text-center">
         {userAvatar ? (
-          <img src={userAvatar} alt={userName}
+          <img src={userAvatar} alt={displayName}
             className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover ring-2 ring-white/20" />
         ) : (
           <div className="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl font-black text-white"
             style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
-            {userName.slice(0, 1).toUpperCase()}
+            {displayName.slice(0, 1).toUpperCase()}
           </div>
         )}
-        <div className="font-black text-lg db-text">{userName}</div>
-        <div className="db-muted text-xs mt-0.5">user</div>
+        <div className="font-black text-lg db-text">{displayName}</div>
+        <div className="db-muted text-xs mt-0.5">
+          {lang === 'kg' ? 'Окуучу' : lang === 'en' ? 'Student' : 'Ученик'}
+        </div>
         <div className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-xs font-bold"
           style={{ background: 'rgba(71,85,105,0.12)', color: '#475569' }}>
           <Star className="w-3 h-3"/> {xp} {t.xp}
@@ -856,9 +866,9 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
       <div className="db-card space-y-3">
         {[
-          { label: lang === 'kg' ? 'Дареги' : lang === 'en' ? 'Email' : 'Email', val: 'aruzhan@gmail.com' },
-          { label: lang === 'kg' ? 'Класс' : lang === 'en' ? 'Class' : 'Класс', val: '9А' },
-          { label: lang === 'kg' ? 'Код' : lang === 'en' ? 'Code' : 'Код', val: 'BJ-0001' },
+          { label: lang === 'kg' ? 'Дареги' : lang === 'en' ? 'Email' : 'Email', val: studentEmail },
+          { label: lang === 'kg' ? 'Класс' : lang === 'en' ? 'Class' : 'Класс', val: studentClass },
+          { label: lang === 'kg' ? 'Код' : lang === 'en' ? 'Code' : 'Код', val: studentCode },
         ].map(({ label, val }) => (
           <div key={label} className="flex items-center justify-between py-2 border-b last:border-0"
             style={{ borderColor: 'rgba(100,100,120,0.1)' }}>
@@ -868,7 +878,8 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         ))}
       </div>
     </div>
-  )
+    )
+  }
 
   /* ── Render ──────────────────────────────────────────────────────────────── */
   return (
