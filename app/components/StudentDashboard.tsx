@@ -407,8 +407,18 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         setLoading(true)
         const res = await fetch('/api/student/dashboard')
         const json = await res.json()
-        if (json.success) {
+        if (json.success && json.data?.student) {
           setDashboardData(json.data)
+          
+          // Обновляем localStorage с реальными данными из API
+          const student = json.data.student
+          if (student.name) {
+            localStorage.setItem('bilim_name', student.name)
+            setUserName(student.name)
+          }
+          if (student.email) {
+            localStorage.setItem('bilim_email', student.email)
+          }
         }
       } catch (error) {
         console.error('Failed to load dashboard:', error)
@@ -945,17 +955,19 @@ export default function StudentDashboard({ lang }: DashboardProps) {
             <button onClick={() => setActive('profile')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-xl transition-colors hover:bg-white/5">
               {userAvatar ? (
-                <img src={userAvatar} alt={userName}
+                <img src={userAvatar} alt={dashboardData?.student?.name || userName}
                   className="w-8 h-8 rounded-xl object-cover ring-2 ring-white/20 flex-shrink-0" />
               ) : (
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white flex-shrink-0"
                   style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
-                  {userName.slice(0, 1).toUpperCase()}
+                  {(dashboardData?.student?.name || userName).slice(0, 1).toUpperCase()}
                 </div>
               )}
               <div className="hidden sm:block text-left">
-                <div className="text-xs font-black db-text">{userName}</div>
-                <div className="text-[9px] db-muted">user</div>
+                <div className="text-xs font-black db-text">{dashboardData?.student?.name || userName}</div>
+                <div className="text-[9px] db-muted">
+                  {lang === 'kg' ? 'Окуучу' : lang === 'en' ? 'Student' : 'Ученик'}
+                </div>
               </div>
             </button>
           </div>
