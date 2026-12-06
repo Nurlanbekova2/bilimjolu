@@ -380,7 +380,9 @@ export function ProfileView({
 }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const tp = T[lang].profile
 
-  const [name,       setName]       = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_name') || 'Аружан Касымова') : 'Аружан Касымова')
+  const [name,       setName]       = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_name') || '') : '')
+  const [className,  setClassName]  = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_class') || '') : '')
+  const [studentId,  setStudentId]  = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_student_id') || '') : '')
   const [editName,   setEditName]   = useState(false)
   const [nameInput,  setNameInput]  = useState(name)
   const [savedMsg,   setSavedMsg]   = useState(false)
@@ -388,7 +390,7 @@ export function ProfileView({
   const fileRef = useRef<HTMLInputElement>(null)
 
   /* Initials from name */
-  const initials = name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
+  const initials = name ? name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() : '?'
 
   function saveName() {
     const trimmed = nameInput.trim()
@@ -488,7 +490,9 @@ export function ProfileView({
                 </button>
               </div>
             )}
-            <div className="text-white/55 text-sm mt-1">9А класс · BJ-0001</div>
+            <div className="text-white/55 text-sm mt-1">
+              {className && studentId ? `${className} класс · ${studentId}` : ''}
+            </div>
           </div>
 
           {/* Saved toast */}
@@ -543,9 +547,9 @@ export function ProfileView({
       <div className="rounded-2xl overflow-hidden mb-6"
         style={{ background: th.card, border: `1px solid ${th.cardBorder}` }}>
         {[
-          { icon:User,         label: tp.name,  val: name        },
-          { icon:GraduationCap,label: tp.class, val: '9А'        },
-          { icon:Shield,       label: tp.code,  val: 'BJ-0001'   },
+          { icon:User,         label: tp.name,  val: name || '-'        },
+          { icon:GraduationCap,label: tp.class, val: className || '-'        },
+          { icon:Shield,       label: tp.code,  val: studentId || '-'   },
         ].map(({ icon:Icon, label, val }, i, arr) => (
           <div key={label}
             className="flex items-center gap-4 px-5 py-4"

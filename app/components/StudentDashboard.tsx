@@ -419,6 +419,12 @@ export default function StudentDashboard({ lang }: DashboardProps) {
           if (student.email) {
             localStorage.setItem('bilim_email', student.email)
           }
+          if (student.className) {
+            localStorage.setItem('bilim_class', student.className)
+          }
+          if (student.studentCode) {
+            localStorage.setItem('bilim_student_id', student.studentCode)
+          }
         }
       } catch (error) {
         console.error('Failed to load dashboard:', error)
