@@ -99,7 +99,9 @@ export async function GET(
       level: student.level || 1,
       badges: student.badges.map(sb => ({
         id: sb.id,
-        name: sb.badge.name,
+        name: typeof sb.badge.name === 'object' && sb.badge.name !== null
+          ? (sb.badge.name as Record<string, string>).ru || (sb.badge.name as Record<string, string>).kg || 'Значок'
+          : String(sb.badge.name),
         icon: sb.badge.icon,
         color: sb.badge.color,
         awardedAt: sb.awardedAt.toISOString(),
@@ -107,10 +109,14 @@ export async function GET(
       })),
       grades: student.grades.map(g => ({
         id: g.id,
-        subject: g.classSubject.subject.name,
+        subject: typeof g.classSubject.subject.name === 'object' && g.classSubject.subject.name !== null
+          ? (g.classSubject.subject.name as Record<string, string>).ru || 'Предмет'
+          : String(g.classSubject.subject.name),
         value: g.valueDisplay,
         numericValue: g.numericValue ? Number(g.numericValue) : null,
-        term: g.academicTerm.name,
+        term: typeof g.academicTerm.name === 'object' && g.academicTerm.name !== null
+          ? (g.academicTerm.name as Record<string, string>).ru || 'Четверть'
+          : String(g.academicTerm.name),
         gradedAt: g.gradedAt.toISOString(),
         comment: g.comment,
       })),

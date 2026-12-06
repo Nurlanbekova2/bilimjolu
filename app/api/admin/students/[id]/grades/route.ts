@@ -109,7 +109,7 @@ export async function POST(
 
     // Определяем числовое значение оценки
     let numericValue: number | null = null
-    const gradeUpper = grade.toUpperCase()
+    const gradeUpper = grade.toString().toUpperCase()
     if (['5', 'A', 'ОТЛИЧНО'].includes(gradeUpper)) numericValue = 5
     else if (['4', 'B', 'ХОРОШО'].includes(gradeUpper)) numericValue = 4
     else if (['3', 'C', 'УДОВЛЕТВОРИТЕЛЬНО'].includes(gradeUpper)) numericValue = 3
@@ -125,9 +125,11 @@ export async function POST(
         studentId,
         classSubjectId: classSubject.id,
         academicTermId: term.id,
-        valueDisplay: grade,
+        gradeType: 'current',
+        valueDisplay: grade.toString(),
         numericValue,
-        comment,
+        weight: 1,
+        comment: comment || null,
         gradedAt: new Date(),
       },
     })

@@ -831,12 +831,11 @@ function XPTab({ student, onUpdate }: { student: StudentDetails; onUpdate: () =>
 
     setUpdating(true)
     try {
-      const res = await fetch(`/api/admin/update-xp`, {
+      const res = await fetch(`/api/admin/students/${student.id}/xp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId: student.id,
-          xpChange: parseInt(amount),
+          amount: parseInt(amount),
           reason: reason || 'Изменено администратором',
         }),
       })
