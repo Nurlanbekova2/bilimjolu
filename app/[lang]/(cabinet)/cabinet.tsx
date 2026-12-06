@@ -868,9 +868,20 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
             setXp(data.xp || 0)
             setUserAvatar(data.avatar)
           }
+        } else {
+          // Log error for debugging
+          const errorData = await res.json().catch(() => ({ message: 'Unknown error' }))
+          console.error('Profile load failed:', res.status, errorData)
+          
+          // Set default values if profile not found
+          setUserName('Ученик')
+          setXp(0)
         }
       } catch (err) {
         console.error('Failed to load profile:', err)
+        // Set default values on error
+        setUserName('Ученик')
+        setXp(0)
       }
 
       // Load theme from localStorage

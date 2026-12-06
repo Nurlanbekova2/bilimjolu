@@ -9,7 +9,11 @@ import { prisma } from '@/lib/prisma'
  */
 export async function GET() {
   const session = await auth()
+  
+  console.log('[student/profile] Session:', session?.user?.id ? 'authenticated' : 'not authenticated')
+  
   if (!session?.user?.id) {
+    console.log('[student/profile] No session, returning 401')
     return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
   }
 
@@ -34,8 +38,15 @@ export async function GET() {
       },
     })
 
+    console.log('[student/profile] Student found:', student ? 'yes' : 'no')
+
     if (!student) {
-      return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 404 })
+      console.log('[student/profile] No student record for user:', session.user.id)
+      return NextResponse.json({ 
+        success: false, 
+        message: 'Профиль ученика не найден. Возможно, вы не зарегистрированы как ученик.',
+        userId: session.user.id 
+      }, { status: 404 })
     }
 
     let extra: Record<string, unknown> = {}
