@@ -204,6 +204,10 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Получаем класс из enrollments
+    const activeEnrollment = fullStudent.classEnrollments[0]
+    const currentClass = activeEnrollment?.class
+
     return NextResponse.json({
       success: true,
       data: {
@@ -212,10 +216,10 @@ export async function GET(request: NextRequest) {
           name: `${fullStudent.lastName} ${fullStudent.firstName}`,
           firstName: fullStudent.firstName,
           lastName: fullStudent.lastName,
-          studentCode: fullStudent.studentCode,
+          studentCode: fullStudent.studentCode || 'Не назначен',
           email: studentEmail,
-          className: studentClass?.name || null,
-          gradeLevel: null, // TODO: Add gradeLevel to getCurrentStudent's class selection
+          className: currentClass?.name || 'Не назначен',
+          gradeLevel: currentClass?.gradeLevel || null,
         },
         badges: fullStudent.badges.map((sb) => ({
           id: sb.id,

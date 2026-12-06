@@ -86,6 +86,7 @@ const REGULATION_CATEGORIES = [
 ]
 
 const TAB_ITEMS = [
+  { id: 'actions', label: 'Действия', icon: Target },
   { id: 'performance', label: 'Успеваемость', icon: TrendingUp },
   { id: 'behavior', label: 'Поведение', icon: FileText },
   { id: 'achievements', label: 'Достижения', icon: Trophy },
@@ -99,7 +100,7 @@ const inputCls = 'w-full px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border bord
 // ============================================================================
 
 export default function StudentManagementPage() {
-  const [activeTab, setActiveTab] = useState('performance')
+  const [activeTab, setActiveTab] = useState('actions')
 
   return (
     <div className="space-y-6">
@@ -130,10 +131,284 @@ export default function StudentManagementPage() {
       </div>
 
       {/* Контент вкладок */}
+      {activeTab === 'actions' && <ActionsTab />}
       {activeTab === 'performance' && <PerformanceTab />}
       {activeTab === 'behavior' && <BehaviorTab />}
       {activeTab === 'achievements' && <AchievementsTab />}
       {activeTab === 'regulations' && <RegulationsTab />}
+    </div>
+  )
+}
+
+// ============================================================================
+// ВКЛАДКА: ДЕЙСТВИЯ (НОВОЕ!)
+// ============================================================================
+
+function ActionsTab() {
+  const [students, setStudents] = useState<Student[]>([])
+  const [classes, setClasses] = useState<{ id: string; name: string }[]>([])
+  const [selectedClass, setSelectedClass] = useState('')
+  const [selectedStudent, setSelectedStudent] = useState('')
+  const [loading, setLoading] = useState(false)
+  
+  // XP Management
+  const [xpAmount, setXpAmount] = useState('')
+  const [xpReason, setXpReason] = useState('')
+  const [xpLoading, setXpLoading] = useState(false)
+  
+  // Message
+  const [messageTitle, setMessageTitle] = useState('')
+  const [messageContent, setMessageContent] = useState('')
+  const [messageLoading, setMessageLoading] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/admin/classes').then(r => r.json()).then(d => setClasses(d.classes ?? []))
+  }, [])
+
+  async function loadClassStudents(classId: string) {
+    if (!classId) {
+      setStudents([])
+      setSelectedStudent('')
+      return
+    }
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/admin/students?classId=${classId}`)
+      const data = await res.json()
+      if (data.success) {
+        setStudents(data.students || [])
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleAddXP() {
+    if (!selectedStudent || !xpAmount) {
+      alert('Выберите ученика и укажите количество XP')
+      return
+    }
+    
+    setXpLoading(true)
+    try {
+      const res = await fetch('/api/admin/update-xp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: selectedStudent,
+          xpChange: parseInt(xpAmount),
+          reason: xpReason || 'Выдано администратором',
+        }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        alert('✅ XP успешно добавлено!')
+        setXpAmount('')
+        setXpReason('')
+      } else {
+        alert('❌ Ошибка: ' + data.message)
+      }
+    } finally {
+      setXpLoading(false)
+    }
+  }
+
+  async function handleSendMessage() {
+    if (!selectedStudent || !messageTitle || !messageContent) {
+      alert('Заполните все поля')
+      return
+    }
+    
+    setMessageLoading(true)
+    try {
+      const res = await fetch('/api/admin/send-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: selectedStudent,
+          title: messageTitle,
+          content: messageContent,
+        }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        alert('✅ Сообщение отправлено!')
+        setMessageTitle('')
+        setMessageContent('')
+      } else {
+        alert('❌ Ошибка: ' + data.message)
+      }
+    } finally {
+      setMessageLoading(false)
+    }
+  }
+
+  const selectedStudentData = students.find(s => s.id === selectedStudent)
+
+  return (
+    <div className="space-y-6">
+      {/* Выбор класса и ученика */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-6 shadow-sm">
+        <h3 className="text-base font-black text-[#17172F] mb-4 flex items-center gap-2">
+          <Users className="w-5 h-5" />
+          Выбор ученика
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Класс</label>
+            <div className="relative">
+              <select
+                value={selectedClass}
+                onChange={e => {
+                  setSelectedClass(e.target.value)
+                  loadClassStudents(e.target.value)
+                }}
+                className={inputCls}
+              >
+                <option value="">Выберите класс</option>
+                {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Ученик</label>
+            <div className="relative">
+              <select
+                value={selectedStudent}
+                onChange={e => setSelectedStudent(e.target.value)}
+                disabled={!selectedClass || loading}
+                className={inputCls}
+              >
+                <option value="">Выберите ученика</option>
+                {students.map(s => <option key={s.id} value={s.id}>{s.name} ({s.studentCode})</option>)}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+        
+        {selectedStudentData && (
+          <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black">
+                {selectedStudentData.name.split(' ').map(n => n[0]).join('')}
+              </div>
+              <div>
+                <div className="font-black text-[#17172F]">{selectedStudentData.name}</div>
+                <div className="text-sm text-slate-500">{selectedStudentData.class?.name} • {selectedStudentData.studentCode}</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Добавить XP */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-6 shadow-sm">
+        <h3 className="text-base font-black text-[#17172F] mb-4 flex items-center gap-2">
+          <Star className="w-5 h-5 text-amber-500" />
+          Изменить XP (баллы опыта)
+        </h3>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Количество XP</label>
+            <input
+              type="number"
+              value={xpAmount}
+              onChange={e => setXpAmount(e.target.value)}
+              placeholder="Например: 100 (или -50 для снятия)"
+              className={inputCls}
+              disabled={!selectedStudent}
+            />
+            <p className="text-xs text-slate-400 mt-1">Положительное число — добавить, отрицательное — снять</p>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Причина (необязательно)</label>
+            <input
+              value={xpReason}
+              onChange={e => setXpReason(e.target.value)}
+              placeholder="За что выданы баллы?"
+              className={inputCls}
+              disabled={!selectedStudent}
+            />
+          </div>
+          <button
+            onClick={handleAddXP}
+            disabled={!selectedStudent || !xpAmount || xpLoading}
+            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-3 rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {xpLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Обновление...
+              </>
+            ) : (
+              <>
+                <Star className="w-4 h-4" />
+                Изменить XP
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Написать сообщение */}
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] p-6 shadow-sm">
+        <h3 className="text-base font-black text-[#17172F] mb-4 flex items-center gap-2">
+          <FileText className="w-5 h-5 text-blue-500" />
+          Написать сообщение ученику
+        </h3>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Заголовок</label>
+            <input
+              value={messageTitle}
+              onChange={e => setMessageTitle(e.target.value)}
+              placeholder="Например: Поздравляем с достижением!"
+              className={inputCls}
+              disabled={!selectedStudent}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Сообщение</label>
+            <textarea
+              value={messageContent}
+              onChange={e => setMessageContent(e.target.value)}
+              placeholder="Напишите сообщение ученику..."
+              rows={4}
+              className={inputCls}
+              disabled={!selectedStudent}
+            />
+          </div>
+          <button
+            onClick={handleSendMessage}
+            disabled={!selectedStudent || !messageTitle || !messageContent || messageLoading}
+            className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold py-3 rounded-xl hover:from-blue-600 hover:to-indigo-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {messageLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Отправка...
+              </>
+            ) : (
+              <>
+                <FileText className="w-4 h-4" />
+                Отправить сообщение
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Подсказка */}
+      {!selectedStudent && (
+        <div className="bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border border-slate-200 p-6 text-center">
+          <Users className="w-12 h-12 mx-auto mb-3 text-slate-300" />
+          <p className="text-sm text-slate-500 font-semibold">
+            Выберите класс и ученика, чтобы начать работу
+          </p>
+        </div>
+      )}
     </div>
   )
 }
