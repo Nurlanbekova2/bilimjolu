@@ -29,12 +29,13 @@ export async function GET() {
       }, { status: 404 })
     }
 
-    // Получаем активные объявления категории "rules" или "regulations"
-    const regulations = await prisma.post.findMany({
+    // Получаем активные объявления
+    const regulations = await prisma.cmsPost.findMany({
       where: {
-        category: 'announcements',
-        status: 'published',
-        // Можно добавить специальный тег для регламентов
+        postType: 'announcement',
+        publishedAt: {
+          lte: new Date(), // Опубликованные посты
+        },
       },
       select: {
         id: true,
@@ -42,7 +43,6 @@ export async function GET() {
         body: true,
         isFeatured: true,
         publishedAt: true,
-        createdAt: true,
       },
       orderBy: {
         publishedAt: 'desc',

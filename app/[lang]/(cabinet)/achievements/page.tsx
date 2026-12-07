@@ -53,7 +53,7 @@ export default function AchievementsPage() {
     { label: 'Осталось', value: lockedBadges.length, icon: Lock, color: '#94a3b8', bg: '#F1F5F9' },
     { 
       label: 'Прогресс', 
-      value: badges.length ? `${Math.round((earnedBadges.length / badges.length) * 100)}%`, 
+      value: badges.length ? `${Math.round((earnedBadges.length / badges.length) * 100)}%` : '0%',
       icon: Target, 
       color: '#3b82f6', 
       bg: '#EFF6FF' 

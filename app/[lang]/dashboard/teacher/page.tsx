@@ -619,12 +619,13 @@ export default function TeacherDashboardPage() {
                       </div>
                       <div className="flex-1">
                         <div className="text-lg font-black text-[#17172F] mb-1 group-hover:text-[#334155] transition-colors">{p.title}</div>
-                      {p.body && <p className="text-xs text-[#A8A8C8]/60 mt-1 leading-relaxed">{p.body}</p>}
-                      {p.publishedAt && (
-                        <div className="text-[10px] text-[#A8A8C8]/40 mt-2">
-                          {new Date(p.publishedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}
-                        </div>
-                      )}
+                        {p.body && <p className="text-sm text-slate-600 mt-1 leading-relaxed">{p.body}</p>}
+                        {p.publishedAt && (
+                          <div className="text-xs text-slate-400 mt-2 font-semibold">
+                            {new Date(p.publishedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
