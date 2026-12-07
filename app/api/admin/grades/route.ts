@@ -59,16 +59,24 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const b = await req.json() as Record<string, string>
+    console.log('[admin/grades POST] Request body:', b)
+    
     const value = String(b.value ?? '').trim()
     const gradeType = (GRADE_TYPES as readonly string[]).includes(b.gradeType) ? b.gradeType : 'current'
+    
     if (!b.studentId || !b.classId || !b.subjectId || !b.termId || !value) {
+      console.log('[admin/grades POST] Missing required fields:', { studentId: b.studentId, classId: b.classId, subjectId: b.subjectId, termId: b.termId, value })
       return NextResponse.json({ success: false, message: 'Выберите ученика, предмет, четверть и оценку' }, { status: 400 })
     }
+    
     if (value.length > 32) {
       return NextResponse.json({ success: false, message: 'Слишком длинное значение оценки' }, { status: 400 })
     }
 
+    // Проверяем существует ли ClassSubject
     const cs = await prisma.classSubject.findFirst({ where: { classId: b.classId, subjectId: b.subjectId } })
+    console.log('[admin/grades POST] ClassSubject found:', cs ? 'yes' : 'no')
+    
     if (!cs) {
       return NextResponse.json(
         { success: false, message: 'Этого предмета нет у класса. Сначала добавьте его в расписание класса.' },
@@ -77,6 +85,15 @@ export async function POST(req: NextRequest) {
     }
 
     const num = Number(value.replace(',', '.'))
+    console.log('[admin/grades POST] Creating grade with data:', {
+      studentId: b.studentId,
+      classSubjectId: cs.id,
+      academicTermId: b.termId,
+      gradeType,
+      valueDisplay: value,
+      numericValue: Number.isFinite(num) ? num : null,
+    })
+    
     const grade = await prisma.grade.create({
       data: {
         studentId: b.studentId,
@@ -88,10 +105,13 @@ export async function POST(req: NextRequest) {
         comment: b.comment?.trim() ? b.comment.trim().slice(0, 500) : null,
       },
     })
+    
+    console.log('[admin/grades POST] Grade created successfully:', grade.id)
     return NextResponse.json({ success: true, id: grade.id })
   } catch (err) {
-    console.error('[admin/grades POST]', err)
-    return NextResponse.json({ success: false, message: 'Ошибка при сохранении' }, { status: 500 })
+    console.error('[admin/grades POST] Error:', err)
+    const errorMessage = err instanceof Error ? err.message : 'Неизвестная ошибка'
+    return NextResponse.json({ success: false, message: `Ошибка при сохранении: ${errorMessage}` }, { status: 500 })
   }
 }
 
