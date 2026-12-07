@@ -84,10 +84,9 @@ export async function POST(
           data: {
             firstName: 'Администратор',
             lastName: 'Системы',
-            email: 'admin@bilimjolu.kg',
-            employeeCode: 'SYS001',
+            personnelNumber: 'SYS001',
             isTeacher: true,
-            isActive: true,
+            status: 'active',
           }
         })
       }

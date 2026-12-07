@@ -48,7 +48,7 @@ export async function GET() {
         icon: sb.badge.icon,
         color: sb.badge.color,
         awardedAt: sb.awardedAt,
-        reason: sb.reason,
+        note: sb.note, // Changed from 'reason' to 'note' to match schema
       })),
       total: studentBadges.length,
     })

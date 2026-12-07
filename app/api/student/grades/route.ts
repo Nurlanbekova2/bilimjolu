@@ -57,14 +57,14 @@ export async function GET(request: NextRequest) {
     // Получаем активный учебный год
     const activeYear = await prisma.academicYear.findFirst({
       where: { status: 'active' },
-      include: {
-        terms: {
-          orderBy: { orderIndex: 'asc' },
-        },
-      },
     })
 
-    const terms = activeYear?.terms ?? []
+    // Получаем четверти отдельным запросом
+    const terms = activeYear ? await prisma.academicTerm.findMany({
+      where: { academicYearId: activeYear.id },
+      orderBy: { orderIndex: 'asc' },
+    }) : []
+
     const currentTermId = terms[0]?.id ?? null
 
     // Определяем, какие оценки загружать
@@ -129,10 +129,14 @@ export async function GET(request: NextRequest) {
           average: null,
         })
       }
+      
+      // Convert Decimal to number safely
+      const numericValue = g.numericValue ? Number(g.numericValue) : null
+      
       subjectMap.get(subject.id)!.grades.push({
         id: g.id,
         value: g.valueDisplay,
-        numeric: g.numericValue,
+        numeric: numericValue,
         type: g.gradeType,
         date: g.gradedAt.toISOString(),
         comment: g.comment,
@@ -141,15 +145,17 @@ export async function GET(request: NextRequest) {
 
     // Вычисляем средние баллы
     const subjects = Array.from(subjectMap.values()).map(s => {
-      const nums = s.grades.map(g => g.numeric).filter((n): n is number => n != null && n >= 2 && n <= 5)
+      const nums = s.grades
+        .map(g => g.numeric)
+        .filter((n): n is number => n !== null && n >= 2 && n <= 5)
       s.average = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null
       return s
     })
 
     // Вычисляем общую статистику
     const allNums = grades
-      .map(g => g.numericValue)
-      .filter((n): n is number => n != null && n >= 2 && n <= 5)
+      .map(g => g.numericValue ? Number(g.numericValue) : null)
+      .filter((n): n is number => n !== null && n >= 2 && n <= 5)
 
     const stats = {
       totalGrades: grades.length,
