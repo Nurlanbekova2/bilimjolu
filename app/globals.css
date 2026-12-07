@@ -1863,3 +1863,24 @@ html {
     animation: none !important;
   }
 }
+
+/* Remove native select arrow in all browsers */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+/* Ensure Firefox removes the arrow */
+select::-ms-expand {
+  display: none;
+}
+
+/* Additional fix for Firefox */
+@-moz-document url-prefix() {
+  select {
+    text-indent: 0.01px;
+    text-overflow: '';
+  }
+}

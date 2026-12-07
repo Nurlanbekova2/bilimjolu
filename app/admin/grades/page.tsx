@@ -27,7 +27,17 @@ function Select({ value, onChange, children, className = '' }: {
 }) {
   return (
     <div className={`relative ${className}`}>
-      <select value={value} onChange={e => onChange(e.target.value)} className={`${inputCls} appearance-none pr-8`}>
+      <select 
+        value={value} 
+        onChange={e => onChange(e.target.value)} 
+        className={`${inputCls} pr-8`}
+        style={{
+          appearance: 'none',
+          WebkitAppearance: 'none',
+          MozAppearance: 'none',
+          backgroundImage: 'none',
+        }}
+      >
         {children}
       </select>
       <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
