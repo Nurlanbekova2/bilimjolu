@@ -8,6 +8,9 @@ import {
   Briefcase, Building2, BookMarked, CalendarDays, Clock,
   ClipboardList, BarChart3, FileText, FlaskConical, BookCopy,
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
+
+// Allow blocking route for usePathname
+export const instant = false
   Newspaper, CalendarClock, MessageSquare, PieChart, FileBarChart2,
   ShieldCheck, Settings, ScrollText, LogOut, ChevronDown,
   ChevronRight, Bell, Menu, X, Search, Library, Trophy,

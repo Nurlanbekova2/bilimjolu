@@ -9,9 +9,6 @@ import {
   Trophy, Target, Zap, BookOpen, MessageSquare
 } from 'lucide-react'
 
-// Force dynamic rendering
-export const dynamic = 'force-dynamic'
-
 // ============================================================================
 // ТИПЫ
 // ============================================================================

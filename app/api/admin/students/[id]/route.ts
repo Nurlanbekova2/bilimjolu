@@ -85,6 +85,14 @@ export async function GET(
 
     const currentClass = student.classEnrollments[0]?.class
 
+    // Parse notes to get XP and level
+    let extra: Record<string, unknown> = {}
+    try { 
+      extra = JSON.parse(student.notes ?? '{}') 
+    } catch { 
+      /* ignore parse errors */ 
+    }
+
     const formattedStudent = {
       id: student.id,
       firstName: student.firstName,
@@ -96,8 +104,8 @@ export async function GET(
       phone: null, // phone field doesn't exist in schema
       address: student.address,
       class: currentClass || null,
-      xp: 0, // xp field doesn't exist - stored in notes if needed
-      level: 1, // level doesn't exist - stored in notes if needed,
+      xp: typeof extra.xp === 'number' ? extra.xp : 0,
+      level: typeof extra.level === 'number' ? extra.level : 1,
       badges: student.badges.map(sb => ({
         id: sb.id,
         name: typeof sb.badge.name === 'object' && sb.badge.name !== null
