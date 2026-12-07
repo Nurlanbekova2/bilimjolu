@@ -200,19 +200,30 @@ export default function GradesPage() {
         </form>
       )}
 
-      {cls && (
+      {cls && students.length === 0 && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4">
+          <div className="text-sm font-semibold text-[#92400E] mb-1">В классе нет учеников</div>
+          <div className="text-xs text-[#92400E]">Прикрепите учеников к классу в разделе «Ученики».</div>
+        </div>
+      )}
+
+      {cls && students.length > 0 && subjects.length === 0 && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4">
+          <div className="text-sm font-semibold text-[#92400E] mb-1">У класса нет предметов</div>
+          <div className="text-xs text-[#92400E]">Добавьте уроки в разделе «Расписание».</div>
+        </div>
+      )}
+
+      {cls && students.length > 0 && subjects.length > 0 && terms.length === 0 && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4">
+          <div className="text-sm font-semibold text-[#92400E] mb-1">Нет учебных четвертей</div>
+          <div className="text-xs text-[#92400E]">Создайте четверть с помощью кнопки «Четверть» выше.</div>
+        </div>
+      )}
+
+      {cls && students.length > 0 && subjects.length > 0 && terms.length > 0 && (
         <form onSubmit={addGrade} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm space-y-3">
           <div className="text-sm font-bold text-[#17172F] flex items-center gap-2"><Plus className="w-4 h-4" /> Поставить оценку</div>
-          {students.length === 0 && (
-            <div className="text-xs text-[#92400E] bg-[#FFFBEB] rounded-xl px-3 py-2">
-              В классе нет учеников. Прикрепите учеников к классу в разделе «Ученики».
-            </div>
-          )}
-          {subjects.length === 0 && (
-            <div className="text-xs text-[#92400E] bg-[#FFFBEB] rounded-xl px-3 py-2">
-              У класса нет предметов. Добавьте уроки в разделе «Расписание».
-            </div>
-          )}
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <Select value={form.studentId} onChange={v => setForm(f => ({ ...f, studentId: v }))} className="col-span-2">
               <option value="">Ученик…</option>

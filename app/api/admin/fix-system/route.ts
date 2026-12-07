@@ -214,6 +214,37 @@ export async function POST() {
       fixes.push(`✅ Все предметы имеют учителей`)
     }
 
+    // 8. Проверяем и создаем значки по умолчанию
+    const badgesCount = await prisma.badge.count()
+    
+    if (badgesCount === 0) {
+      const defaultBadges = [
+        { name: { ru: 'Отличник', kg: 'Мыкты окуучу', en: 'Excellent Student' }, icon: '🏆', color: '#FFD700', sortOrder: 0 },
+        { name: { ru: 'Лучший ученик месяца', kg: 'Айдын окуучусу', en: 'Student of the Month' }, icon: '⭐', color: '#FF6B35', sortOrder: 1 },
+        { name: { ru: 'Активист', kg: 'Активдүү', en: 'Active Participant' }, icon: '🎯', color: '#4ECDC4', sortOrder: 2 },
+        { name: { ru: 'Спортсмен', kg: 'Спортчу', en: 'Athlete' }, icon: '🏅', color: '#FF4757', sortOrder: 3 },
+        { name: { ru: 'Творческая личность', kg: 'Чыгармачыл адам', en: 'Creative Person' }, icon: '🎨', color: '#9B59B6', sortOrder: 4 },
+        { name: { ru: 'Лидер', kg: 'Лидер', en: 'Leader' }, icon: '👑', color: '#F39C12', sortOrder: 5 },
+        { name: { ru: 'Помощник', kg: 'Жардамчы', en: 'Helper' }, icon: '🤝', color: '#27AE60', sortOrder: 6 },
+        { name: { ru: 'Прогресс года', kg: 'Жылдын прогресси', en: 'Progress of the Year' }, icon: '📈', color: '#3498DB', sortOrder: 7 },
+      ]
+
+      for (const badge of defaultBadges) {
+        await prisma.badge.create({
+          data: {
+            name: badge.name,
+            icon: badge.icon,
+            color: badge.color,
+            sortOrder: badge.sortOrder,
+            isActive: true,
+          },
+        })
+      }
+      fixes.push(`✅ Созданы ${defaultBadges.length} значков по умолчанию`)
+    } else {
+      fixes.push(`✅ Значки существуют: ${badgesCount} шт.`)
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Система проверена и исправлена',

@@ -21,10 +21,24 @@ export async function GET() {
     })
     return NextResponse.json({
       success: true,
-      badges: badges.map((b) => ({
-        id: b.id, name: b.name, description: b.description, icon: b.icon, color: b.color,
-        isActive: b.isActive, awardedCount: b._count.awards,
-      })),
+      badges: badges.map((b) => {
+        // Преобразуем JSON name в текст для отображения
+        const nameObj = b.name as any
+        const displayName = typeof nameObj === 'object' && nameObj !== null
+          ? (nameObj.ru || nameObj.kg || nameObj.en || 'Значок')
+          : String(b.name)
+        
+        return {
+          id: b.id, 
+          name: displayName, 
+          nameJson: b.name, // Сохраняем оригинальный JSON
+          description: b.description, 
+          icon: b.icon, 
+          color: b.color,
+          isActive: b.isActive, 
+          awardedCount: b._count.awards,
+        }
+      }),
     })
   } catch (err) {
     console.error('[admin/badges GET]', err)
