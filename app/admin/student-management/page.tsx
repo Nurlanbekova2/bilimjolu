@@ -191,12 +191,11 @@ function ActionsTab() {
     
     setXpLoading(true)
     try {
-      const res = await fetch('/api/admin/update-xp', {
+      const res = await fetch(`/api/admin/students/${selectedStudent}/xp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId: selectedStudent,
-          xpChange: parseInt(xpAmount),
+          amount: parseInt(xpAmount),
           reason: xpReason || 'Выдано администратором',
         }),
       })
