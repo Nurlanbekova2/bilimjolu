@@ -3,10 +3,11 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const studentId = params.id
+    const { id } = await context.params
+    const studentId = id
     const body = await request.json()
     const { badgeId, note } = body
 

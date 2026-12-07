@@ -3,10 +3,11 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const studentId = params.id
+    const { id } = await context.params
+    const studentId = id
 
     const student = await prisma.student.findUnique({
       where: { id: studentId },
@@ -89,14 +90,14 @@ export async function GET(
       firstName: student.firstName,
       lastName: student.lastName,
       studentCode: student.studentCode,
-      dateOfBirth: student.dateOfBirth?.toISOString() || null,
+      dateOfBirth: student.birthDate?.toISOString() || null,
       gender: student.gender,
       email: student.user?.email || null,
-      phone: student.phone,
+      phone: null, // phone field doesn't exist in schema
       address: student.address,
       class: currentClass || null,
-      xp: student.xp || 0,
-      level: student.level || 1,
+      xp: 0, // xp field doesn't exist - stored in notes if needed
+      level: 1, // level doesn't exist - stored in notes if needed,
       badges: student.badges.map(sb => ({
         id: sb.id,
         name: typeof sb.badge.name === 'object' && sb.badge.name !== null

@@ -9,6 +9,9 @@ import {
   Trophy, Target, Zap, BookOpen, MessageSquare
 } from 'lucide-react'
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic'
+
 // ============================================================================
 // ТИПЫ
 // ============================================================================
@@ -533,7 +536,7 @@ function BadgesTab({ student, onUpdate }: { student: StudentDetails; onUpdate: (
               className={inputCls}
             >
               <option value="">Выберите значок</option>
-              {badges.filter(b => b.isActive).map(badge => (
+              {badges.map(badge => (
                 <option key={badge.id} value={badge.id}>{badge.name}</option>
               ))}
             </select>

@@ -3,10 +3,11 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const studentId = params.id
+    const { id } = await context.params
+    const studentId = id
     const body = await request.json()
     const { subject, grade, comment } = body
 
@@ -60,8 +61,10 @@ export async function POST(
     })
 
     if (!classSubject) {
-      // Нужен учитель - берем первого доступного или создаем placeholder
-      let teacher = await prisma.teacher.findFirst()
+      // Нужен учитель - берем первого доступного сотрудника
+      let teacher = await prisma.employee.findFirst({
+        where: { isTeacher: true }
+      })
       if (!teacher) {
         return NextResponse.json(
           { success: false, message: 'Не найден учитель для назначения предмета' },
@@ -81,14 +84,14 @@ export async function POST(
     // Находим текущий учебный период
     let term = await prisma.academicTerm.findFirst({
       where: {
-        isActive: true,
+        academicYear: { status: 'active' }
       },
     })
 
     if (!term) {
       // Создаем дефолтный период
       const year = await prisma.academicYear.findFirst({
-        where: { isActive: true },
+        where: { status: 'active' },
       })
       if (!year) {
         return NextResponse.json(
@@ -100,7 +103,7 @@ export async function POST(
         data: {
           academicYearId: year.id,
           name: 'Текущая четверть',
-          termNumber: 1,
+          orderIndex: 1,
           startDate: new Date(),
           endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), // +90 дней
         },

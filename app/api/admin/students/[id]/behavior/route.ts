@@ -3,10 +3,11 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const studentId = params.id
+    const { id } = await context.params
+    const studentId = id
     const body = await request.json()
     const { category, title, description } = body
 
@@ -17,9 +18,24 @@ export async function POST(
       )
     }
 
+    // Получаем первый активный учебный год для связи
+    const academicYear = await prisma.academicYear.findFirst({
+      where: { status: 'active' },
+      orderBy: { startDate: 'desc' },
+    })
+
+    if (!academicYear) {
+      return NextResponse.json(
+        { success: false, message: 'Не найден активный учебный год' },
+        { status: 400 }
+      )
+    }
+
     const behaviorNote = await prisma.behaviorNote.create({
       data: {
         studentId,
+        academicYearId: academicYear.id,
+        authorUserId: '', // TODO: получить из сессии
         category: category || 'neutral',
         title,
         description,
