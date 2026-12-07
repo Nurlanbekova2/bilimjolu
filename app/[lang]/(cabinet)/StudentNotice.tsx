@@ -34,12 +34,27 @@ export function StudentNotice({ reason }: { reason: Exclude<StudentDataReason, n
 /** Fetch JSON from a student API and map 401 / reason fields to a StudentDataReason */
 export async function fetchStudentData<T>(url: string): Promise<{ data: T | null; reason: StudentDataReason }> {
   try {
+    console.log('[fetchStudentData] Fetching:', url)
     const res = await fetch(url)
-    if (res.status === 401) return { data: null, reason: 'unauthenticated' }
+    console.log('[fetchStudentData] Response status:', res.status)
+    
+    if (res.status === 401) {
+      console.log('[fetchStudentData] Unauthenticated')
+      return { data: null, reason: 'unauthenticated' }
+    }
+    
     const data = await res.json()
-    if (!data.success) return { data: null, reason: 'error' }
+    console.log('[fetchStudentData] Response data:', data)
+    
+    if (!data.success) {
+      console.log('[fetchStudentData] API returned success=false')
+      return { data: null, reason: 'error' }
+    }
+    
+    console.log('[fetchStudentData] Success, reason:', data.reason)
     return { data, reason: (data.reason as StudentDataReason) ?? null }
-  } catch {
+  } catch (err) {
+    console.error('[fetchStudentData] Fetch error:', err)
     return { data: null, reason: 'error' }
   }
 }

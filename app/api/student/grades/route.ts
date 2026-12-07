@@ -10,7 +10,11 @@ import { prisma } from '@/lib/prisma'
 export async function GET(request: NextRequest) {
   const session = await auth()
   
+  console.log('[student/grades] === START ===')
+  console.log('[student/grades] Session user ID:', session?.user?.id)
+  
   if (!session?.user?.id) {
+    console.log('[student/grades] No session, returning 401')
     return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
   }
 
@@ -18,6 +22,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const auto = searchParams.get('auto')
     const termId = searchParams.get('termId')
+    
+    console.log('[student/grades] Params:', { auto, termId })
 
     const student = await prisma.student.findUnique({
       where: { userId: session.user.id },
@@ -32,7 +38,15 @@ export async function GET(request: NextRequest) {
       },
     })
 
+    console.log('[student/grades] Student found:', student ? 'yes' : 'no')
+    if (student) {
+      console.log('[student/grades] Student ID:', student.id)
+      console.log('[student/grades] Student name:', student.firstName, student.lastName)
+      console.log('[student/grades] Class enrollments:', student.classEnrollments.length)
+    }
+
     if (!student) {
+      console.log('[student/grades] Student not found for user:', session.user.id)
       return NextResponse.json({ 
         success: false, 
         message: 'Профиль ученика не найден' 
@@ -41,9 +55,12 @@ export async function GET(request: NextRequest) {
 
     const classEnrollment = student.classEnrollments[0]
     const className = classEnrollment?.class?.name ?? null
+    
+    console.log('[student/grades] Class name:', className)
 
     // Если ученик не в классе
     if (!classEnrollment) {
+      console.log('[student/grades] No class enrollment, returning no-class')
       return NextResponse.json({
         success: true,
         className: null,
@@ -58,14 +75,19 @@ export async function GET(request: NextRequest) {
     const activeYear = await prisma.academicYear.findFirst({
       where: { status: 'active' },
     })
+    
+    console.log('[student/grades] Active year:', activeYear?.id, activeYear?.name)
 
     // Получаем четверти отдельным запросом
     const terms = activeYear ? await prisma.academicTerm.findMany({
       where: { academicYearId: activeYear.id },
       orderBy: { orderIndex: 'asc' },
     }) : []
+    
+    console.log('[student/grades] Terms found:', terms.length)
 
     const currentTermId = terms[0]?.id ?? null
+    console.log('[student/grades] Current term ID:', currentTermId)
 
     // Определяем, какие оценки загружать
     let gradeWhere: any = {
@@ -101,6 +123,16 @@ export async function GET(request: NextRequest) {
         gradedAt: 'desc',
       },
     })
+    
+    console.log('[student/grades] Grades found:', grades.length)
+    if (grades.length > 0) {
+      console.log('[student/grades] First grade:', {
+        subject: grades[0].classSubject.subject.name,
+        value: grades[0].valueDisplay,
+        numeric: grades[0].numericValue,
+        date: grades[0].gradedAt,
+      })
+    }
 
     // Группируем по предметам
     const subjectMap = new Map<string, {
@@ -151,6 +183,13 @@ export async function GET(request: NextRequest) {
       s.average = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null
       return s
     })
+    
+    console.log('[student/grades] Subjects processed:', subjects.length)
+    console.log('[student/grades] Subject summary:', subjects.map(s => ({ 
+      name: s.name, 
+      gradesCount: s.grades.length,
+      average: s.average 
+    })))
 
     // Вычисляем общую статистику
     const allNums = grades
@@ -176,6 +215,9 @@ export async function GET(request: NextRequest) {
         else stats.unsatisfactoryCount++
       })
     }
+    
+    console.log('[student/grades] Stats:', stats)
+    console.log('[student/grades] === END SUCCESS ===')
 
     return NextResponse.json({
       success: true,
@@ -186,7 +228,7 @@ export async function GET(request: NextRequest) {
       stats,
     })
   } catch (err) {
-    console.error('[student/grades GET]', err)
+    console.error('[student/grades] === ERROR ===', err)
     return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
   }
 }
