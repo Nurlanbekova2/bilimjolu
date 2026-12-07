@@ -31,14 +31,17 @@ export async function POST(
       )
     }
 
+    // Получаем ID администратора из заголовка или используем системное значение
+    const adminId = request.headers.get('x-user-id') || 'SYSTEM'
+
     const behaviorNote = await prisma.behaviorNote.create({
       data: {
         studentId,
         academicYearId: academicYear.id,
-        authorUserId: '', // TODO: получить из сессии
+        authorUserId: adminId,
         category: category || 'neutral',
         title,
-        description,
+        description: description || '',
         visibleToParents: true,
         createdAt: new Date(),
       },
