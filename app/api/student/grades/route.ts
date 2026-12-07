@@ -1,62 +1,186 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse, NextRequest } from 'next/server'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import { getCurrentStudent } from '@/lib/student'
 
-/** GET ?termId= — оценки текущего ученика по предметам; без termId — все четверти */
-export async function GET(req: NextRequest) {
+/**
+ * GET /api/student/grades
+ * Возвращает оценки текущего ученика
+ * Параметры: ?auto=1 (автовыбор текущей четверти) или ?termId=xxx
+ */
+export async function GET(request: NextRequest) {
+  const session = await auth()
+  
+  if (!session?.user?.id) {
+    return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
+  }
+
   try {
-    const me = await getCurrentStudent()
-    if (me.status === 'unauthenticated') return NextResponse.json({ success: false, reason: 'unauthenticated' }, { status: 401 })
-    if (me.status === 'not-student') return NextResponse.json({ success: true, reason: 'not-student', terms: [], subjects: [] })
+    const { searchParams } = new URL(request.url)
+    const auto = searchParams.get('auto')
+    const termId = searchParams.get('termId')
 
-    const termId = req.nextUrl.searchParams.get('termId') || undefined
-    const studentId = me.student.id
-    const cls = me.class
+    const student = await prisma.student.findUnique({
+      where: { userId: session.user.id },
+      include: {
+        classEnrollments: {
+          where: { status: 'active' },
+          take: 1,
+          include: {
+            class: true,
+          },
+        },
+      },
+    })
 
-    const [terms, grades] = await Promise.all([
-      prisma.academicTerm.findMany({
-        where: cls ? { academicYearId: cls.academicYearId } : { grades: { some: { studentId } } },
-        orderBy: [{ startDate: 'asc' }, { orderIndex: 'asc' }],
-        select: { id: true, name: true, startDate: true, endDate: true },
-      }),
-      prisma.grade.findMany({
-        where: { studentId, ...(termId ? { academicTermId: termId } : {}) },
-        orderBy: { gradedAt: 'desc' },
-        include: { classSubject: { include: { subject: { select: { id: true, code: true, name: true } } } } },
-      }),
-    ])
+    if (!student) {
+      return NextResponse.json({ 
+        success: false, 
+        message: 'Профиль ученика не найден' 
+      }, { status: 404 })
+    }
 
-    const bySubject = new Map<string, {
-      code: string; name: unknown
-      grades: { id: string; value: string; numeric: number | null; type: string; date: Date; comment: string | null }[]
-    }>()
-    for (const g of grades) {
-      const s = g.classSubject.subject
-      if (!bySubject.has(s.id)) bySubject.set(s.id, { code: s.code, name: s.name, grades: [] })
-      bySubject.get(s.id)!.grades.push({
-        id: g.id, value: g.valueDisplay, numeric: g.numericValue == null ? null : Number(g.numericValue),
-        type: g.gradeType, date: g.gradedAt, comment: g.comment,
+    const classEnrollment = student.classEnrollments[0]
+    const className = classEnrollment?.class?.name ?? null
+
+    // Если ученик не в классе
+    if (!classEnrollment) {
+      return NextResponse.json({
+        success: true,
+        className: null,
+        terms: [],
+        currentTermId: null,
+        subjects: [],
+        reason: 'no-class' as const,
       })
     }
 
-    const subjects = [...bySubject.entries()].map(([id, s]) => {
-      const nums = s.grades.map((g) => g.numeric).filter((n): n is number => n != null)
-      const average = nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100 : null
-      return { id, ...s, average }
+    // Получаем активный учебный год
+    const activeYear = await prisma.academicYear.findFirst({
+      where: { status: 'active' },
+      include: {
+        terms: {
+          orderBy: { orderIndex: 'asc' },
+        },
+      },
     })
 
-    const today = new Date()
-    const currentTerm = terms.find((t) => t.startDate <= today && today <= t.endDate) ?? null
+    const terms = activeYear?.terms ?? []
+    const currentTermId = terms[0]?.id ?? null
+
+    // Определяем, какие оценки загружать
+    let gradeWhere: any = {
+      studentId: student.id,
+    }
+
+    if (termId) {
+      gradeWhere.academicTermId = termId
+    } else if (!auto) {
+      // Если нет auto и нет termId, загружаем все оценки за год
+      if (activeYear) {
+        gradeWhere.academicTerm = {
+          academicYearId: activeYear.id,
+        }
+      }
+    } else if (currentTermId) {
+      // auto=1: загружаем текущую четверть
+      gradeWhere.academicTermId = currentTermId
+    }
+
+    // Получаем оценки ученика
+    const grades = await prisma.grade.findMany({
+      where: gradeWhere,
+      include: {
+        classSubject: {
+          include: {
+            subject: true,
+          },
+        },
+        academicTerm: true,
+      },
+      orderBy: {
+        gradedAt: 'desc',
+      },
+    })
+
+    // Группируем по предметам
+    const subjectMap = new Map<string, {
+      id: string
+      code: string
+      name: unknown
+      grades: Array<{
+        id: string
+        value: string
+        numeric: number | null
+        type: string
+        date: string
+        comment: string | null
+      }>
+      average: number | null
+    }>()
+
+    grades.forEach(g => {
+      const subject = g.classSubject.subject
+      if (!subjectMap.has(subject.id)) {
+        subjectMap.set(subject.id, {
+          id: subject.id,
+          code: subject.code,
+          name: subject.name,
+          grades: [],
+          average: null,
+        })
+      }
+      subjectMap.get(subject.id)!.grades.push({
+        id: g.id,
+        value: g.valueDisplay,
+        numeric: g.numericValue,
+        type: g.gradeType,
+        date: g.gradedAt.toISOString(),
+        comment: g.comment,
+      })
+    })
+
+    // Вычисляем средние баллы
+    const subjects = Array.from(subjectMap.values()).map(s => {
+      const nums = s.grades.map(g => g.numeric).filter((n): n is number => n != null && n >= 2 && n <= 5)
+      s.average = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null
+      return s
+    })
+
+    // Вычисляем общую статистику
+    const allNums = grades
+      .map(g => g.numericValue)
+      .filter((n): n is number => n != null && n >= 2 && n <= 5)
+
+    const stats = {
+      totalGrades: grades.length,
+      averageGrade: 0,
+      excellentCount: 0,
+      goodCount: 0,
+      satisfactoryCount: 0,
+      unsatisfactoryCount: 0,
+    }
+
+    if (allNums.length > 0) {
+      stats.averageGrade = Math.round((allNums.reduce((a, b) => a + b, 0) / allNums.length) * 100) / 100
+      
+      allNums.forEach(n => {
+        if (n >= 4.5) stats.excellentCount++
+        else if (n >= 3.5) stats.goodCount++
+        else if (n >= 2.5) stats.satisfactoryCount++
+        else stats.unsatisfactoryCount++
+      })
+    }
 
     return NextResponse.json({
       success: true,
-      className: cls?.name ?? null,
-      terms,
-      currentTermId: currentTerm?.id ?? null,
+      className,
+      terms: terms.map(t => ({ id: t.id, name: t.name })),
+      currentTermId,
       subjects,
+      stats,
     })
   } catch (err) {
     console.error('[student/grades GET]', err)
-    return NextResponse.json({ success: false, terms: [], subjects: [] }, { status: 500 })
+    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
   }
 }

@@ -11,7 +11,10 @@ export async function POST(
     const body = await request.json()
     const { subject, grade, comment } = body
 
+    console.log('[grades/POST] Request:', { studentId, subject, grade, comment })
+
     if (!subject || !grade) {
+      console.log('[grades/POST] Missing subject or grade')
       return NextResponse.json(
         { success: false, message: 'Укажите предмет и оценку' },
         { status: 400 }
@@ -24,6 +27,7 @@ export async function POST(
     })
 
     if (!subjectRecord) {
+      console.log('[grades/POST] Creating new subject:', subject)
       subjectRecord = await prisma.subject.create({
         data: {
           name: subject,
@@ -31,6 +35,8 @@ export async function POST(
         },
       })
     }
+
+    console.log('[grades/POST] Subject found/created:', subjectRecord.id)
 
     // Получаем класс ученика
     const student = await prisma.student.findUnique({
@@ -43,7 +49,10 @@ export async function POST(
       },
     })
 
+    console.log('[grades/POST] Student:', student?.id, 'Class enrollments:', student?.classEnrollments.length)
+
     if (!student || !student.classEnrollments[0]) {
+      console.log('[grades/POST] Student not found or not in class')
       return NextResponse.json(
         { success: false, message: 'Ученик не найден или не назначен в класс' },
         { status: 404 }
@@ -51,6 +60,7 @@ export async function POST(
     }
 
     const classId = student.classEnrollments[0].classId
+    console.log('[grades/POST] Class ID:', classId)
 
     // Находим или создаем ClassSubject
     let classSubject = await prisma.classSubject.findFirst({
@@ -61,17 +71,28 @@ export async function POST(
     })
 
     if (!classSubject) {
+      console.log('[grades/POST] ClassSubject not found, looking for teacher...')
       // Нужен учитель - берем первого доступного сотрудника
       let teacher = await prisma.employee.findFirst({
         where: { isTeacher: true }
       })
+      
       if (!teacher) {
-        return NextResponse.json(
-          { success: false, message: 'Не найден учитель для назначения предмета' },
-          { status: 400 }
-        )
+        console.log('[grades/POST] No teacher found, creating default admin teacher...')
+        // Создадим дефолтного учителя-админа, если его нет
+        teacher = await prisma.employee.create({
+          data: {
+            firstName: 'Администратор',
+            lastName: 'Системы',
+            email: 'admin@bilimjolu.kg',
+            employeeCode: 'SYS001',
+            isTeacher: true,
+            isActive: true,
+          }
+        })
       }
 
+      console.log('[grades/POST] Creating ClassSubject with teacher:', teacher.id)
       classSubject = await prisma.classSubject.create({
         data: {
           classId,
@@ -81,6 +102,8 @@ export async function POST(
       })
     }
 
+    console.log('[grades/POST] ClassSubject:', classSubject.id)
+
     // Находим текущий учебный период
     let term = await prisma.academicTerm.findFirst({
       where: {
@@ -89,16 +112,25 @@ export async function POST(
     })
 
     if (!term) {
+      console.log('[grades/POST] No active term, looking for active year...')
       // Создаем дефолтный период
-      const year = await prisma.academicYear.findFirst({
+      let year = await prisma.academicYear.findFirst({
         where: { status: 'active' },
       })
+      
       if (!year) {
-        return NextResponse.json(
-          { success: false, message: 'Не найден активный учебный год' },
-          { status: 400 }
-        )
+        console.log('[grades/POST] No active year, creating one...')
+        year = await prisma.academicYear.create({
+          data: {
+            name: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+            startDate: new Date(new Date().getFullYear(), 8, 1), // 1 сентября
+            endDate: new Date(new Date().getFullYear() + 1, 5, 31), // 31 мая
+            status: 'active',
+          },
+        })
       }
+      
+      console.log('[grades/POST] Creating term for year:', year.id)
       term = await prisma.academicTerm.create({
         data: {
           academicYearId: year.id,
@@ -109,6 +141,8 @@ export async function POST(
         },
       })
     }
+
+    console.log('[grades/POST] Term:', term.id)
 
     // Определяем числовое значение оценки
     let numericValue: number | null = null
@@ -121,6 +155,8 @@ export async function POST(
       const parsed = parseFloat(grade)
       if (!isNaN(parsed)) numericValue = parsed
     }
+
+    console.log('[grades/POST] Numeric value:', numericValue)
 
     // Создаем оценку
     const newGrade = await prisma.grade.create({
@@ -137,15 +173,17 @@ export async function POST(
       },
     })
 
+    console.log('[grades/POST] Grade created:', newGrade.id)
+
     return NextResponse.json({
       success: true,
       message: 'Оценка добавлена',
       grade: newGrade,
     })
   } catch (error) {
-    console.error('Error adding grade:', error)
+    console.error('[grades/POST] Error:', error)
     return NextResponse.json(
-      { success: false, message: 'Ошибка добавления оценки' },
+      { success: false, message: `Ошибка добавления оценки: ${error instanceof Error ? error.message : 'Unknown error'}` },
       { status: 500 }
     )
   }
