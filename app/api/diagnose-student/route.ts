@@ -75,18 +75,29 @@ export async function GET() {
     })
 
     // Проверяем классы
-    const classes = await prisma.class.findMany({
+    const classesRaw = await prisma.class.findMany({
       select: {
         id: true,
         name: true,
         gradeLevel: true,
-        _count: {
-          select: {
-            students: true,
-          },
-        },
       },
     })
+
+    // Подсчитываем студентов для каждого класса отдельно
+    const classes = await Promise.all(
+      classesRaw.map(async (c) => {
+        const enrollmentCount = await prisma.classEnrollment.count({
+          where: { 
+            classId: c.id,
+            status: 'active'
+          },
+        })
+        return {
+          ...c,
+          studentCount: enrollmentCount,
+        }
+      })
+    )
 
     return NextResponse.json({
       success: true,
@@ -152,7 +163,7 @@ export async function GET() {
             id: c.id,
             name: c.name,
             gradeLevel: c.gradeLevel,
-            studentCount: c._count.students,
+            studentCount: c.studentCount,
           })),
         },
       },

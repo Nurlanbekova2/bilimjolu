@@ -15,7 +15,11 @@ export async function GET(request: NextRequest) {
   
   if (!session?.user?.id) {
     console.log('[student/grades] No session, returning 401')
-    return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
+    return NextResponse.json({ 
+      success: false, 
+      message: 'Не авторизован',
+      reason: 'unauthenticated' 
+    }, { status: 401 })
   }
 
   try {
@@ -49,7 +53,8 @@ export async function GET(request: NextRequest) {
       console.log('[student/grades] Student not found for user:', session.user.id)
       return NextResponse.json({ 
         success: false, 
-        message: 'Профиль ученика не найден' 
+        message: 'Профиль ученика не найден',
+        reason: 'not-student'
       }, { status: 404 })
     }
 
@@ -96,17 +101,16 @@ export async function GET(request: NextRequest) {
 
     if (termId) {
       gradeWhere.academicTermId = termId
-    } else if (!auto) {
+    } else if (!auto && activeYear) {
       // Если нет auto и нет termId, загружаем все оценки за год
-      if (activeYear) {
-        gradeWhere.academicTerm = {
-          academicYearId: activeYear.id,
-        }
+      gradeWhere.academicTerm = {
+        academicYearId: activeYear.id,
       }
     } else if (currentTermId) {
       // auto=1: загружаем текущую четверть
       gradeWhere.academicTermId = currentTermId
     }
+    // Если нет термина и года, загружаем все оценки студента
 
     // Получаем оценки ученика
     const grades = await prisma.grade.findMany({
@@ -226,9 +230,14 @@ export async function GET(request: NextRequest) {
       currentTermId,
       subjects,
       stats,
+      reason: null,
     })
   } catch (err) {
     console.error('[student/grades] === ERROR ===', err)
-    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
+    return NextResponse.json({ 
+      success: false, 
+      message: 'Ошибка сервера',
+      reason: 'error'
+    }, { status: 500 })
   }
 }
