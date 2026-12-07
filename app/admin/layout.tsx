@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -8,14 +8,17 @@ import {
   Briefcase, Building2, BookMarked, CalendarDays, Clock,
   ClipboardList, BarChart3, FileText, FlaskConical, BookCopy,
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
-
-// Allow blocking route for usePathname
-export const instant = false
   Newspaper, CalendarClock, MessageSquare, PieChart, FileBarChart2,
   ShieldCheck, Settings, ScrollText, LogOut, ChevronDown,
   ChevronRight, Bell, Menu, X, Search, Library, Trophy,
 } from 'lucide-react'
 import { Avatar } from '@/app/components/dashboard/Avatar'
+
+// Wrapper component for pathname
+function PathnameWrapper({ children }: { children: (pathname: string) => React.ReactNode }) {
+  const pathname = usePathname()
+  return <>{children(pathname)}</>
+}
 
 // ─── Menu structure ────────────────────────────────────────────────────────────
 const MENU = [
@@ -91,9 +94,8 @@ const MENU = [
 ]
 
 // ─── Sidebar ───────────────────────────────────────────────────────────────────
-function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const pathname = usePathname()
-  const router   = useRouter()
+function Sidebar({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+  const router = useRouter()
   const [collapsed, setCollapsed] = useState<string[]>([])
 
   function toggle(section: string) {
@@ -255,26 +257,33 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
 // ─── Layout ────────────────────────────────────────────────────────────────────
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const pathname = usePathname()
-
-  // Страницы входа и верификации — без сайдбара
-  const isAuthPage = pathname === '/admin/login' || pathname === '/admin/verify'
-
-  if (isAuthPage) {
-    return <>{children}</>
-  }
 
   return (
-    <div className="flex h-screen bg-[#F7F8FC] overflow-hidden">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div></div>}>
+      <PathnameWrapper>
+        {(pathname) => {
+          // Страницы входа и верификации — без сайдбара
+          const isAuthPage = pathname === '/admin/login' || pathname === '/admin/verify'
 
-      {/* Main area offset by sidebar width on large screens */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-w-0">
-        <TopHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-6">
-          {children}
-        </main>
-      </div>
-    </div>
+          if (isAuthPage) {
+            return <>{children}</>
+          }
+
+          return (
+            <div className="flex h-screen bg-[#F7F8FC] overflow-hidden">
+              <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} pathname={pathname} />
+
+              {/* Main area offset by sidebar width on large screens */}
+              <div className="flex-1 flex flex-col lg:ml-64 min-w-0">
+                <TopHeader onMenuClick={() => setSidebarOpen(true)} />
+                <main className="flex-1 overflow-y-auto p-6">
+                  {children}
+                </main>
+              </div>
+            </div>
+          )
+        }}
+      </PathnameWrapper>
+    </Suspense>
   )
 }
