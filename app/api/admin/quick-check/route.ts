@@ -14,7 +14,7 @@ export async function GET() {
       classSubjects: await prisma.classSubject.count(),
     }
 
-    const issues = []
+    const issues: string[] = []
 
     if (counts.students === 0) {
       issues.push('Нет учеников - создайте учеников в /admin/students')
