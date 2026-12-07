@@ -22,16 +22,19 @@ export async function POST(
     }
 
     // Находим или создаем предмет
+    // Поле name - это JSON, поэтому ищем по code
+    const subjectCode = subject.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')
+    
     let subjectRecord = await prisma.subject.findFirst({
-      where: { name: subject },
+      where: { code: subjectCode },
     })
 
     if (!subjectRecord) {
       console.log('[grades/POST] Creating new subject:', subject)
       subjectRecord = await prisma.subject.create({
         data: {
-          name: subject,
-          code: subject.toLowerCase().replace(/\s+/g, '_'),
+          name: { ru: subject, kg: subject, en: subject }, // JSON для мультиязычности
+          code: subjectCode,
         },
       })
     }
