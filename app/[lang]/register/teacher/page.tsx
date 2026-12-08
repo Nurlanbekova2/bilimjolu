@@ -3,7 +3,7 @@ import { hasLocale } from '@/app/i18n/config'
 import { notFound } from 'next/navigation'
 
 // This page only redirects, so navigating to it is allowed to block.
-export const instant = false
+// export const instant = false  // Отключено из-за конфликта
 
 export default async function LocalizedTeacherRegisterPage({
   params,

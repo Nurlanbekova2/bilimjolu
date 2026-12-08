@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentStudent } from '@/lib/student'
 
+export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
   try {
     const result = await getCurrentStudent()

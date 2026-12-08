@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { toLocalizedText, isBadgeIcon, isHexColor } from '@/lib/content'
 
+export const dynamic = 'force-dynamic'
 function parseBadge(b: Record<string, unknown>) {
   return {
     name: toLocalizedText(b.name),

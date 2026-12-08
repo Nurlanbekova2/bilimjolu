@@ -57,7 +57,7 @@ const registrationPaths: Record<Role, string> = {
   teacher: '/register/teacher',
 }
 
-export const instant = false
+// export const instant = false  // Отключено из-за конфликта
 
 export function generateStaticParams() {
   return Object.keys(roleIndexes).map(role => ({ role }))

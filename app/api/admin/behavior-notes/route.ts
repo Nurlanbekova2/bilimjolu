@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
 // TODO: Заменить на реальную функцию получения текущего пользователя из сессии
 async function getCurrentUserId(): Promise<string> {
   // Временная заглушка - в реальном проекте здесь должна быть проверка JWT токена или сессии

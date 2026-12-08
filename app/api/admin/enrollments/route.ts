@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { todayDate } from '@/lib/content'
 
+export const dynamic = 'force-dynamic'
 /** POST { studentId, classId | null } — прикрепить ученика к классу (или открепить) */
 export async function POST(req: NextRequest) {
   try {

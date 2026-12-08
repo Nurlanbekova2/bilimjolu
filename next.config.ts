@@ -5,12 +5,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
+  // cacheComponents: true,  // Отключено из-за конфликта с dynamic routes
   // Dev-only "N" indicator: keep it away from the sidebar's logout button (bottom-left)
   devIndicators: {
     position: 'bottom-right',
   },
-  partialPrefetching: true,
+  // partialPrefetching: true,  // Требует cacheComponents
   turbopack: {
     rules: {
       "*.css": {

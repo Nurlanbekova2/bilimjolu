@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 
+export const dynamic = 'force-dynamic'
 const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
   student: { ru: 'Ученик',    kg: 'Окуучу',    en: 'Student' },
   teacher: { ru: 'Учитель',   kg: 'Мугалим',   en: 'Teacher' },

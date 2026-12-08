@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { pickText, safeUrl } from '@/lib/content'
 
+export const dynamic = 'force-dynamic'
 function parseBook(b: Record<string, unknown>) {
   const int = (v: unknown) => {
     const n = Number(v)

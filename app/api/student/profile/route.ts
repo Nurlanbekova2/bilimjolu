@@ -2,6 +2,7 @@ import { NextResponse, NextRequest } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
 /**
  * GET /api/student/profile
  * Returns the current user's student record (grade, studentCode, name, xp).

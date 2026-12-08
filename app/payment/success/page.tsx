@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CheckCircle2, GraduationCap, ArrowRight } from 'lucide-react'
 
-export const instant = false
+// export const instant = false  // Отключено из-за конфликта с динамическими маршрутами
 
 interface PageProps {
   searchParams: Promise<{ invoiceId?: string }>

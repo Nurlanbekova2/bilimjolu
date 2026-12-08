@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { handleTelegramCommand } from '@/lib/telegram-bot'
 
+export const dynamic = 'force-dynamic'
 /**
  * Telegram Webhook Endpoint
  * Принимает обновления от Telegram Bot API

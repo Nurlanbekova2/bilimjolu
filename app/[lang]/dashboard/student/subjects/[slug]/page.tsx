@@ -9,7 +9,7 @@ import { SubjectHero } from '@/app/components/dashboard/SubjectHero'
 import { SubjectContent, type SubjectContentData } from '@/app/components/dashboard/SubjectContent'
 import { ArrowLeft } from 'lucide-react'
 
-export const instant = false
+// export const instant = false  // Отключено из-за конфликта
 
 /* ── Locale copy ───────────────────────────────────────────────────────── */
 const COPY: Record<Locale, {

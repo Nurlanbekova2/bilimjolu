@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { createAdminToken, verifyOtpToken, COOKIE_NAME, OTP_COOKIE_NAME } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
 
 export async function POST(request: NextRequest) {

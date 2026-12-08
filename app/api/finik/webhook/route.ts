@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFinikWebhook, isTimestampValid, FinikWebhookData } from '@/lib/finik';
 import { prisma } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic'
 /**
  * POST /api/finik/webhook
  * Вызывается Finik после завершения платежа.

@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { hasLocale, type Locale } from '@/app/i18n/config'
 
+export const dynamic = 'force-dynamic'
 type ChatMessage = {
   role: 'user' | 'assistant'
   content: string

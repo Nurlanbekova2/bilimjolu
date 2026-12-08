@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { pickText, timeToDate, dateToTime, todayDate } from '@/lib/content'
 
+export const dynamic = 'force-dynamic'
 /**
  * Недельное расписание класса (ScheduleTemplate).
  * GET ?classId=  → уроки класса по дням недели (1 = Пн … 7 = Вс)

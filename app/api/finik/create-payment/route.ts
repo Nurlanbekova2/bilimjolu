@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createFinikPayment } from '@/lib/finik';
 
+export const dynamic = 'force-dynamic'
 const FIXED_AMOUNT = 5; // сом — фиксированная цена
 
 /**

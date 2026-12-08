@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { uploadFile, validateFile } from '@/lib/storage/file-upload';
 import { auth } from '@/auth';
 
+export const dynamic = 'force-dynamic'
 // export const runtime = 'nodejs'; // Удалено из-за конфликта с cacheComponents
 export const maxDuration = 60; // 60 секунд для больших файлов
 
