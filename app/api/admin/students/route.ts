@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
         birthDate: true,
         admissionDate: true,
         notes: true,
+        experiencePoints: true, // XP из отдельного поля
         createdAt: true,
         classEnrollments: {
           where: { status: 'active' },
@@ -73,7 +74,7 @@ export async function GET(req: NextRequest) {
         studentEmail: (extra.studentEmail as string) ?? '',
         class: s.classEnrollments[0]?.class ?? null,
         className: s.classEnrollments[0]?.class?.name || '',
-        xp: (extra.xp as number) ?? 0,
+        xp: s.experiencePoints ?? 0, // XP из поля experiencePoints
         createdAt: s.createdAt,
       }
     }).filter(Boolean)

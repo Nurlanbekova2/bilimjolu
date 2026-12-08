@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
+
+/**
+ * @deprecated Используйте /api/admin/students/[id]/xp вместо этого
+ * Оставлено для обратной совместимости
+ */
 export async function POST(req: NextRequest) {
   try {
     const { studentId, xpAmount, reason } = await req.json()
@@ -13,10 +18,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    const amountNum = parseInt(xpAmount)
+
     // Get student
     const student = await prisma.student.findUnique({
       where: { id: studentId },
-      select: { notes: true }
+      select: { id: true, experiencePoints: true }
     })
 
     if (!student) {
@@ -26,45 +33,21 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Parse existing notes
-    let notes: any = {}
-    try {
-      notes = JSON.parse(student.notes || '{}')
-    } catch {}
-
-    // Update XP
-    const currentXP = notes.xp || 0
-    const newXP = Math.max(0, currentXP + xpAmount) // Не может быть меньше 0
-    notes.xp = newXP
-
-    // Log XP history
-    if (!notes.xpHistory) {
-      notes.xpHistory = []
-    }
-
-    notes.xpHistory.push({
-      date: new Date().toISOString(),
-      amount: xpAmount,
-      reason,
-      from: 'admin',
-      previousXP: currentXP,
-      newXP
-    })
-
-    // Keep only last 50 history entries
-    if (notes.xpHistory.length > 50) {
-      notes.xpHistory = notes.xpHistory.slice(-50)
-    }
+    // Update XP in experiencePoints field
+    const currentXP = student.experiencePoints
+    const newXP = Math.max(0, currentXP + amountNum) // Не может быть меньше 0
 
     // Update student
     await prisma.student.update({
       where: { id: studentId },
-      data: { notes: JSON.stringify(notes) }
+      data: { experiencePoints: newXP }
     })
 
     return NextResponse.json({ 
       success: true,
-      xp: newXP
+      xp: newXP,
+      level: Math.floor(newXP / 100) + 1,
+      change: amountNum,
     })
   } catch (err) {
     console.error('[admin/update-xp POST]', err)

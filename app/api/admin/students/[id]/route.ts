@@ -11,7 +11,16 @@ export async function GET(
 
     const student = await prisma.student.findUnique({
       where: { id: studentId },
-      include: {
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        studentCode: true,
+        birthDate: true,
+        gender: true,
+        address: true,
+        notes: true,
+        experiencePoints: true,
         user: {
           select: {
             email: true,
@@ -85,13 +94,8 @@ export async function GET(
 
     const currentClass = student.classEnrollments[0]?.class
 
-    // Parse notes to get XP and level
-    let extra: Record<string, unknown> = {}
-    try { 
-      extra = JSON.parse(student.notes ?? '{}') 
-    } catch { 
-      /* ignore parse errors */ 
-    }
+    // Вычисляем уровень из XP (каждые 100 XP = 1 уровень)
+    const level = Math.floor(student.experiencePoints / 100) + 1
 
     const formattedStudent = {
       id: student.id,
@@ -104,8 +108,8 @@ export async function GET(
       phone: null, // phone field doesn't exist in schema
       address: student.address,
       class: currentClass || null,
-      xp: typeof extra.xp === 'number' ? extra.xp : 0,
-      level: typeof extra.level === 'number' ? extra.level : 1,
+      xp: student.experiencePoints ?? 0,
+      level: level,
       badges: student.badges.map(sb => ({
         id: sb.id,
         name: typeof sb.badge.name === 'object' && sb.badge.name !== null
