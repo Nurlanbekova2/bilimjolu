@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -29,7 +31,7 @@ export async function POST(
     // Получаем текущие данные ученика
     const student = await prisma.student.findUnique({
       where: { id: studentId },
-      select: { id: true, notes: true }
+      select: { id: true, experiencePoints: true, firstName: true, lastName: true }
     })
 
     if (!student) {
@@ -39,36 +41,25 @@ export async function POST(
       )
     }
 
-    // Парсим notes - там хранятся xp и level
-    let extra: Record<string, unknown> = {}
-    try { 
-      extra = JSON.parse(student.notes ?? '{}') 
-    } catch { 
-      /* ignore parse errors */ 
-    }
-
-    // Получаем текущий XP
-    const currentXP = typeof extra.xp === 'number' ? extra.xp : 0
+    // Вычисляем новый XP
+    const currentXP = student.experiencePoints
     const newXP = Math.max(0, currentXP + amountNum) // XP не может быть отрицательным
 
     // Вычисляем новый уровень (каждые 100 XP = 1 уровень)
     const newLevel = Math.floor(newXP / 100) + 1
 
-    // Обновляем данные в notes
-    extra.xp = newXP
-    extra.level = newLevel
-
-    // Сохраняем обратно в notes
+    // Обновляем XP в базе данных
     await prisma.student.update({
       where: { id: studentId },
-      data: { notes: JSON.stringify(extra) }
+      data: { experiencePoints: newXP }
     })
 
     return NextResponse.json({
       success: true,
-      message: `XP ${amountNum > 0 ? 'добавлено' : 'снято'}`,
+      message: `XP ${amountNum > 0 ? 'добавлено' : 'снято'}: ${student.firstName} ${student.lastName}`,
       xp: newXP,
       level: newLevel,
+      change: amountNum,
     })
   } catch (error) {
     console.error('Error updating XP:', error)

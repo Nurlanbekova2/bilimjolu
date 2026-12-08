@@ -220,6 +220,7 @@ model Student {
   graduationOrExitDate DateTime? @map("graduation_or_exit_date") @db.Date
   status               String    @default("active") @db.VarChar(32)
   notes                String?
+  experiencePoints     Int       @default(0) @map("experience_points") // XP для геймификации
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 

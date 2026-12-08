@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
         lastName: true,
         studentCode: true,
         notes: true,
+        experiencePoints: true,  // ✅ Добавляем XP
         user: {
           select: {
             email: true,
@@ -221,6 +222,7 @@ export async function GET(request: NextRequest) {
           email: studentEmail,
           className: currentClass?.name || 'Не назначен',
           gradeLevel: currentClass?.gradeLevel || null,
+          experiencePoints: fullStudent.experiencePoints,  // ✅ Добавляем XP в ответ
         },
         badges: fullStudent.badges.map((sb) => ({
           id: sb.id,

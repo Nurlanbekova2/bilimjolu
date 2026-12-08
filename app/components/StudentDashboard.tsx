@@ -392,15 +392,8 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   const [dashboardData, setDashboardData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
-  /* Load XP and user profile from localStorage */
+  /* Load XP and user profile from localStorage and API */
   useEffect(() => {
-    const saved = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
-    setXp(saved)
-    const avatar = localStorage.getItem('bilim_avatar')
-    const name   = localStorage.getItem('bilim_name')
-    if (avatar) setUserAvatar(avatar)
-    if (name)   setUserName(name)
-
     // Fetch dashboard data from API
     async function fetchDashboard() {
       try {
@@ -410,20 +403,15 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         if (json.success && json.data?.student) {
           setDashboardData(json.data)
           
-          // Обновляем localStorage с реальными данными из API
+          // Обновляем данные из API
           const student = json.data.student
           if (student.name) {
-            localStorage.setItem('bilim_name', student.name)
             setUserName(student.name)
           }
-          if (student.email) {
-            localStorage.setItem('bilim_email', student.email)
-          }
-          if (student.className) {
-            localStorage.setItem('bilim_class', student.className)
-          }
-          if (student.studentCode) {
-            localStorage.setItem('bilim_student_id', student.studentCode)
+          
+          // ✅ Используем XP из базы данных, а не localStorage
+          if (typeof student.experiencePoints === 'number') {
+            setXp(student.experiencePoints)
           }
         }
       } catch (error) {
@@ -432,7 +420,12 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         setLoading(false)
       }
     }
+
     fetchDashboard()
+    
+    // Загружаем аватар из localStorage (пока что)
+    const avatar = localStorage.getItem('bilim_avatar')
+    if (avatar) setUserAvatar(avatar)
   }, [])
 
   const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [

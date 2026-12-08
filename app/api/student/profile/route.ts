@@ -28,6 +28,7 @@ export async function GET() {
         middleName: true,
         studentCode: true,
         notes: true,
+        experiencePoints: true,  // ✅ Используем новое поле
         photoFileId: true,
         photo: {
           select: {
@@ -61,7 +62,7 @@ export async function GET() {
       name: `${student.firstName} ${student.lastName}${student.middleName ? ' ' + student.middleName : ''}`,
       firstName: student.firstName,
       lastName: student.lastName,
-      xp: (extra.xp as number) ?? 0,
+      xp: student.experiencePoints,  // ✅ Возвращаем XP из базы
       avatar: student.photo?.storageKey ?? null,
     })
   } catch (err) {
@@ -72,7 +73,7 @@ export async function GET() {
 
 /**
  * PATCH /api/student/profile
- * Updates student XP in the notes field
+ * Updates student XP in the experiencePoints field
  */
 export async function PATCH(req: NextRequest) {
   const session = await auth()
@@ -86,29 +87,22 @@ export async function PATCH(req: NextRequest) {
 
     const student = await prisma.student.findUnique({
       where: { userId: session.user.id },
-      select: { id: true, notes: true }
+      select: { id: true, experiencePoints: true }
     })
 
     if (!student) {
       return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 404 })
     }
 
-    // Parse existing notes
-    let extra: Record<string, unknown> = {}
-    try { extra = JSON.parse(student.notes ?? '{}') } catch { /* ignore */ }
-
-    // Update XP
+    // Update XP in database
     if (typeof xp === 'number') {
-      extra.xp = xp
+      await prisma.student.update({
+        where: { id: student.id },
+        data: { experiencePoints: xp }
+      })
     }
 
-    // Save back to notes
-    await prisma.student.update({
-      where: { id: student.id },
-      data: { notes: JSON.stringify(extra) }
-    })
-
-    return NextResponse.json({ success: true, xp: extra.xp })
+    return NextResponse.json({ success: true, xp })
   } catch (err) {
     console.error('[student/profile PATCH]', err)
     return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })

@@ -861,7 +861,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
           const data = await res.json()
           if (data.success) {
             setUserName(data.name || 'Ученик')
-            setXp(data.xp || 0)
+            setXp(data.xp || 0)  // ✅ XP теперь приходит из experiencePoints в базе
             setUserAvatar(data.avatar)
           }
         } else {
