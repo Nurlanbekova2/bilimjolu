@@ -7,7 +7,6 @@ export async function GET() {
       totalStudents,
       totalTeachers,
       totalEmployees,
-      totalParents,
       totalClasses,
       totalSubjects,
       currentYear,
@@ -21,7 +20,6 @@ export async function GET() {
       prisma.student.count({ where: { status: 'active' } }),
       prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
       prisma.employee.count({ where: { status: 'active' } }),
-      prisma.parent.count(),
       prisma.class.count(),
       prisma.subject.count({ where: { isActive: true } }),
       prisma.academicYear.findFirst({ where: { isCurrent: true } }),
@@ -86,7 +84,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       stats: {
-        participants: { students: totalStudents, teachers: totalTeachers, employees: totalEmployees, parents: totalParents },
+        participants: { students: totalStudents, teachers: totalTeachers, employees: totalEmployees },
         academic: { classes: totalClasses, subjects: totalSubjects, currentYear: currentYear?.name ?? 'Не задан' },
         finance: { revenueTotal },
         attendance: attendanceMap,

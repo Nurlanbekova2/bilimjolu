@@ -618,3 +618,5 @@ export function SubjectCard({
     </Link>
   )
 }
+
+export default SubjectCard

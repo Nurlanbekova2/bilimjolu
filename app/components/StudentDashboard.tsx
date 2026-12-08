@@ -859,6 +859,7 @@ export default function StudentDashboard({ lang }: DashboardProps) {
       )}
     </div>
   )
+  }
 
   /* ── Progress view: grades and performance ─────────────────────────────── */
   const ProgressView = () => {
