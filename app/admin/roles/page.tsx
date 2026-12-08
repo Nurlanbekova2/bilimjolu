@@ -19,7 +19,6 @@ export default function RolesPage() {
     admin:    { bg: '#FEF2F2', color: '#dc2626' },
     teacher:  { bg: '#EFF6FF', color: '#2563eb' },
     student:  { bg: '#F1F5F9', color: '#334155' },
-    parent:   { bg: '#FDF2F8', color: '#db2777' },
     guest:    { bg: '#F7F8FC', color: '#94a3b8' },
   }
 
@@ -69,7 +68,6 @@ export default function RolesPage() {
               {[
                 { code: 'student', label: '👦 Ученик',     desc: 'Просмотр расписания, оценок, материалов. Сдача заданий.' },
                 { code: 'teacher', label: '👩‍🏫 Учитель',    desc: 'Выставление оценок, создание заданий и материалов, отметка посещаемости.' },
-                { code: 'parent',  label: '👨‍👩‍👦 Родитель',  desc: 'Просмотр успеваемости и посещаемости ребёнка. Оплата.' },
                 { code: 'guest',   label: '👤 Гость',      desc: 'Только просмотр публичной информации о школе.' },
               ].map(({ code, label, desc }) => (
                 <div key={code} className="flex items-start gap-3 p-3 rounded-xl bg-[#F7F8FC]">

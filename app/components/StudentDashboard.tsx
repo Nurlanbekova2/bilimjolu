@@ -400,8 +400,17 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         setLoading(true)
         const res = await fetch('/api/student/dashboard')
         const json = await res.json()
+        
+        console.log('[StudentDashboard] API Response:', json)
+        
         if (json.success && json.data?.student) {
           setDashboardData(json.data)
+          
+          console.log('[StudentDashboard] Loaded data:', {
+            badges: json.data.badges?.length || 0,
+            grades: json.data.grades?.recent?.length || 0,
+            xp: json.data.student.experiencePoints,
+          })
           
           // Обновляем данные из API
           const student = json.data.student
@@ -644,11 +653,94 @@ export default function StudentDashboard({ lang }: DashboardProps) {
             style={{ background:'linear-gradient(135deg,rgba(255,255,255,0.09) 0%,transparent 60%)' }}/>
         </Link>
       </div>
+
+      {/* Recent Badges Section */}
+      {!loading && dashboardData?.badges && dashboardData.badges.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-6 rounded-full" style={{ background: 'linear-gradient(to bottom,#f59e0b,#d97706)' }}/>
+              <h2 className="text-base font-black db-text">
+                {lang === 'kg' ? 'Менин жетишкендиктерим' : lang === 'en' ? 'My Achievements' : 'Мои достижения'}
+              </h2>
+            </div>
+            <button onClick={() => setActive('achievements')}
+              className="text-xs font-bold flex items-center gap-1"
+              style={{ color: '#475569' }}>
+              {lang === 'kg' ? 'Баарын көрүү' : lang === 'en' ? 'View all' : 'Смотреть все'} <ChevronRight className="w-3.5 h-3.5"/>
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {dashboardData.badges.slice(0, 4).map((badge: any) => (
+              <div key={badge.id} className="db-card flex flex-col items-center text-center p-4"
+                title={pickText(badge.description, lang) || badge.note || undefined}>
+                <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-2"
+                  style={{ background: badge.color || '#3b82f6' }}>
+                  <BadgeIcon icon={badge.icon} className="w-7 h-7 text-white" />
+                </div>
+                <div className="text-xs font-black db-text">{pickText(badge.name, lang)}</div>
+                {badge.note && (
+                  <div className="text-[10px] db-muted mt-1 line-clamp-2">{badge.note}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Grades Section */}
+      {!loading && dashboardData?.grades?.recent && dashboardData.grades.recent.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-6 rounded-full" style={{ background: 'linear-gradient(to bottom,#3b82f6,#2563eb)' }}/>
+              <h2 className="text-base font-black db-text">
+                {lang === 'kg' ? 'Акыркы баалар' : lang === 'en' ? 'Recent Grades' : 'Последние оценки'}
+              </h2>
+            </div>
+            <button onClick={() => setActive('progress')}
+              className="text-xs font-bold flex items-center gap-1"
+              style={{ color: '#475569' }}>
+              {lang === 'kg' ? 'Баарын көрүү' : lang === 'en' ? 'View all' : 'Смотреть все'} <ChevronRight className="w-3.5 h-3.5"/>
+            </button>
+          </div>
+          <div className="space-y-2">
+            {dashboardData.grades.recent.slice(0, 3).map((grade: any) => (
+              <div key={grade.id} className="db-card">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <div className="text-sm font-bold db-text">{grade.subject}</div>
+                    <div className="text-xs db-muted mt-0.5">
+                      {grade.term} • {new Date(grade.gradedAt).toLocaleDateString(lang === 'kg' ? 'ky-KG' : lang === 'en' ? 'en-US' : 'ru-RU')}
+                    </div>
+                  </div>
+                  <div className="flex-shrink-0 ml-4">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center font-black text-base"
+                      style={{ 
+                        background: grade.numericValue >= 4 ? 'rgba(16,185,129,0.15)' : grade.numericValue >= 3 ? 'rgba(251,191,36,0.15)' : 'rgba(239,68,68,0.15)',
+                        color: grade.numericValue >= 4 ? '#10b981' : grade.numericValue >= 3 ? '#fbbf24' : '#ef4444'
+                      }}>
+                      {grade.value}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 
   /* ── Achievements view ─────────────────────────────────────────────────── */
-  const AchievementsView = () => (
+  const AchievementsView = () => {
+    console.log('[AchievementsView] Rendering with data:', {
+      loading,
+      badgesCount: dashboardData?.badges?.length || 0,
+      badges: dashboardData?.badges,
+    })
+    
+    return (
     <div className="space-y-5">
       <h2 className="text-xl font-black db-text">{t.nav.achievements}</h2>
 
@@ -699,6 +791,9 @@ export default function StudentDashboard({ lang }: DashboardProps) {
                     <CheckCircle className="w-3 h-3"/>
                     {lang === 'kg' ? 'Алынды' : lang === 'en' ? 'Earned' : 'Получено'}
                   </div>
+                  {badge.note && (
+                    <div className="text-[10px] db-muted mt-1 italic">{badge.note}</div>
+                  )}
                 </div>
               </div>
             ))}
@@ -766,7 +861,14 @@ export default function StudentDashboard({ lang }: DashboardProps) {
   )
 
   /* ── Progress view: grades and performance ─────────────────────────────── */
-  const ProgressView = () => (
+  const ProgressView = () => {
+    console.log('[ProgressView] Rendering with data:', {
+      loading,
+      gradesCount: dashboardData?.grades?.recent?.length || 0,
+      grades: dashboardData?.grades,
+    })
+    
+    return (
     <div className="space-y-5">
       <h2 className="text-xl font-black db-text">{t.nav.progress}</h2>
 
@@ -835,10 +937,24 @@ export default function StudentDashboard({ lang }: DashboardProps) {
               </div>
             </div>
           )}
+          
+          {/* No grades message */}
+          {(!dashboardData.grades?.recent || dashboardData.grades.recent.length === 0) && (
+            <div className="db-card text-center py-12">
+              <div className="text-4xl mb-4">📝</div>
+              <div className="text-sm font-bold db-text mb-2">
+                {lang === 'kg' ? 'Баалар азырынча жок' : lang === 'en' ? 'No grades yet' : 'Оценок пока нет'}
+              </div>
+              <div className="text-xs db-muted">
+                {lang === 'kg' ? 'Мугалим баа койгондо көрүнөт' : lang === 'en' ? 'Grades will appear when teachers assign them' : 'Оценки появятся, когда учителя их выставят'}
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
-  )
+    )
+  }
 
   /* ── Profile view ──────────────────────────────────────────────────────── */
   const ProfileView = () => {

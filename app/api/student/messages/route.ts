@@ -7,19 +7,17 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   try {
     const session = await auth()
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Not authenticated' },
         { status: 401 }
       )
     }
 
-    // Find student by email in notes JSON field
-    const student = await prisma.student.findFirst({
-      where: { 
-        notes: { contains: `"studentEmail":${JSON.stringify(session.user.email)}` }
-      },
-      select: { notes: true }
+    // Find student by userId from session
+    const student = await prisma.student.findUnique({
+      where: { userId: session.user.id },
+      select: { id: true, notes: true }
     })
 
     if (!student) {
@@ -34,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     const messages = (notes.messages || []).map((m: any) => ({
       id: m.id,
-      subject: m.subject,
+      subject: m.title || m.subject || 'Сообщение',
       content: m.content,
       sentAt: m.sentAt,
       isRead: m.read || false,
@@ -55,7 +53,7 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const session = await auth()
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Not authenticated' },
         { status: 401 }
@@ -64,11 +62,9 @@ export async function PATCH(req: NextRequest) {
 
     const { messageId } = await req.json()
 
-    // Find student by email in notes JSON field
-    const student = await prisma.student.findFirst({
-      where: {
-        notes: { contains: `"studentEmail":${JSON.stringify(session.user.email)}` }
-      },
+    // Find student by userId
+    const student = await prisma.student.findUnique({
+      where: { userId: session.user.id },
       select: { id: true, notes: true }
     })
 

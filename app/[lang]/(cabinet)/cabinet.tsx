@@ -839,6 +839,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const [sideOpen, setSideOpen] = useState(false)
   const [xp,       setXp]       = useState(0)
   const [aiOpen,   setAiOpen]   = useState(false)
+  const [messagesOpen, setMessagesOpen] = useState(false)
+  const [messages, setMessages] = useState<any[]>([])
   const [theme,    setTheme]    = useState<Theme>('dark')
   const [userName, setUserName] = useState('Ученик')
   const [userAvatar, setUserAvatar] = useState<string | null>(null)
@@ -887,6 +889,48 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
 
     loadProfile()
   }, [])
+
+  // Load messages from API
+  useEffect(() => {
+    const loadMessages = async () => {
+      try {
+        const res = await fetch('/api/student/messages')
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            setMessages(data.messages || [])
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load messages:', err)
+      }
+    }
+
+    loadMessages()
+    // Poll for new messages every 30 seconds
+    const interval = setInterval(loadMessages, 30000)
+    return () => clearInterval(interval)
+  }, [])
+
+  // Mark message as read
+  const markMessageAsRead = async (messageId: string) => {
+    try {
+      const res = await fetch('/api/student/messages', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageId })
+      })
+      
+      if (res.ok) {
+        // Update local state
+        setMessages(prev => prev.map(m => 
+          m.id === messageId ? { ...m, isRead: true } : m
+        ))
+      }
+    } catch (err) {
+      console.error('Failed to mark message as read:', err)
+    }
+  }
 
   // Update XP in database when it changes
   const updateXP = async (newXP: number) => {
@@ -1033,6 +1077,21 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              {/* Messages button */}
+              <button
+                onClick={() => setMessagesOpen(true)}
+                className="relative p-2 rounded-xl transition-colors hover:bg-white/5"
+                style={{ color: th.muted }}
+                aria-label="Сообщения"
+              >
+                <Bell className="w-5 h-5"/>
+                {messages.filter(m => !m.isRead).length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                    {messages.filter(m => !m.isRead).length}
+                  </span>
+                )}
+              </button>
+
               {/* XP */}
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black"
                 style={{ background:'linear-gradient(135deg,#f59e0b,#d97706)', color:'#1c1917' }}>
@@ -1062,8 +1121,19 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Messages Modal */}
+      {/* AI Chat Modal */}
       {aiOpen && <AIChatModal lang={lang} onClose={() => setAiOpen(false)} th={th}/>}
+      
+      {/* Messages Modal */}
+      {messagesOpen && (
+        <MessagesModal 
+          messages={messages}
+          onClose={() => setMessagesOpen(false)}
+          onMarkRead={markMessageAsRead}
+          th={th}
+          lang={lang}
+        />
+      )}
     </>
   )
 }
