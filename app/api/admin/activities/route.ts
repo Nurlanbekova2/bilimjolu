@@ -1,92 +1,29 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 
-/**
- * GET /api/admin/activities
- * Возвращает последние активности в школе (оценки, посещаемость, поведение, достижения)
- */
 export async function GET() {
-  const session = await auth()
-  
-  if (!session?.user?.id) {
-    return NextResponse.json({ 
-      success: false, 
-      message: 'Не авторизован' 
-    }, { status: 401 })
-  }
-
-  // Проверяем роль администратора через UserRole
-  const userRole = await prisma.userRole.findFirst({
-    where: { 
-      userId: session.user.id,
-      role: {
-        code: 'admin'
-      }
-    },
-  })
-
-  if (!userRole) {
-    return NextResponse.json({ 
-      success: false, 
-      message: 'Доступ запрещен' 
-    }, { status: 403 })
-  }
-
   try {
-    const activities: Array<{
-      id: string
-      type: 'grade' | 'attendance' | 'behavior' | 'achievement' | 'assignment'
-      studentName: string
-      description: string
-      timestamp: string
-      status?: 'positive' | 'negative' | 'neutral'
-    }> = []
-
-    // 1. Последние оценки (последние 5)
+    // Получаем последние активности из разных источников
+    
+    // 1. Последние оценки
     const recentGrades = await prisma.grade.findMany({
       take: 5,
       orderBy: { gradedAt: 'desc' },
       include: {
-        student: true,
-        classSubject: {
-          include: {
-            subject: true,
+        student: {
+          select: {
+            firstName: true,
+            lastName: true,
+            studentCode: true,
           },
         },
-      },
-    })
-
-    recentGrades.forEach(grade => {
-      const numericValue = grade.numericValue ? Number(grade.numericValue) : null
-      const status = numericValue && numericValue >= 4 ? 'positive' : numericValue && numericValue < 3 ? 'negative' : 'neutral'
-      
-      activities.push({
-        id: `grade-${grade.id}`,
-        type: 'grade',
-        studentName: `${grade.student.firstName} ${grade.student.lastName}`,
-        description: `Получил(а) оценку ${grade.valueDisplay} по ${grade.classSubject.subject.name}`,
-        timestamp: grade.gradedAt.toISOString(),
-        status,
-      })
-    })
-
-    // 2. Последние записи о посещаемости (последние 5 отсутствий)
-    const recentAttendance = await prisma.attendance.findMany({
-      take: 5,
-      where: {
-        status: { not: 'present' },
-      },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        student: true,
-        lesson: {
+        classSubject: {
           include: {
-            classSubject: {
-              include: {
-                subject: true,
+            subject: {
+              select: {
+                name: true,
               },
             },
           },
@@ -94,112 +31,154 @@ export async function GET() {
       },
     })
 
-    recentAttendance.forEach(att => {
-      const statusText = att.status === 'absent' ? 'отсутствовал(а)' : 
-                        att.status === 'late' ? 'опоздал(а)' : 
-                        att.status === 'excused' ? 'отсутствовал(а) по уважительной причине' : 'статус неизвестен'
-      
-      const status = att.status === 'excused' ? 'neutral' : 'negative'
-      
-      activities.push({
-        id: `attendance-${att.id}`,
-        type: 'attendance',
-        studentName: `${att.student.firstName} ${att.student.lastName}`,
-        description: `${statusText} на уроке ${att.lesson.classSubject.subject.name}`,
-        timestamp: att.createdAt.toISOString(),
-        status,
-      })
-    })
-
-    // 3. Последние записи о поведении (последние 5)
+    // 2. Последние записи о поведении
     const recentBehavior = await prisma.behaviorNote.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
       include: {
-        student: true,
+        student: {
+          select: {
+            firstName: true,
+            lastName: true,
+            studentCode: true,
+          },
+        },
       },
     })
 
-    recentBehavior.forEach(note => {
-      // Определяем тип по category
-      const status = note.category === 'positive' ? 'positive' : 
-                    note.category === 'negative' ? 'negative' : 'neutral'
-      const typeText = note.category === 'positive' ? '✅ Положительная запись' : 
-                      note.category === 'negative' ? '⚠️ Замечание' : '📝 Запись'
-      
-      activities.push({
-        id: `behavior-${note.id}`,
-        type: 'behavior',
-        studentName: `${note.student.firstName} ${note.student.lastName}`,
-        description: `${typeText}: ${note.title}`,
-        timestamp: note.createdAt.toISOString(),
-        status,
-      })
-    })
-
-    // 4. Последние достижения (последние 5)
-    const recentAchievements = await prisma.studentBadge.findMany({
+    // 3. Последние выданные достижения (badges)
+    const recentBadges = await prisma.studentBadge.findMany({
       take: 5,
       orderBy: { awardedAt: 'desc' },
       include: {
-        student: true,
-        badge: true,
+        student: {
+          select: {
+            firstName: true,
+            lastName: true,
+            studentCode: true,
+          },
+        },
+        badge: {
+          select: {
+            name: true,
+          },
+        },
       },
     })
 
-    recentAchievements.forEach(sb => {
-      activities.push({
-        id: `achievement-${sb.id}`,
-        type: 'achievement',
-        studentName: `${sb.student.firstName} ${sb.student.lastName}`,
-        description: `Получил(а) значок "${sb.badge.name}"`,
-        timestamp: sb.awardedAt.toISOString(),
-        status: 'positive',
-      })
-    })
-
-    // 5. Последние сданные домашние задания (последние 5)
-    const recentSubmissions = await prisma.submission.findMany({
+    // 4. Последние домашние задания
+    const recentAssignments = await prisma.assignment.findMany({
       take: 5,
-      where: {
-        status: 'submitted',
-      },
-      orderBy: { submittedAt: 'desc' },
+      orderBy: { createdAt: 'desc' },
       include: {
-        student: true,
-        assignment: true,
+        classSubject: {
+          include: {
+            subject: {
+              select: {
+                name: true,
+              },
+            },
+            class: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
       },
     })
 
-    recentSubmissions.forEach(submission => {
-      activities.push({
-        id: `assignment-${submission.id}`,
-        type: 'assignment',
-        studentName: `${submission.student.firstName} ${submission.student.lastName}`,
-        description: `Сдал(а) задание "${submission.assignment.title}"`,
-        timestamp: submission.submittedAt.toISOString(),
-        status: 'neutral',
-      })
+    // 5. Последняя посещаемость
+    const recentAttendance = await prisma.attendance.findMany({
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+      where: {
+        status: { not: 'present' }, // Показываем только отсутствия
+      },
+      include: {
+        student: {
+          select: {
+            firstName: true,
+            lastName: true,
+            studentCode: true,
+          },
+        },
+      },
     })
 
-    // Сортируем все активности по времени (последние сначала)
-    activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    // Формируем объединённый массив активностей
+    const activities = [
+      ...recentGrades.map(grade => {
+        const studentName = `${grade.student.firstName} ${grade.student.lastName}`
+        const subjectName = typeof grade.classSubject.subject.name === 'object' 
+          ? (grade.classSubject.subject.name as any).ru 
+          : grade.classSubject.subject.name
+        return {
+          id: `grade-${grade.id}`,
+          type: 'grade' as const,
+          studentName,
+          description: `Оценка ${grade.valueDisplay} по предмету "${subjectName}"`,
+          timestamp: grade.gradedAt.toISOString(),
+          status: 'neutral' as const,
+        }
+      }),
+      ...recentBehavior.map(note => ({
+        id: `behavior-${note.id}`,
+        type: 'behavior' as const,
+        studentName: `${note.student.firstName} ${note.student.lastName}`,
+        description: note.title,
+        timestamp: note.createdAt.toISOString(),
+        status: note.category === 'positive' ? 'positive' as const : note.category === 'negative' ? 'negative' as const : 'neutral' as const,
+      })),
+      ...recentBadges.map(badge => {
+        const badgeName = typeof badge.badge.name === 'object' 
+          ? (badge.badge.name as any).ru 
+          : badge.badge.name
+        return {
+          id: `badge-${badge.id}`,
+          type: 'achievement' as const,
+          studentName: `${badge.student.firstName} ${badge.student.lastName}`,
+          description: `Получен значок "${badgeName}"`,
+          timestamp: badge.awardedAt.toISOString(),
+          status: 'positive' as const,
+        }
+      }),
+      ...recentAssignments.map(assignment => {
+        const subjectName = typeof assignment.classSubject.subject.name === 'object' 
+          ? (assignment.classSubject.subject.name as any).ru 
+          : assignment.classSubject.subject.name
+        return {
+          id: `assignment-${assignment.id}`,
+          type: 'assignment' as const,
+          studentName: assignment.classSubject.class.name,
+          description: `Новое задание по "${subjectName}": ${assignment.title}`,
+          timestamp: assignment.createdAt.toISOString(),
+          status: 'neutral' as const,
+        }
+      }),
+      ...recentAttendance.map(att => ({
+        id: `attendance-${att.id}`,
+        type: 'attendance' as const,
+        studentName: `${att.student.firstName} ${att.student.lastName}`,
+        description: `${att.status === 'absent' ? 'Отсутствовал' : att.status === 'late' ? 'Опоздал' : 'Уважительная причина'}`,
+        timestamp: att.createdAt.toISOString(),
+        status: 'negative' as const,
+      })),
+    ]
 
-    // Берем только последние 10
-    const topActivities = activities.slice(0, 10)
+    // Сортируем по времени и берём последние 15
+    activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    const topActivities = activities.slice(0, 15)
 
     return NextResponse.json({
       success: true,
       activities: topActivities,
-      total: activities.length,
     })
-
   } catch (error) {
-    console.error('[admin/activities] Error:', error)
-    return NextResponse.json({ 
-      success: false, 
-      message: 'Ошибка при загрузке активностей',
-      error: error instanceof Error ? error.message : String(error)
-    }, { status: 500 })
+    console.error('Error fetching activities:', error)
+    return NextResponse.json(
+      { success: false, message: 'Ошибка загрузки активностей' },
+      { status: 500 }
+    )
   }
 }
