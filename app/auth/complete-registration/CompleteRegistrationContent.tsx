@@ -34,7 +34,8 @@ export default function CompleteRegistrationContent() {
             
             // Redirect based on role
             if (role === 'teacher') {
-              router.push('/admin/dashboard')
+              // Учитель → кабинет учителя
+              router.push('/ru/dashboard/teacher')
             } else if (role === 'student') {
               router.push('/ru')
             } else if (role === 'guest') {
