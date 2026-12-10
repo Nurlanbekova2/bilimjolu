@@ -224,10 +224,10 @@ export default function TeacherRegisterPage() {
                       </div>
                       <div className="text-xs text-[#A8A8C8] mb-4">Для входа используйте указанный Google email.</div>
                       <button
-                        onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/welcome')}`)}
+                        onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/teacher')}`)}
                         className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-white transition-all hover:scale-105"
                         style={{ background: 'linear-gradient(135deg,#334155,#5B8DEF)' }}>
-                        <ChevronRight className="w-4 h-4" /> Войти в личный кабинет
+                        <ChevronRight className="w-4 h-4" /> Войти в кабинет учителя
                       </button>
                     </div>
                   )}
