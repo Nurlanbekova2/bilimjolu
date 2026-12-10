@@ -636,18 +636,9 @@ export default function TeacherDashboardPage() {
           {/* Classes tab - direct management */}
           {active === 'classes' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
-                  <BookOpen className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Мои классы</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Управление классами и учениками</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/classes" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/classes?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление классами"
               />
             </div>
@@ -655,18 +646,9 @@ export default function TeacherDashboardPage() {
           
           {active === 'schedule' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#06b6d4] to-[#0891b2] flex items-center justify-center shadow-lg">
-                  <CalendarDays className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Расписание</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Управление расписанием уроков</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/schedule" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/schedule?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление расписанием"
               />
             </div>
@@ -674,18 +656,9 @@ export default function TeacherDashboardPage() {
           
           {active === 'attendance' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center shadow-lg">
-                  <ClipboardList className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Посещаемость</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Отметка посещаемости учеников</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/attendance" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/attendance?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление посещаемостью"
               />
             </div>
@@ -693,18 +666,9 @@ export default function TeacherDashboardPage() {
           
           {active === 'grades' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#f59e0b] to-[#d97706] flex items-center justify-center shadow-lg">
-                  <BarChart3 className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Оценки</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Выставление и управление оценками</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/grades" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/grades?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление оценками"
               />
             </div>
@@ -712,18 +676,9 @@ export default function TeacherDashboardPage() {
           
           {active === 'assignments' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#7c3aed] flex items-center justify-center shadow-lg">
-                  <FileText className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Задания</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Создание и управление заданиями</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/assignments" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/assignments?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление заданиями"
               />
             </div>
@@ -731,18 +686,9 @@ export default function TeacherDashboardPage() {
           
           {active === 'materials' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ec4899] to-[#db2777] flex items-center justify-center shadow-lg">
-                  <BookCopy className="w-6 h-6 text-white" strokeWidth={2.5}/>
-                </div>
-                <div>
-                  <h1 className="text-3xl font-black text-[#17172F]">Материалы</h1>
-                  <p className="text-sm text-slate-500 mt-0.5">Загрузка и управление материалами</p>
-                </div>
-              </div>
               <iframe 
-                src="/admin/materials" 
-                className="w-full h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
+                src="/admin/materials?embed=true" 
+                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление материалами"
               />
             </div>

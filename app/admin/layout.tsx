@@ -263,9 +263,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {(pathname) => {
           // Страницы входа и верификации — без сайдбара
           const isAuthPage = pathname === '/admin/login' || pathname === '/admin/verify'
+          
+          // Проверяем embed режим через URL параметр
+          const isEmbedMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === 'true'
 
           if (isAuthPage) {
             return <>{children}</>
+          }
+          
+          // В embed режиме показываем только контент без sidebar и header
+          if (isEmbedMode) {
+            return (
+              <div className="min-h-screen bg-[#F7F8FC] p-6">
+                {children}
+              </div>
+            )
           }
 
           return (
