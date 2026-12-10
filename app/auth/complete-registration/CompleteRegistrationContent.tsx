@@ -21,6 +21,15 @@ export default function CompleteRegistrationContent() {
 
       if (session?.user && role) {
         try {
+          console.log('[CompleteRegistration] Starting registration for role:', role)
+          console.log('[CompleteRegistration] User email:', session.user.email)
+          
+          // Store the selected role in sessionStorage BEFORE API call
+          if (typeof window !== 'undefined') {
+            sessionStorage.setItem('selectedRole', role)
+            console.log('[CompleteRegistration] Stored selected role in sessionStorage:', role)
+          }
+          
           // Send role assignment to backend
           const response = await fetch('/api/auth/assign-role', {
             method: 'POST',
@@ -28,27 +37,43 @@ export default function CompleteRegistrationContent() {
             body: JSON.stringify({ role }),
           })
 
+          const data = await response.json()
+          console.log('[CompleteRegistration] API response:', data)
+
           if (response.ok) {
             // Clear pending role
             localStorage.removeItem('pendingRole')
             
-            // Redirect based on role
+            console.log('[CompleteRegistration] Role assigned successfully')
+            console.log('[CompleteRegistration] About to redirect based on role:', role)
+            
+            // Force redirect based on the SELECTED role (not existing role)
             if (role === 'teacher') {
-              // Учитель → кабинет учителя
-              router.push('/ru/dashboard/teacher')
+              console.log('[CompleteRegistration] === TEACHER REDIRECT ===')
+              console.log('[CompleteRegistration] Redirecting to: /ru/dashboard/teacher')
+              // Use replace to prevent back button issues
+              window.location.href = '/ru/dashboard/teacher'
+              return
             } else if (role === 'student') {
-              router.push('/ru')
+              console.log('[CompleteRegistration] === STUDENT REDIRECT ===')
+              console.log('[CompleteRegistration] Redirecting to: /ru')
+              window.location.href = '/ru'
+              return
             } else if (role === 'guest') {
-              router.push('/ru')
+              console.log('[CompleteRegistration] === GUEST REDIRECT ===')
+              console.log('[CompleteRegistration] Redirecting to: /ru')
+              window.location.href = '/ru'
+              return
             } else {
+              console.log('[CompleteRegistration] === UNKNOWN ROLE ===')
               router.push('/welcome')
             }
           } else {
-            console.error('Failed to assign role')
+            console.error('[CompleteRegistration] Failed to assign role:', data)
             router.push('/welcome')
           }
         } catch (error) {
-          console.error('Registration completion error:', error)
+          console.error('[CompleteRegistration] Registration completion error:', error)
           router.push('/welcome')
         }
       }
