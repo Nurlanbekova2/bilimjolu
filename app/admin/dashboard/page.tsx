@@ -17,6 +17,8 @@ interface DashboardStats {
   pendingAdmissions: number
   upcomingExams: number
   averageAttendance: number
+  todayLessons: number
+  todayGrades: number
 }
 
 interface RecentActivity {
@@ -44,26 +46,13 @@ export default function AdminDashboardPage() {
         setStats(statsData.stats)
       }
 
-      // Получаем последние активности (можно создать отдельный endpoint)
-      // Пока используем mock данные
-      setActivities([
-        {
-          id: '1',
-          type: 'grade',
-          studentName: 'Иванов Иван',
-          description: 'Получил оценку 5 по математике',
-          timestamp: new Date().toISOString(),
-          status: 'positive',
-        },
-        {
-          id: '2',
-          type: 'behavior',
-          studentName: 'Петров Петр',
-          description: 'Нарушение дисциплины на уроке',
-          timestamp: new Date(Date.now() - 3600000).toISOString(),
-          status: 'negative',
-        },
-      ])
+      // Получаем реальные активности из базы данных
+      const activitiesRes = await fetch('/api/admin/activities')
+      const activitiesData = await activitiesRes.json()
+      
+      if (activitiesData.success) {
+        setActivities(activitiesData.activities || [])
+      }
     } catch (error) {
       console.error('Error fetching dashboard data:', error)
     } finally {
@@ -291,11 +280,11 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-white/70">Всего уроков</span>
-                <span className="text-lg font-black">42</span>
+                <span className="text-lg font-black">{stats?.todayLessons || 0}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-white/70">Оценок выставлено</span>
-                <span className="text-lg font-black">128</span>
+                <span className="text-lg font-black">{stats?.todayGrades || 0}</span>
               </div>
             </div>
           </div>

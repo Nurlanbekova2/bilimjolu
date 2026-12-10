@@ -3,6 +3,14 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
+    // Начало сегодняшнего дня (00:00:00)
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    
+    // Конец сегодняшнего дня (23:59:59)
+    const endOfToday = new Date()
+    endOfToday.setHours(23, 59, 59, 999)
+
     const [
       totalStudents,
       totalTeachers,
@@ -16,6 +24,8 @@ export async function GET() {
       recentBehaviorNotes,
       pendingAdmissions,
       upcomingExams,
+      todayLessons,
+      todayGrades,
     ] = await Promise.all([
       prisma.student.count({ where: { status: 'active' } }),
       prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
@@ -67,6 +77,24 @@ export async function GET() {
           },
         },
       }),
+      // Уроков сегодня
+      prisma.lesson.count({
+        where: {
+          lessonDate: {
+            gte: startOfToday,
+            lte: endOfToday,
+          },
+        },
+      }),
+      // Оценок выставлено сегодня
+      prisma.grade.count({
+        where: {
+          gradedAt: {
+            gte: startOfToday,
+            lte: endOfToday,
+          },
+        },
+      }),
     ])
 
     const revenueTotal = recentPayments.reduce((sum, p) => sum + Number(p.amount), 0)
@@ -97,6 +125,8 @@ export async function GET() {
         pendingAdmissions,
         upcomingExams,
         averageAttendance,
+        todayLessons,
+        todayGrades,
       },
     })
   } catch (err) {
