@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { Trophy, Loader2, Plus, Trash2, Pencil, X, ChevronDown, UserPlus } from 'lucide-react'
 import { BadgeIcon } from '@/components/BadgeIcon'
 import { BADGE_ICONS } from '@/lib/content'
+import Dropdown from '@/app/components/Dropdown'
 
 type L10n = { ru: string; kg?: string; en?: string }
 interface Badge {
@@ -225,15 +226,17 @@ export default function AchievementsAdminPage() {
             <button onClick={() => setSelected(null)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><X className="w-4 h-4" /></button>
           </div>
           <form onSubmit={award} className="flex flex-col md:flex-row gap-3 p-4 border-b border-[#F7F8FC]">
-            <div className="relative flex-1">
-              <select value={awardStudent} onChange={e => setAwardStudent(e.target.value)} className={`${inputCls} appearance-none pr-8`}>
-                <option value="">Выберите ученика…</option>
-                {students.filter(s => !awardedIds.has(s.id)).map(s => (
-                  <option key={s.id} value={s.id}>{s.name}{s.class ? ` · ${s.class.name}` : ''}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
+            <Dropdown
+              value={awardStudent}
+              onChange={setAwardStudent}
+              className="flex-1"
+              options={[
+                { value: '', label: 'Выберите ученика…' },
+                ...students
+                  .filter(s => !awardedIds.has(s.id))
+                  .map(s => ({ value: s.id, label: `${s.name}${s.class ? ` · ${s.class.name}` : ''}` }))
+              ]}
+            />
             <input placeholder="Комментарий (необязательно)" value={awardNote} maxLength={300} onChange={e => setAwardNote(e.target.value)} className={`${inputCls} flex-1`} />
             <button type="submit" disabled={!awardStudent}
               className="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b] disabled:opacity-50">Выдать</button>

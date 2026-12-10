@@ -7,6 +7,7 @@ import {
   FileText, AlertTriangle, CheckCircle, GraduationCap, Target
 } from 'lucide-react'
 import { BadgeIcon } from '@/components/BadgeIcon'
+import Dropdown from '@/app/components/Dropdown'
 
 // ============================================================================
 // ТИПЫ
@@ -662,19 +663,21 @@ function BehaviorTab() {
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="relative">
-              <select required value={form.studentId} onChange={e => setForm(f => ({ ...f, studentId: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
-                <option value="">Выберите ученика *</option>
-                {students.map(s => <option key={s.id} value={s.id}>{s.name}{s.class ? ` · ${s.class.name}` : ''}</option>)}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
-            <div className="relative">
-              <select required value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
-                {BEHAVIOR_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
+            <Dropdown
+              required
+              value={form.studentId}
+              onChange={(value) => setForm(f => ({ ...f, studentId: value }))}
+              options={[
+                { value: '', label: 'Выберите ученика *' },
+                ...students.map(s => ({ value: s.id, label: `${s.name}${s.class ? ` · ${s.class.name}` : ''}` }))
+              ]}
+            />
+            <Dropdown
+              required
+              value={form.category}
+              onChange={(value) => setForm(f => ({ ...f, category: value }))}
+              options={BEHAVIOR_CATEGORIES.map(c => ({ value: c.value, label: c.label }))}
+            />
           </div>
           <input required placeholder="Заголовок *" maxLength={200} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
           <textarea placeholder="Описание (необязательно)" maxLength={1000} rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
@@ -1161,27 +1164,30 @@ function RegulationsTab() {
           <input required placeholder="Название регламента *" maxLength={200} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
           <textarea required placeholder="Описание правила *" maxLength={2000} rows={4} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="relative">
-              <select required value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
-                {REGULATION_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
-            <div className="relative">
-              <select required value={form.severity} onChange={e => setForm(f => ({ ...f, severity: e.target.value as any }))} className={`${inputCls} appearance-none pr-8`}>
-                <option value="info">Информация</option>
-                <option value="warning">Предупреждение</option>
-                <option value="critical">Критично</option>
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
-            <div className="relative">
-              <select value={form.classId} onChange={e => setForm(f => ({ ...f, classId: e.target.value }))} className={`${inputCls} appearance-none pr-8`}>
-                <option value="">Все классы</option>
-                {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-            </div>
+            <Dropdown
+              required
+              value={form.category}
+              onChange={(value) => setForm(f => ({ ...f, category: value }))}
+              options={REGULATION_CATEGORIES.map(c => ({ value: c.value, label: `${c.icon} ${c.label}` }))}
+            />
+            <Dropdown
+              required
+              value={form.severity}
+              onChange={(value) => setForm(f => ({ ...f, severity: value as any }))}
+              options={[
+                { value: 'info', label: 'Информация' },
+                { value: 'warning', label: 'Предупреждение' },
+                { value: 'critical', label: 'Критично' }
+              ]}
+            />
+            <Dropdown
+              value={form.classId}
+              onChange={(value) => setForm(f => ({ ...f, classId: value }))}
+              options={[
+                { value: '', label: 'Все классы' },
+                ...classes.map(c => ({ value: c.id, label: c.name }))
+              ]}
+            />
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} />

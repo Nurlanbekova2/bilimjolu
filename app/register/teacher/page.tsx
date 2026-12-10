@@ -8,6 +8,7 @@ import {
   CheckCircle2, ArrowLeft, Users, Loader2, ChevronRight,
   UserPlus, X, Search, Star,
 } from 'lucide-react'
+import Dropdown from '@/app/components/Dropdown'
 
 interface Teacher {
   id: string
@@ -259,10 +260,15 @@ export default function TeacherRegisterPage() {
                     </InputField>
 
                     <InputField label="Предмет" required>
-                      <select value={form.subject} onChange={e => set('subject', e.target.value)} className={inputCls}>
-                        <option value="">— Выберите предмет —</option>
-                        {SUBJECTS.map(s => <option key={s} value={s}>{s}</option>)}
-                      </select>
+                      <Dropdown
+                        value={form.subject}
+                        onChange={(value) => set('subject', value)}
+                        options={[
+                          { value: '', label: '— Выберите предмет —' },
+                          ...SUBJECTS.map(s => ({ value: s, label: s }))
+                        ]}
+                        required
+                      />
                     </InputField>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -275,9 +281,11 @@ export default function TeacherRegisterPage() {
                         </div>
                       </InputField>
                       <InputField label="Категория">
-                        <select value={form.category} onChange={e => set('category', e.target.value)} className={inputCls}>
-                          {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                        </select>
+                        <Dropdown
+                          value={form.category}
+                          onChange={(value) => set('category', value)}
+                          options={CATEGORIES.map(c => ({ value: c, label: c }))}
+                        />
                       </InputField>
                     </div>
 

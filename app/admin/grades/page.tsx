@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { BarChart3, RefreshCw, Loader2, ChevronDown, Plus, Trash2, CalendarRange } from 'lucide-react'
+import Dropdown from '@/app/components/Dropdown'
 
 interface GradeItem {
   id: string; gradeType: string; valueDisplay: string; numericValue: number | null;
@@ -21,29 +22,6 @@ const TYPE_LABEL: Record<string, string> = {
 
 const inputCls =
   'w-full px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40'
-
-function Select({ value, onChange, children, className = '' }: {
-  value: string; onChange: (v: string) => void; children: React.ReactNode; className?: string
-}) {
-  return (
-    <div className={`relative ${className}`}>
-      <select 
-        value={value} 
-        onChange={e => onChange(e.target.value)} 
-        className={`${inputCls} pr-8`}
-        style={{
-          appearance: 'none',
-          WebkitAppearance: 'none',
-          MozAppearance: 'none',
-          backgroundImage: 'none',
-        }}
-      >
-        {children}
-      </select>
-      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-    </div>
-  )
-}
 
 function gradeColor(val: string): { bg: string; color: string } {
   const n = parseFloat(val)
@@ -170,14 +148,22 @@ export default function GradesPage() {
           <p className="text-sm text-slate-400 mt-0.5">Ученики видят свои оценки в разделе «Успеваемость»</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Select value={classId} onChange={setClassId} className="min-w-[160px]">
-            {classes.length === 0 && <option value="">Нет классов</option>}
-            {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </Select>
-          <Select value={termId} onChange={setTermId} className="min-w-[180px]">
-            {terms.length === 0 && <option value="">Нет четвертей</option>}
-            {terms.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </Select>
+          <Dropdown 
+            value={classId} 
+            onChange={setClassId} 
+            className="min-w-[160px]"
+            options={classes.length === 0 
+              ? [{ value: '', label: 'Нет классов' }] 
+              : classes.map(c => ({ value: c.id, label: c.name }))}
+          />
+          <Dropdown 
+            value={termId} 
+            onChange={setTermId} 
+            className="min-w-[180px]"
+            options={terms.length === 0 
+              ? [{ value: '', label: 'Нет четвертей' }] 
+              : terms.map(t => ({ value: t.id, label: t.name }))}
+          />
           <button onClick={() => setShowTermForm(v => !v)} disabled={!cls}
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 transition-all">
             <CalendarRange className="w-4 h-4" /> Четверть
@@ -235,17 +221,28 @@ export default function GradesPage() {
         <form onSubmit={addGrade} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm space-y-3">
           <div className="text-sm font-bold text-[#17172F] flex items-center gap-2"><Plus className="w-4 h-4" /> Поставить оценку</div>
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-            <Select value={form.studentId} onChange={v => setForm(f => ({ ...f, studentId: v }))} className="col-span-2">
-              <option value="">Ученик…</option>
-              {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </Select>
-            <Select value={form.subjectId} onChange={v => setForm(f => ({ ...f, subjectId: v }))}>
-              <option value="">Предмет…</option>
-              {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </Select>
-            <Select value={form.gradeType} onChange={v => setForm(f => ({ ...f, gradeType: v }))}>
-              {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </Select>
+            <Dropdown 
+              value={form.studentId} 
+              onChange={v => setForm(f => ({ ...f, studentId: v }))} 
+              className="col-span-2"
+              options={[
+                { value: '', label: 'Ученик…' },
+                ...students.map(s => ({ value: s.id, label: s.name }))
+              ]}
+            />
+            <Dropdown 
+              value={form.subjectId} 
+              onChange={v => setForm(f => ({ ...f, subjectId: v }))}
+              options={[
+                { value: '', label: 'Предмет…' },
+                ...subjects.map(s => ({ value: s.id, label: s.name }))
+              ]}
+            />
+            <Dropdown 
+              value={form.gradeType} 
+              onChange={v => setForm(f => ({ ...f, gradeType: v }))}
+              options={Object.entries(TYPE_LABEL).map(([k, v]) => ({ value: k, label: v }))}
+            />
             <input placeholder="Оценка (5)" value={form.value} required maxLength={32}
               onChange={e => setForm(f => ({ ...f, value: e.target.value }))} className={inputCls} />
             <input placeholder="Комментарий" value={form.comment} maxLength={500}
@@ -281,10 +278,15 @@ export default function GradesPage() {
       <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">Оценки класса</div>
-          <Select value={filterType} onChange={setFilterType} className="min-w-[160px]">
-            <option value="">Все типы</option>
-            {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </Select>
+          <Dropdown 
+            value={filterType} 
+            onChange={setFilterType} 
+            className="min-w-[160px]"
+            options={[
+              { value: '', label: 'Все типы' },
+              ...Object.entries(TYPE_LABEL).map(([k, v]) => ({ value: k, label: v }))
+            ]}
+          />
         </div>
         {loading && (
           <div className="flex items-center justify-center py-16 gap-3 text-slate-400">

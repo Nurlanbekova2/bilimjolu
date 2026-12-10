@@ -8,6 +8,7 @@ import {
   ArrowLeft, Loader2, Hash, Calendar, Search, ChevronRight,
   BookMarked, UserPlus, Filter, X,
 } from 'lucide-react'
+import Dropdown from '@/app/components/Dropdown'
 
 interface Student {
   id: string
@@ -294,11 +295,15 @@ export default function StudentRegisterPage() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <InputField label="Пол">
-                        <select value={form.gender} onChange={e => set('gender', e.target.value)} className={inputCls}>
-                          <option value="">— Не указан —</option>
-                          <option value="male">Мужской</option>
-                          <option value="female">Женский</option>
-                        </select>
+                        <Dropdown
+                          value={form.gender}
+                          onChange={(value) => set('gender', value)}
+                          options={[
+                            { value: '', label: '— Не указан —' },
+                            { value: 'male', label: 'Мужской' },
+                            { value: 'female', label: 'Женский' }
+                          ]}
+                        />
                       </InputField>
                       <InputField label="Год рождения">
                         <div className="relative">

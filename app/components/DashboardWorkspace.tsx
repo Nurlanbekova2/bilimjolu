@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { CalendarDays, ClipboardCheck, ClipboardList, GraduationCap, Loader2, Send } from 'lucide-react'
 import type { Locale } from '@/app/i18n/config'
+import Dropdown from '@/app/components/Dropdown'
 
 export type DashboardData = {
   role: 'student' | 'teacher'
@@ -203,9 +204,11 @@ export default function DashboardWorkspace({ data }: { data: DashboardData }) {
         <section className="grid gap-4 lg:grid-cols-2">
           <form className="space-y-3 rounded-2xl border border-[#E2D9CB] p-5" onSubmit={event => { event.preventDefault(); void save('createLesson', lesson, t.successLesson) }}>
             <h2 className="flex items-center gap-2 text-lg font-black text-[#1A2744]"><CalendarDays className="h-5 w-5" />{t.addLesson}</h2>
-            <select className={inputClass} value={lesson.classSubjectId} onChange={event => setLesson(current => ({ ...current, classSubjectId: event.target.value }))}>
-              {data.classSubjects.map(item => <option key={item.id} value={item.id}>{item.className} — {item.subject}</option>)}
-            </select>
+            <Dropdown
+              value={lesson.classSubjectId}
+              onChange={(value) => setLesson(current => ({ ...current, classSubjectId: value }))}
+              options={data.classSubjects.map(item => ({ value: item.id, label: `${item.className} — ${item.subject}` }))}
+            />
             {data.classSubjects.length === 0 && (
               <input className={inputClass} placeholder="Класс, например 9А" value={lesson.className} onChange={event => setLesson(current => ({ ...current, className: event.target.value }))} />
             )}
@@ -223,9 +226,11 @@ export default function DashboardWorkspace({ data }: { data: DashboardData }) {
 
           <form className="space-y-3 rounded-2xl border border-[#E2D9CB] p-5" onSubmit={event => { event.preventDefault(); void save('createAssignment', assignment, t.successAssignment) }}>
             <h2 className="flex items-center gap-2 text-lg font-black text-[#1A2744]"><ClipboardList className="h-5 w-5" />{t.addAssignment}</h2>
-            <select className={inputClass} value={assignment.classSubjectId} onChange={event => setAssignment(current => ({ ...current, classSubjectId: event.target.value }))}>
-              {data.classSubjects.map(item => <option key={item.id} value={item.id}>{item.className} — {item.subject}</option>)}
-            </select>
+            <Dropdown
+              value={assignment.classSubjectId}
+              onChange={(value) => setAssignment(current => ({ ...current, classSubjectId: value }))}
+              options={data.classSubjects.map(item => ({ value: item.id, label: `${item.className} — ${item.subject}` }))}
+            />
             {data.classSubjects.length === 0 && (
               <input className={inputClass} placeholder="Класс, например 9А" value={assignment.className} onChange={event => setAssignment(current => ({ ...current, className: event.target.value }))} />
             )}

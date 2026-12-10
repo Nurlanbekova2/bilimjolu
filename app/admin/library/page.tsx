@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react'
 import { Library, Loader2, Plus, Trash2, Pencil, ChevronDown, X, FileText, BookCopy, EyeOff } from 'lucide-react'
+import Dropdown from '@/app/components/Dropdown'
 
 interface Book {
   id: string; title: string; author: string | null; isbn: string | null; description: string | null
@@ -125,13 +126,14 @@ export default function AdminLibraryPage() {
             <Field label="Название *" className="md:col-span-2"><input value={form.title} onChange={set('title')} required maxLength={255} className={inputCls} /></Field>
             <Field label="Автор"><input value={form.author} onChange={set('author')} maxLength={255} className={inputCls} /></Field>
             <Field label="Предмет">
-              <div className="relative">
-                <select value={form.subjectId} onChange={set('subjectId')} className={`${inputCls} appearance-none pr-8`}>
-                  <option value="">Без предмета</option>
-                  {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-              </div>
+              <Dropdown
+                value={form.subjectId}
+                onChange={(value) => setForm(f => ({ ...f, subjectId: value }))}
+                options={[
+                  { value: '', label: 'Без предмета' },
+                  ...subjects.map(s => ({ value: s.id, label: s.name }))
+                ]}
+              />
             </Field>
             <Field label="Класс (1–11)"><input type="number" min={1} max={11} value={form.gradeLevel} onChange={set('gradeLevel')} className={inputCls} /></Field>
             <Field label="Год издания"><input type="number" min={1800} max={2100} value={form.publishYear} onChange={set('publishYear')} className={inputCls} /></Field>

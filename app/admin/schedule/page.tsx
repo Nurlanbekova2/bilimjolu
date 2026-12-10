@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react'
 import { Clock, Loader2, Plus, Trash2, ChevronDown, CalendarDays } from 'lucide-react'
+import Dropdown from '@/app/components/Dropdown'
 
 interface ClassItem { id: string; name: string }
 interface Option { id: string; name: string }
@@ -14,19 +15,6 @@ const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Чет�
 
 const inputCls =
   'w-full px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40'
-
-function Select({ value, onChange, children, className = '' }: {
-  value: string; onChange: (v: string) => void; children: React.ReactNode; className?: string
-}) {
-  return (
-    <div className={`relative ${className}`}>
-      <select value={value} onChange={e => onChange(e.target.value)} className={`${inputCls} appearance-none pr-8`}>
-        {children}
-      </select>
-      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-    </div>
-  )
-}
 
 export default function SchedulePage() {
   const [classes, setClasses]   = useState<ClassItem[]>([])
@@ -100,10 +88,14 @@ export default function SchedulePage() {
           <h1 className="text-xl font-black text-[#17172F]">Расписание</h1>
           <p className="text-sm text-slate-400 mt-0.5">Недельное расписание класса — ученики видят его в своём кабинете</p>
         </div>
-        <Select value={classId} onChange={setClassId} className="min-w-[200px]">
-          {classes.length === 0 && <option value="">Нет классов</option>}
-          {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </Select>
+        <Dropdown 
+          value={classId} 
+          onChange={setClassId} 
+          className="min-w-[200px]"
+          options={classes.length === 0 
+            ? [{ value: '', label: 'Нет классов' }] 
+            : classes.map(c => ({ value: c.id, label: c.name }))}
+        />
       </div>
 
       {classes.length === 0 && (
@@ -116,19 +108,29 @@ export default function SchedulePage() {
         <form onSubmit={handleAdd} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm space-y-3">
           <div className="text-sm font-bold text-[#17172F] flex items-center gap-2"><Plus className="w-4 h-4" /> Добавить урок</div>
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-            <Select value={form.dayOfWeek} onChange={v => setForm(f => ({ ...f, dayOfWeek: v }))}>
-              {DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}
-            </Select>
+            <Dropdown 
+              value={form.dayOfWeek} 
+              onChange={v => setForm(f => ({ ...f, dayOfWeek: v }))}
+              options={DAYS.map((d, i) => ({ value: String(i + 1), label: d }))}
+            />
             <input type="time" value={form.startTime} onChange={e => setForm(f => ({ ...f, startTime: e.target.value }))} className={inputCls} required />
             <input type="time" value={form.endTime} onChange={e => setForm(f => ({ ...f, endTime: e.target.value }))} className={inputCls} required />
-            <Select value={form.subjectId} onChange={v => setForm(f => ({ ...f, subjectId: v }))}>
-              <option value="">Предмет…</option>
-              {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </Select>
-            <Select value={form.teacherId} onChange={v => setForm(f => ({ ...f, teacherId: v }))}>
-              <option value="">Учитель…</option>
-              {teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </Select>
+            <Dropdown 
+              value={form.subjectId} 
+              onChange={v => setForm(f => ({ ...f, subjectId: v }))}
+              options={[
+                { value: '', label: 'Предмет…' },
+                ...subjects.map(s => ({ value: s.id, label: s.name }))
+              ]}
+            />
+            <Dropdown 
+              value={form.teacherId} 
+              onChange={v => setForm(f => ({ ...f, teacherId: v }))}
+              options={[
+                { value: '', label: 'Учитель…' },
+                ...teachers.map(t => ({ value: t.id, label: t.name }))
+              ]}
+            />
             <input placeholder="Кабинет" value={form.room} maxLength={32}
               onChange={e => setForm(f => ({ ...f, room: e.target.value }))} className={inputCls} />
           </div>
