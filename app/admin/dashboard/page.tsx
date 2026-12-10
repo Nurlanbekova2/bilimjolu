@@ -319,20 +319,20 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Быстрая статистика */}
-          <div className="bg-gradient-to-br from-[#334155] to-[#1e293b] rounded-2xl p-5 text-white">
-            <h2 className="text-sm font-black mb-3">Сегодня</h2>
+          <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-5">
+            <h2 className="text-sm font-black text-[#17172F] mb-3">Сегодня</h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Присутствуют</span>
-                <span className="text-lg font-black">{stats?.activeStudents || 0}</span>
+                <span className="text-xs text-slate-600">Присутствуют</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.activeStudents || 0}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Всего уроков</span>
-                <span className="text-lg font-black">{stats?.todayLessons || 0}</span>
+                <span className="text-xs text-slate-600">Всего уроков</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.todayLessons || 0}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Оценок выставлено</span>
-                <span className="text-lg font-black">{stats?.todayGrades || 0}</span>
+                <span className="text-xs text-slate-600">Оценок выставлено</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.todayGrades || 0}</span>
               </div>
             </div>
           </div>
