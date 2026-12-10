@@ -30,14 +30,14 @@ export function generateStaticParams() {
 // Reads the locale from the URL inside <Suspense> so the shared shell
 // (and instant navigations) don't wait on URL data. Unknown locales are
 // normally redirected by the proxy before reaching this layout.
-async function LocaleMeta({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) {
+async function LocaleMeta({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
 
   return <LocaleDocumentMeta lang={lang} title={localeMetadata[lang].title} />
 }
 
-async function FloatingChat({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) {
+async function FloatingChat({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   if (!hasLocale(lang)) return null
 
@@ -47,7 +47,10 @@ async function FloatingChat({ params }: Pick<LayoutProps<'/[lang]'>, 'params'>) 
 export default function LangLayout({
   children,
   params,
-}: LayoutProps<'/[lang]'>) {
+}: {
+  children: React.ReactNode
+  params: Promise<{ lang: string }>
+}) {
   return (
     <>
       <Suspense fallback={null}>

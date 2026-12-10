@@ -34,7 +34,7 @@ async function checkUserRole() {
 }
 
 // Sidebar + header stay in place on every cabinet page; only the content changes.
-export default async function CabinetLayout({ children }: LayoutProps<'/[lang]'>) {
+export default async function CabinetLayout({ children }: { children: React.ReactNode }) {
   // Check if user should be redirected to teacher dashboard
   await checkUserRole()
   

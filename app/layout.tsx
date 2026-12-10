@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   keywords: 'Билим жолу, частная школа, кыргызский язык, АЭМ',
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-slate-900">

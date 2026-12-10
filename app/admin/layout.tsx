@@ -86,7 +86,6 @@ const MENU = [
   {
     section: 'Система',
     items: [
-      { icon: ShieldCheck,  label: 'Роли и права',     href: '/admin/roles' },
       { icon: Settings,     label: 'Настройки',        href: '/admin/settings' },
       { icon: ScrollText,   label: 'Журнал действий',  href: '/admin/audit-log' },
     ],
