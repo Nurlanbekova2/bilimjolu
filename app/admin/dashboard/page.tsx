@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
                   <p className="text-sm">Пока нет активностей</p>
                 </div>
               ) : (
-                activities.map((activity) => {
+                activities.slice(0, 6).map((activity) => {
                   const activityConfig = {
                     grade: { icon: Star, color: '#f59e0b', bg: '#FFFBEB' },
                     attendance: { icon: CheckCircle, color: '#16a34a', bg: '#F0FDF4' },
