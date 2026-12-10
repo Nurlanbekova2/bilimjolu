@@ -38,7 +38,7 @@ export async function GET() {
   try {
     const activities: Array<{
       id: string
-      type: 'grade' | 'attendance' | 'behavior' | 'achievement'
+      type: 'grade' | 'attendance' | 'behavior' | 'achievement' | 'assignment'
       studentName: string
       description: string
       timestamp: string
@@ -155,6 +155,30 @@ export async function GET() {
         description: `Получил(а) значок "${sb.badge.name}"`,
         timestamp: sb.awardedAt.toISOString(),
         status: 'positive',
+      })
+    })
+
+    // 5. Последние сданные домашние задания (последние 5)
+    const recentSubmissions = await prisma.submission.findMany({
+      take: 5,
+      where: {
+        status: 'submitted',
+      },
+      orderBy: { submittedAt: 'desc' },
+      include: {
+        student: true,
+        assignment: true,
+      },
+    })
+
+    recentSubmissions.forEach(submission => {
+      activities.push({
+        id: `assignment-${submission.id}`,
+        type: 'assignment',
+        studentName: `${submission.student.firstName} ${submission.student.lastName}`,
+        description: `Сдал(а) задание "${submission.assignment.title}"`,
+        timestamp: submission.submittedAt.toISOString(),
+        status: 'neutral',
       })
     })
 

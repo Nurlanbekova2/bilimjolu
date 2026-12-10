@@ -26,6 +26,9 @@ export async function GET() {
       upcomingExams,
       todayLessons,
       todayGrades,
+      pendingAssignments,
+      totalBadgesAwarded,
+      allGrades,
     ] = await Promise.all([
       prisma.student.count({ where: { status: 'active' } }),
       prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
@@ -95,6 +98,23 @@ export async function GET() {
           },
         },
       }),
+      // Непроверенных домашних заданий
+      prisma.submission.count({
+        where: {
+          status: 'submitted',
+        },
+      }),
+      // Всего выданных значков
+      prisma.studentBadge.count(),
+      // Все оценки для расчета среднего балла
+      prisma.grade.findMany({
+        where: {
+          numericValue: { not: null },
+        },
+        select: {
+          numericValue: true,
+        },
+      }),
     ])
 
     const revenueTotal = recentPayments.reduce((sum, p) => sum + Number(p.amount), 0)
@@ -107,6 +127,15 @@ export async function GET() {
     const presentCount = attendanceMap['present'] || 0
     const averageAttendance = totalAttendanceCount > 0 
       ? Math.round((presentCount / totalAttendanceCount) * 100) 
+      : 0
+
+    // Вычисляем средний балл
+    const numericGrades = allGrades
+      .map(g => g.numericValue ? Number(g.numericValue) : null)
+      .filter((n): n is number => n !== null && n >= 2 && n <= 5)
+    
+    const averageGrade = numericGrades.length > 0
+      ? numericGrades.reduce((sum, grade) => sum + grade, 0) / numericGrades.length
       : 0
 
     return NextResponse.json({
@@ -127,6 +156,9 @@ export async function GET() {
         averageAttendance,
         todayLessons,
         todayGrades,
+        pendingAssignments,
+        totalBadges: totalBadgesAwarded,
+        averageGrade,
       },
     })
   } catch (err) {

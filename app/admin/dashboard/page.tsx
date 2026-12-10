@@ -19,11 +19,14 @@ interface DashboardStats {
   averageAttendance: number
   todayLessons: number
   todayGrades: number
+  pendingAssignments: number
+  totalBadges: number
+  averageGrade: number
 }
 
 interface RecentActivity {
   id: string
-  type: 'grade' | 'attendance' | 'behavior' | 'achievement'
+  type: 'grade' | 'attendance' | 'behavior' | 'achievement' | 'assignment'
   studentName: string
   description: string
   timestamp: string
@@ -126,7 +129,7 @@ export default function AdminDashboardPage() {
       {/* Быстрые действия */}
       <div>
         <h2 className="text-lg font-black text-[#17172F] mb-4">Быстрые действия</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <QuickActionCard
             title="Управление учениками"
             description="Успеваемость, поведение, достижения"
@@ -136,44 +139,60 @@ export default function AdminDashboardPage() {
             bg="#F1F5F9"
           />
           <QuickActionCard
-            title="Расписание занятий"
-            description="Просмотр и редактирование расписания"
-            icon={CalendarDays}
-            href="/admin/schedule"
-            color="#3b82f6"
-            bg="#EFF6FF"
+            title="Оценки"
+            description="Выставление и просмотр оценок"
+            icon={Star}
+            href="/admin/grades"
+            color="#f59e0b"
+            bg="#FFFBEB"
           />
           <QuickActionCard
-            title="Оценки и экзамены"
-            description="Управление оценками и экзаменами"
-            icon={BarChart3}
-            href="/admin/grades"
-            color="#06b6d4"
-            bg="#ECFEFF"
+            title="Домашние задания"
+            description="Создание и проверка заданий"
+            icon={FileText}
+            href="/admin/assignments"
+            color="#3b82f6"
+            bg="#EFF6FF"
           />
           <QuickActionCard
             title="Достижения"
             description="Значки и награды учеников"
             icon={Trophy}
             href="/admin/achievements"
-            color="#f59e0b"
-            bg="#FFFBEB"
-          />
-          <QuickActionCard
-            title="Регламенты"
-            description="Правила и требования школы"
-            icon={BookCheck}
-            href="/admin/student-management?tab=regulations"
             color="#ec4899"
             bg="#FDF2F8"
+          />
+          <QuickActionCard
+            title="Посещаемость"
+            description="Контроль присутствия учеников"
+            icon={CheckCircle}
+            href="/admin/attendance"
+            color="#16a34a"
+            bg="#F0FDF4"
+          />
+          <QuickActionCard
+            title="Расписание"
+            description="Расписание уроков и экзаменов"
+            icon={CalendarDays}
+            href="/admin/schedule"
+            color="#06b6d4"
+            bg="#ECFEFF"
+          />
+          <QuickActionCard
+            title="Экзамены"
+            description="Управление экзаменами"
+            icon={BarChart3}
+            href="/admin/exams"
+            color="#8b5cf6"
+            bg="#F5F3FF"
           />
           <QuickActionCard
             title="Аналитика"
             description="Отчеты и статистика"
             icon={TrendingUp}
             href="/admin/analytics"
-            color="#16a34a"
-            bg="#F0FDF4"
+            color="#10b981"
+            bg="#ECFDF5"
           />
         </div>
       </div>
@@ -206,6 +225,7 @@ export default function AdminDashboardPage() {
                     attendance: { icon: CheckCircle, color: '#16a34a', bg: '#F0FDF4' },
                     behavior: { icon: FileText, color: '#ef4444', bg: '#FEF2F2' },
                     achievement: { icon: Trophy, color: '#ec4899', bg: '#FDF2F8' },
+                    assignment: { icon: BookOpen, color: '#3b82f6', bg: '#EFF6FF' },
                   }[activity.type]
 
                   const ActivityIcon = activityConfig.icon
@@ -250,16 +270,16 @@ export default function AdminDashboardPage() {
             </h2>
             <div className="space-y-2">
               <NoticeItem
-                label="Новых заявок на поступление"
-                value={stats?.pendingAdmissions || 0}
-                href="/admin/admissions"
-                color="#f59e0b"
+                label="Непроверенных заданий"
+                value={stats?.pendingAssignments || 0}
+                href="/admin/assignments"
+                color="#3b82f6"
               />
               <NoticeItem
                 label="Предстоящих экзаменов"
                 value={stats?.upcomingExams || 0}
                 href="/admin/exams"
-                color="#3b82f6"
+                color="#8b5cf6"
               />
               <NoticeItem
                 label="Новых записей о поведении"
@@ -267,6 +287,34 @@ export default function AdminDashboardPage() {
                 href="/admin/student-management?tab=behavior"
                 color="#ef4444"
               />
+              <NoticeItem
+                label="Новых заявок на поступление"
+                value={stats?.pendingAdmissions || 0}
+                href="/admin/admissions"
+                color="#f59e0b"
+              />
+            </div>
+          </div>
+
+          {/* Успеваемость */}
+          <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-5">
+            <h2 className="text-sm font-black text-[#17172F] mb-3 flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-500" />
+              Успеваемость
+            </h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-600">Средний балл</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.averageGrade?.toFixed(1) || '0.0'}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-600">Оценок сегодня</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.todayGrades || 0}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-600">Значков получено</span>
+                <span className="text-lg font-black text-[#17172F]">{stats?.totalBadges || 0}</span>
+              </div>
             </div>
           </div>
 

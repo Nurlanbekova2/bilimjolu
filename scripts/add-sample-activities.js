@@ -228,6 +228,48 @@ async function main() {
     }
   }
 
+  // 6. Создаем домашние задания
+  console.log('\n6️⃣ Создание домашних заданий...')
+  
+  const assignmentCount = Math.min(classSubjects.length, 2)
+  const createdAssignments = []
+
+  for (let i = 0; i < assignmentCount; i++) {
+    const dueDate = new Date()
+    dueDate.setDate(dueDate.getDate() + 7) // Через неделю
+
+    const assignment = await prisma.assignment.create({
+      data: {
+        classSubjectId: classSubjects[i].id,
+        teacherId: teacher.id,
+        title: `Домашнее задание по ${classSubjects[i].subject.name}`,
+        description: `Решить задачи 1-10 на странице ${10 + i * 5}`,
+        dueAt: dueDate,
+        maxScore: 100,
+        isPublished: true,
+      },
+    })
+
+    createdAssignments.push(assignment)
+    console.log(`   📝 Создано: ${assignment.title}`)
+
+    // Создаем сдачу задания от одного ученика
+    if (students.length > i) {
+      await prisma.submission.create({
+        data: {
+          assignmentId: assignment.id,
+          studentId: students[i].id,
+          answerText: 'Задание выполнено',
+          submittedAt: new Date(),
+          status: 'submitted',
+          isLate: false,
+        },
+      })
+
+      console.log(`   ✅ ${students[i].firstName} ${students[i].lastName} сдал(а) задание`)
+    }
+  }
+
   console.log('\n' + '='.repeat(60))
   console.log('✅ ГОТОВО!')
   console.log('='.repeat(60))
@@ -237,6 +279,8 @@ async function main() {
   console.log(`   - Записей о посещаемости: ${attendanceCount}`)
   console.log(`   - Записей о поведении: ${Math.min(students.length, 3)}`)
   console.log(`   - Достижений: ${Math.min(students.length, 2)}`)
+  console.log(`   - Домашних заданий: ${createdAssignments.length}`)
+  console.log(`   - Сдано заданий: ${Math.min(assignmentCount, students.length)}`)
   console.log(`\n💡 Теперь на админ-панели отобразятся реальные данные!`)
   console.log(`   Перейдите на: http://localhost:3000/admin/dashboard\n`)
 }
