@@ -633,8 +633,128 @@ export default function TeacherDashboardPage() {
             </div>
           )}
 
-          {/* Soon tabs */}
-          {['classes','schedule','attendance','grades','assignments','materials','settings'].includes(active) && (
+          {/* Redirect tabs to admin pages */}
+          {active === 'classes' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+                  <BookOpen className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Мои классы</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления классами</p>
+                </div>
+              </div>
+              <Link href="/admin/classes"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#334155] to-[#5B8DEF] text-white shadow-lg hover:scale-105 transition-all">
+                <BookOpen className="w-5 h-5"/>
+                Перейти к управлению классами
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'schedule' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#06b6d4] to-[#0891b2] flex items-center justify-center shadow-lg">
+                  <CalendarDays className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Расписание</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления расписанием</p>
+                </div>
+              </div>
+              <Link href="/admin/schedule"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#06b6d4] to-[#0891b2] text-white shadow-lg hover:scale-105 transition-all">
+                <CalendarDays className="w-5 h-5"/>
+                Перейти к расписанию
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'attendance' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center shadow-lg">
+                  <ClipboardList className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Посещаемость</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления посещаемостью</p>
+                </div>
+              </div>
+              <Link href="/admin/attendance"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#10b981] to-[#059669] text-white shadow-lg hover:scale-105 transition-all">
+                <ClipboardList className="w-5 h-5"/>
+                Перейти к посещаемости
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'grades' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#f59e0b] to-[#d97706] flex items-center justify-center shadow-lg">
+                  <BarChart3 className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Оценки</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления оценками</p>
+                </div>
+              </div>
+              <Link href="/admin/grades"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-white shadow-lg hover:scale-105 transition-all">
+                <BarChart3 className="w-5 h-5"/>
+                Перейти к оценкам
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'assignments' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#7c3aed] flex items-center justify-center shadow-lg">
+                  <FileText className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Задания</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления заданиями</p>
+                </div>
+              </div>
+              <Link href="/admin/assignments"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] text-white shadow-lg hover:scale-105 transition-all">
+                <FileText className="w-5 h-5"/>
+                Перейти к заданиям
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'materials' && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ec4899] to-[#db2777] flex items-center justify-center shadow-lg">
+                  <BookCopy className="w-6 h-6 text-white" strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-[#17172F]">Материалы</h1>
+                  <p className="text-sm text-slate-500 mt-0.5">Перейдите в админ-панель для управления материалами</p>
+                </div>
+              </div>
+              <Link href="/admin/materials"
+                className="flex items-center justify-center gap-3 px-6 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[#ec4899] to-[#db2777] text-white shadow-lg hover:scale-105 transition-all">
+                <BookCopy className="w-5 h-5"/>
+                Перейти к материалам
+                <ChevronRight className="w-5 h-5"/>
+              </Link>
+            </div>
+          )}
+          
+          {active === 'settings' && (
             <SoonView label={TAB_LABELS[active]}/>
           )}
         </main>
