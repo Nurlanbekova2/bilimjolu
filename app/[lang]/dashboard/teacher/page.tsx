@@ -80,7 +80,7 @@ function Sidebar({
   open: boolean; onClose: () => void; active: TabId; onNav: (id: TabId) => void
 }) {
   const router = useRouter()
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [collapsed, setCollapsed] = useState<string[]>(['Коммуникации', 'Настройки'])
 
   function toggle(s: string) {
     setCollapsed(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])
