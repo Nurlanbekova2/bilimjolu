@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { SignJWT } from 'jose'
 
 export const dynamic = 'force-dynamic'
+
+const SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET ?? 'bilimjolu-fallback-secret'
+)
+
 const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
   student: { ru: 'Ученик',    kg: 'Окуучу',    en: 'Student' },
   teacher: { ru: 'Учитель',   kg: 'Мугалим',   en: 'Teacher' },
@@ -52,25 +58,40 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    if (existingUserRole) {
-      return NextResponse.json({
-        success: true,
-        message: 'Роль уже назначена',
+    if (!existingUserRole) {
+      // Assign role
+      await prisma.userRole.create({
+        data: {
+          userId,
+          roleId: existingRole.id,
+        },
       })
     }
 
-    // Assign role
-    await prisma.userRole.create({
-      data: {
-        userId,
-        roleId: existingRole.id,
-      },
-    })
-
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: 'Роль успешно назначена',
+      role,
     })
+
+    // If role is teacher or admin, generate admin token
+    if (role === 'teacher' || role === 'admin') {
+      const adminToken = await new SignJWT({ userId, role, email: session.user.email })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setIssuedAt()
+        .setExpirationTime('30d')
+        .sign(SECRET)
+
+      response.cookies.set('admin_session', adminToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+      })
+    }
+
+    return response
   } catch (error) {
     console.error('[assign-role] Error:', error)
     return NextResponse.json(

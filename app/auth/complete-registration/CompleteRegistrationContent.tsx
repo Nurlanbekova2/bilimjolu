@@ -32,8 +32,16 @@ export default function CompleteRegistrationContent() {
             // Clear pending role
             localStorage.removeItem('pendingRole')
             
-            // Redirect to home
-            router.push('/welcome')
+            // Redirect based on role
+            if (role === 'teacher') {
+              router.push('/admin/dashboard')
+            } else if (role === 'student') {
+              router.push('/ru')
+            } else if (role === 'guest') {
+              router.push('/ru')
+            } else {
+              router.push('/welcome')
+            }
           } else {
             console.error('Failed to assign role')
             router.push('/welcome')
