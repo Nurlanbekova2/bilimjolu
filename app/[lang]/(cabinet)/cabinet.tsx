@@ -840,7 +840,13 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const [xp,       setXp]       = useState(0)
   const [aiOpen,   setAiOpen]   = useState(false)
   const [messagesOpen, setMessagesOpen] = useState(false)
-  const [messages, setMessages] = useState<any[]>([])
+  const [messages, setMessages] = useState<Array<{ 
+    id: string; 
+    subject: string; 
+    content: string; 
+    isRead: boolean; 
+    sentAt?: string;
+  }>>([])
   const [theme,    setTheme]    = useState<Theme>('dark')
   const [userName, setUserName] = useState('Ученик')
   const [userAvatar, setUserAvatar] = useState<string | null>(null)

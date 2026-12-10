@@ -30,13 +30,13 @@ export default function AchievementsPage() {
       fetch('/api/student/achievements').then(r => r.json()),
     ]).then(([badgesData, achievementsData]) => {
       const allBadges = badgesData.badges || []
-      const earned = new Set((achievementsData.achievements || []).map((a: any) => a.id))
+      const earned = new Set((achievementsData.achievements || []).map((a: { id: string }) => a.id))
       
-      setBadges(allBadges.map((b: any) => ({
+      setBadges(allBadges.map((b: { id: string; name: string; description: string }) => ({
         ...b,
         earned: earned.has(b.id),
-        awardedAt: (achievementsData.achievements || []).find((a: any) => a.id === b.id)?.awardedAt,
-        note: (achievementsData.achievements || []).find((a: any) => a.id === b.id)?.note,
+        awardedAt: (achievementsData.achievements || []).find((a: { id: string; awardedAt?: string }) => a.id === b.id)?.awardedAt,
+        note: (achievementsData.achievements || []).find((a: { id: string; note?: string }) => a.id === b.id)?.note,
       })))
       setLoading(false)
     }).catch(() => {
