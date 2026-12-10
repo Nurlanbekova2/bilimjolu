@@ -27,6 +27,11 @@ export function StudentNotice({ reason }: { reason: Exclude<StudentDataReason, n
           <LogIn className="w-4 h-4" /> Войти
         </Link>
       )}
+      {reason === 'not-student' && (
+        <Link href="/ru/link-student" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-[#334155] hover:bg-[#1e293b]">
+          Привязать профиль ученика
+        </Link>
+      )}
     </div>
   )
 }
