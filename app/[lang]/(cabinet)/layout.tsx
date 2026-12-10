@@ -11,23 +11,24 @@ async function checkUserRole() {
     return null
   }
 
-  // Check if user has teacher role
-  const teacherRole = await prisma.role.findUnique({
-    where: { code: 'teacher' }
+  // Get all user roles
+  const userRoles = await prisma.userRole.findMany({
+    where: {
+      userId: session.user.id
+    },
+    include: {
+      role: true
+    }
   })
 
-  if (teacherRole) {
-    const userHasTeacherRole = await prisma.userRole.findFirst({
-      where: {
-        userId: session.user.id,
-        roleId: teacherRole.id
-      }
-    })
-
-    // If user has teacher role, redirect to teacher dashboard
-    if (userHasTeacherRole) {
-      redirect('/ru/dashboard/teacher')
-    }
+  const roleCodes = userRoles.map(ur => ur.role.code)
+  
+  // If user has teacher role BUT NOT student role, redirect to teacher dashboard
+  const hasTeacher = roleCodes.includes('teacher')
+  const hasStudent = roleCodes.includes('student')
+  
+  if (hasTeacher && !hasStudent) {
+    redirect('/ru/dashboard/teacher')
   }
 
   return session.user.id
