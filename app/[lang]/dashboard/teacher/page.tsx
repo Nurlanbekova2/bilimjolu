@@ -423,7 +423,7 @@ function DashboardView({ data, loading, onRefresh }: {
                 { icon: ClipboardList,label: 'Отметить посещ.',    id: 'attendance',  color: '#10b981' },
                 { icon: BookCopy,     label: 'Загрузить материал', id: 'materials',   color: '#334155' },
               ].map(({ icon: Icon, label, id, color }) => (
-                <button key={id}
+                <Link key={id} href={`/admin/${id}`}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:text-[#17172F] transition-all group bg-white border-2 border-[#EEF0F8] hover:border-[#334155]/20 hover:shadow-md"
                   >
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center transition-all group-hover:scale-110 shadow-sm"
@@ -432,7 +432,7 @@ function DashboardView({ data, loading, onRefresh }: {
                   </div>
                   {label}
                   <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"/>
-                </button>
+                </Link>
               ))}
             </div>
           </section>
