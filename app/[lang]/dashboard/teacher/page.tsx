@@ -527,18 +527,6 @@ export default function TeacherDashboardPage() {
         {/* Content */}
         <main className="flex-1 p-5 lg:p-8 overflow-y-auto">
 
-          {active !== 'dashboard' && (
-            <div className="flex items-center gap-2 mb-6">
-              <button onClick={() => setActive('dashboard')}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-all hover:scale-105 bg-white border-2 border-[#EEF0F8] text-slate-600 hover:text-[#334155] hover:border-[#334155]/20 shadow-sm">
-                <LayoutDashboard className="w-3.5 h-3.5"/>
-                Дашборд
-              </button>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-300"/>
-              <span className="text-sm font-black text-[#17172F]">{TAB_LABELS[active]}</span>
-            </div>
-          )}
-
           {active === 'dashboard' && (
             <DashboardView data={data} loading={loading} onRefresh={fetchData}/>
           )}
