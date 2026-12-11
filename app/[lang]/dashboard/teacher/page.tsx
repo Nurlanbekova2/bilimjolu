@@ -11,6 +11,7 @@ import {
   ChevronDown, ChevronRight, Bell, RefreshCw, Loader2,
   Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2,
 } from 'lucide-react'
+import MyClassesView from '@/app/components/teacher/MyClassesView'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface Stats   { teacherCount: number; studentCount: number; classCount: number; assignmentCount: number }
@@ -46,10 +47,10 @@ const MENU = [
   {
     section: 'Учебный процесс',
     items: [
-      { icon: BookOpen,      label: 'Мои классы',         id: 'classes'     },
+      { icon: BookOpen,      label: 'Мои классы',         id: 'my-classes'  },
+      { icon: BarChart3,     label: 'Оценки',             id: 'grades'      },
       { icon: CalendarDays,  label: 'Расписание',         id: 'schedule'    },
       { icon: ClipboardList, label: 'Посещаемость',       id: 'attendance'  },
-      { icon: BarChart3,     label: 'Оценки',             id: 'grades'      },
       { icon: FileText,      label: 'Задания',            id: 'assignments' },
       { icon: BookCopy,      label: 'Материалы',          id: 'materials'   },
     ],
@@ -70,7 +71,7 @@ const MENU = [
   },
 ]
 
-type TabId = 'dashboard' | 'classes' | 'schedule' | 'attendance' | 'grades'
+type TabId = 'dashboard' | 'my-classes' | 'grades' | 'schedule' | 'attendance'
   | 'assignments' | 'materials' | 'announcements' | 'news' | 'events' | 'settings'
 
 // ─── Sidebar ────────────────────────────────────────────────────────────────────
@@ -465,8 +466,8 @@ export default function TeacherDashboardPage() {
   useEffect(() => { fetchData() }, [fetchData])
 
   const TAB_LABELS: Record<TabId, string> = {
-    dashboard: 'Дашборд', classes: 'Мои классы', schedule: 'Расписание',
-    attendance: 'Посещаемость', grades: 'Оценки', assignments: 'Задания',
+    dashboard: 'Дашборд', 'my-classes': 'Мои классы', grades: 'Оценки', schedule: 'Расписание',
+    attendance: 'Посещаемость', assignments: 'Задания',
     materials: 'Материалы', announcements: 'Объявления', news: 'Новости',
     events: 'Мероприятия', settings: 'Настройки профиля',
   }
@@ -621,13 +622,16 @@ export default function TeacherDashboardPage() {
             </div>
           )}
 
-          {/* Classes tab - direct management */}
-          {active === 'classes' && (
+          {/* My Classes - view all students and their grades */}
+          {active === 'my-classes' && <MyClassesView />}
+          
+          {/* Grades - teacher can assign grades */}
+          {active === 'grades' && (
             <div className="space-y-6">
               <iframe 
-                src="/admin/classes?embed=true" 
+                src="/admin/grades?embed=true" 
                 className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление классами"
+                title="Выставление оценок"
               />
             </div>
           )}
@@ -648,16 +652,6 @@ export default function TeacherDashboardPage() {
                 src="/admin/attendance?embed=true" 
                 className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
                 title="Управление посещаемостью"
-              />
-            </div>
-          )}
-          
-          {active === 'grades' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/grades?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление оценками"
               />
             </div>
           )}
