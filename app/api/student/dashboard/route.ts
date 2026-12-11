@@ -14,11 +14,33 @@ export async function GET(request: NextRequest) {
       )
     }
     
+    // Если пользователь не студент (например, гость), показываем базовый дашборд
     if (result.status === 'not-student') {
-      return NextResponse.json(
-        { success: false, message: 'Профиль ученика не найден' },
-        { status: 404 }
-      )
+      return NextResponse.json({
+        success: true,
+        data: {
+          student: {
+            id: null,
+            name: 'Гость',
+            firstName: 'Гость',
+            lastName: '',
+            studentCode: null,
+            email: null,
+            className: null,
+            gradeLevel: null,
+            experiencePoints: 0,
+          },
+          badges: [],
+          grades: {
+            recent: [],
+            average: 0,
+            total: 0,
+          },
+          behaviorNotes: [],
+          schedule: [],
+          regulations: [],
+        },
+      })
     }
     
     const { student, class: studentClass } = result
