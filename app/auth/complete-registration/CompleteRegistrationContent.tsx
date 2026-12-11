@@ -56,13 +56,13 @@ export default function CompleteRegistrationContent() {
               return
             } else if (role === 'student') {
               console.log('[CompleteRegistration] === STUDENT REDIRECT ===')
-              console.log('[CompleteRegistration] Redirecting to: /ru')
-              window.location.href = '/ru'
+              console.log('[CompleteRegistration] Redirecting to: /ru/dashboard')
+              window.location.href = '/ru/dashboard'
               return
             } else if (role === 'guest') {
               console.log('[CompleteRegistration] === GUEST REDIRECT ===')
-              console.log('[CompleteRegistration] Redirecting to: /ru')
-              window.location.href = '/ru'
+              console.log('[CompleteRegistration] Redirecting to: /ru/dashboard')
+              window.location.href = '/ru/dashboard'
               return
             } else {
               console.log('[CompleteRegistration] === UNKNOWN ROLE ===')
