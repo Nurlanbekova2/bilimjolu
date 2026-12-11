@@ -437,7 +437,11 @@ export default function StudentDashboard({ lang }: DashboardProps) {
     if (avatar) setUserAvatar(avatar)
   }, [])
 
-  const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [
+  // Проверяем является ли пользователь реальным учеником (не гостем)
+  const isStudent = dashboardData?.student?.id !== null && dashboardData?.student?.id !== undefined
+  
+  // Для гостей показываем только базовую навигацию (без персональных данных)
+  const navItems: { id: NavId; icon: React.ElementType; label: string }[] = isStudent ? [
     { id: 'home',         icon: Home,       label: t.nav.home         },
     { id: 'path',         icon: TrendingUp, label: t.nav.path         },
     { id: 'progress',     icon: BarChart3,  label: t.nav.progress     },
@@ -447,11 +451,22 @@ export default function StudentDashboard({ lang }: DashboardProps) {
     { id: 'achievements', icon: Trophy,     label: t.nav.achievements },
     { id: 'map',          icon: MapPin,     label: t.nav.map          },
     { id: 'profile',      icon: User,       label: t.nav.profile      },
+  ] : [
+    // Гость - только общая информация
+    { id: 'home',         icon: Home,       label: t.nav.home         },
+    { id: 'library',      icon: Library,    label: t.nav.library      },
+    { id: 'news',         icon: Bell,       label: t.nav.news         },
+    { id: 'map',          icon: MapPin,     label: t.nav.map          },
   ]
 
-  const quickActions = [
+  // Быстрые действия - только для учеников
+  const quickActions = isStudent ? [
     { icon: Calendar,  label: t.quick.schedule, href: `/${lang}/schedule` },
     { icon: BarChart3, label: t.quick.grades,   href: `/${lang}/progress` },
+    { icon: Library,   label: t.quick.library,  href: `/${lang}/library` },
+    { icon: MapPin,    label: t.quick.map,      href: `/${lang}/map` },
+  ] : [
+    // Гость - только общие ссылки
     { icon: Library,   label: t.quick.library,  href: `/${lang}/library` },
     { icon: MapPin,    label: t.quick.map,      href: `/${lang}/map` },
   ]
@@ -571,24 +586,26 @@ export default function StudentDashboard({ lang }: DashboardProps) {
         <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/5"/>
       </div>
 
-      {/* Stats strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { icon: '🎓', val: '98%',  label: t.stats.attendance, color: '#334155' },
-          { icon: '👥', val: '1 250',label: t.stats.students,   color: '#06b6d4' },
-          { icon: '🏆', val: '120+', label: t.stats.achievements,color: '#f59e0b' },
-          { icon: '📅', val: '12',   label: t.stats.events,     color: '#10b981' },
-        ].map(({ icon, val, label, color }) => (
-          <div key={label} className="db-card flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-              style={{ background: `${color}18` }}>{icon}</div>
-            <div>
-              <div className="text-lg font-black db-text">{val}</div>
-              <div className="text-xs db-muted">{label}</div>
+      {/* Stats strip - только для учеников */}
+      {isStudent && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { icon: '🎓', val: '98%',  label: t.stats.attendance, color: '#334155' },
+            { icon: '👥', val: '1 250',label: t.stats.students,   color: '#06b6d4' },
+            { icon: '🏆', val: '120+', label: t.stats.achievements,color: '#f59e0b' },
+            { icon: '📅', val: '12',   label: t.stats.events,     color: '#10b981' },
+          ].map(({ icon, val, label, color }) => (
+            <div key={label} className="db-card flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+                style={{ background: `${color}18` }}>{icon}</div>
+              <div>
+                <div className="text-lg font-black db-text">{val}</div>
+                <div className="text-xs db-muted">{label}</div>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Subjects section */}
       <div>
@@ -734,6 +751,24 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
   /* ── Achievements view ─────────────────────────────────────────────────── */
   const AchievementsView = () => {
+    // Для гостей достижения недоступны
+    if (!isStudent) {
+      return (
+        <div className="space-y-5">
+          <h2 className="text-xl font-black db-text">{t.nav.achievements}</h2>
+          <div className="db-card text-center py-20">
+            <div className="text-6xl mb-4">🔒</div>
+            <div className="text-lg font-black db-text mb-2">
+              {lang === 'kg' ? 'Бул бөлүм жеткиликсиз' : lang === 'en' ? 'This section is not available' : 'Этот раздел недоступен'}
+            </div>
+            <div className="text-sm db-muted">
+              {lang === 'kg' ? 'Бул бөлүм тек окуучулар үчүн' : lang === 'en' ? 'This section is only available for students' : 'Этот раздел доступен только для учеников'}
+            </div>
+          </div>
+        </div>
+      )
+    }
+    
     console.log('[AchievementsView] Rendering with data:', {
       loading,
       badgesCount: dashboardData?.badges?.length || 0,
@@ -863,6 +898,24 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
   /* ── Progress view: grades and performance ─────────────────────────────── */
   const ProgressView = () => {
+    // Для гостей успеваемость недоступна
+    if (!isStudent) {
+      return (
+        <div className="space-y-5">
+          <h2 className="text-xl font-black db-text">{t.nav.progress}</h2>
+          <div className="db-card text-center py-20">
+            <div className="text-6xl mb-4">🔒</div>
+            <div className="text-lg font-black db-text mb-2">
+              {lang === 'kg' ? 'Бул бөлүм жеткиликсиз' : lang === 'en' ? 'This section is not available' : 'Этот раздел недоступен'}
+            </div>
+            <div className="text-sm db-muted">
+              {lang === 'kg' ? 'Бул бөлүм тек окуучулар үчүн' : lang === 'en' ? 'This section is only available for students' : 'Этот раздел доступен только для учеников'}
+            </div>
+          </div>
+        </div>
+      )
+    }
+    
     console.log('[ProgressView] Rendering with data:', {
       loading,
       gradesCount: dashboardData?.grades?.recent?.length || 0,
@@ -959,6 +1012,25 @@ export default function StudentDashboard({ lang }: DashboardProps) {
 
   /* ── Profile view ──────────────────────────────────────────────────────── */
   const ProfileView = () => {
+    // Для гостей профиль ограничен
+    if (!isStudent) {
+      return (
+        <div className="space-y-5 max-w-lg">
+          <h2 className="text-xl font-black db-text">{t.nav.profile}</h2>
+          <div className="db-card text-center py-12">
+            <div className="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl font-black text-white"
+              style={{ background: 'linear-gradient(135deg,#334155,#475569)' }}>
+              👤
+            </div>
+            <div className="font-black text-lg db-text">{userName || 'Гость'}</div>
+            <div className="db-muted text-xs mt-0.5">
+              {lang === 'kg' ? 'Конок' : lang === 'en' ? 'Guest' : 'Гость'}
+            </div>
+          </div>
+        </div>
+      )
+    }
+    
     // Используем данные из API если есть, иначе из localStorage
     const studentData = dashboardData?.student
     const displayName = studentData?.name || userName
