@@ -4,12 +4,15 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { Home, Library, Bell, MapPin, Menu, X, GraduationCap, LogOut } from 'lucide-react'
 import { LogoutButton } from '@/components/LogoutButton'
+import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 type Locale = 'ru' | 'kg' | 'en'
 type NavId = 'home' | 'library' | 'news' | 'map'
 
 interface GuestDashboardProps {
   lang: Locale
+  availableRoles?: Array<'student' | 'teacher' | 'guest'>
+  currentRole?: 'student' | 'teacher' | 'guest'
 }
 
 const T = {
@@ -90,7 +93,7 @@ const T = {
   },
 }
 
-export default function GuestDashboard({ lang }: GuestDashboardProps) {
+export default function GuestDashboard({ lang, availableRoles = [], currentRole = 'guest' }: GuestDashboardProps) {
   const t = T[lang]
   const [active, setActive] = useState<NavId>('home')
   const [sideOpen, setSideOpen] = useState(false)
@@ -208,6 +211,15 @@ export default function GuestDashboard({ lang }: GuestDashboardProps) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* Role Switcher */}
+            {availableRoles.length > 1 && (
+              <RoleSwitcher 
+                currentRole={currentRole} 
+                availableRoles={availableRoles}
+                lang={lang}
+              />
+            )}
+
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200 shadow-sm">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-slate-500 to-slate-600 flex items-center justify-center shadow-md">
                 <span className="text-[10px] font-black text-white">👤</span>

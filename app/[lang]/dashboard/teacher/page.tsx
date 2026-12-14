@@ -4,8 +4,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
-import { signOut } from 'next-auth/react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { signOut, useSession } from 'next-auth/react'
 import {
   GraduationCap, LayoutDashboard, BookOpen, Users, CalendarDays,
   ClipboardList, BarChart3, FileText, BookCopy, Megaphone,
@@ -14,6 +14,7 @@ import {
   Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2,
 } from 'lucide-react'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
+import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface Stats   { teacherCount: number; studentCount: number; classCount: number; assignmentCount: number }
@@ -449,11 +450,13 @@ function DashboardView({ data, loading, onRefresh }: {
 export default function TeacherDashboardPage() {
   const params = useParams()
   const lang   = (params?.lang as string) ?? 'ru'
+  const { data: session } = useSession()
 
   const [sideOpen, setSideOpen] = useState(false)
   const [active,   setActive]   = useState<TabId>('dashboard')
   const [data,     setData]     = useState<DashData | null>(null)
   const [loading,  setLoading]  = useState(true)
+  const [availableRoles, setAvailableRoles] = useState<Array<'student' | 'teacher' | 'guest'>>(['teacher'])
 
   const fetchData = useCallback(async () => {
     setLoading(true)
@@ -464,6 +467,38 @@ export default function TeacherDashboardPage() {
     } catch { /* silent */ }
     finally { setLoading(false) }
   }, [])
+
+  // Fetch available roles
+  useEffect(() => {
+    async function fetchRoles() {
+      if (!session?.user?.id) return
+      
+      try {
+        const res = await fetch('/api/user/roles')
+        const json = await res.json()
+        
+        if (json.success && json.roles) {
+          const roles: Array<'student' | 'teacher' | 'guest'> = []
+          
+          if (json.roles.includes('student') && json.isStudent) {
+            roles.push('student')
+          }
+          if (json.roles.includes('teacher')) {
+            roles.push('teacher')
+          }
+          if (!json.isStudent && !json.roles.includes('teacher')) {
+            roles.push('guest')
+          }
+          
+          setAvailableRoles(roles)
+        }
+      } catch (err) {
+        console.error('Failed to fetch roles:', err)
+      }
+    }
+    
+    fetchRoles()
+  }, [session?.user?.id])
 
   useEffect(() => { fetchData() }, [fetchData])
 
@@ -510,6 +545,15 @@ export default function TeacherDashboardPage() {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* Role Switcher */}
+            {availableRoles.length > 1 && (
+              <RoleSwitcher 
+                currentRole="teacher" 
+                availableRoles={availableRoles}
+                lang={lang as 'ru' | 'kg' | 'en'}
+              />
+            )}
+
             <button onClick={fetchData}
               className="p-2.5 rounded-xl text-slate-500 hover:text-[#334155] hover:bg-slate-100 transition-all shadow-sm border border-[#EEF0F8]"
               title="Обновить">

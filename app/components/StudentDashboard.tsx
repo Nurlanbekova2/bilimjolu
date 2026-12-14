@@ -12,13 +12,18 @@ import { LogoutButton } from '@/components/LogoutButton'
 import { BadgeIcon } from '@/components/BadgeIcon'
 import { useStudentBadges } from '@/hooks/useStudentBadges'
 import { pickText } from '@/lib/content'
+import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 /* ── Types & Config ──────────────────────────────────────────────────────── */
 type Locale = 'ru' | 'kg' | 'en'
 type NavId  = 'home' | 'path' | 'progress' | 'schedule' | 'library' |
               'news' | 'achievements' | 'map' | 'profile' | 'settings'
 
-interface DashboardProps { lang: Locale }
+interface DashboardProps { 
+  lang: Locale
+  availableRoles?: Array<'student' | 'teacher' | 'guest'>
+  currentRole?: 'student' | 'teacher' | 'guest'
+}
 
 /* ── i18n copy ───────────────────────────────────────────────────────────── */
 const T = {
@@ -380,7 +385,7 @@ function MiniAIChat({ lang }: { lang: Locale }) {
 }
 
 /* ── Main Dashboard Component ─────────────────────────────────────────────── */
-export default function StudentDashboard({ lang }: DashboardProps) {
+export default function StudentDashboard({ lang, availableRoles = [], currentRole = 'student' }: DashboardProps) {
   const { badges } = useStudentBadges()
   const t = T[lang]
   const [active,     setActive]     = useState<NavId>('home')
@@ -1053,6 +1058,15 @@ export default function StudentDashboard({ lang }: DashboardProps) {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
+            {/* Role Switcher */}
+            {availableRoles.length > 1 && (
+              <RoleSwitcher 
+                currentRole={currentRole} 
+                availableRoles={availableRoles}
+                lang={lang}
+              />
+            )}
+
             {/* Notifications */}
             <button className="relative p-2 rounded-xl transition-colors hover:bg-white/5">
               <Bell className="w-5 h-5 db-muted"/>
