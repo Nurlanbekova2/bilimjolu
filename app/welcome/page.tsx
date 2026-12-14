@@ -16,11 +16,6 @@ export default function WelcomePage() {
   useEffect(() => {
     // Check for pending role in localStorage
     const pendingRole = localStorage.getItem('pending_role')
-    if (pendingRole && ['guest', 'student', 'teacher'].includes(pendingRole)) {
-      sessionStorage.setItem('selectedRole', pendingRole)
-    } else {
-      sessionStorage.removeItem('selectedRole')
-    }
     
     if (pendingRole && session?.user?.id && !roleAssigned) {
       // Assign the role
@@ -44,22 +39,6 @@ export default function WelcomePage() {
   const handleCardClick = () => {
     // cabinet in the language the visitor last used (cookie set by the proxy)
     const lang = document.cookie.match(/(?:^|; )lang=(ru|kg|en)/)?.[1] ?? 'ru'
-    const selectedRole = sessionStorage.getItem('selectedRole')
-    if (selectedRole === 'guest') {
-      sessionStorage.removeItem('selectedRole')
-      router.push(`/${lang}/dashboard?role=guest`)
-      return
-    }
-    if (selectedRole === 'teacher') {
-      sessionStorage.removeItem('selectedRole')
-      router.push(`/${lang}/dashboard/teacher`)
-      return
-    }
-    if (selectedRole === 'student') {
-      sessionStorage.removeItem('selectedRole')
-      router.push(`/${lang}/dashboard?role=student`)
-      return
-    }
     router.push(`/${lang}`)
   }
 
