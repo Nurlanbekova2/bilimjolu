@@ -66,7 +66,8 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
             className="fixed bottom-24 right-6 w-[calc(100vw-3rem)] max-w-md z-50 shadow-2xl rounded-2xl overflow-hidden animate-slide-up"
             style={{ 
               background: P.white,
-              maxHeight: 'calc(100vh - 10rem)',
+              height: 'min(680px, calc(100dvh - 8rem))',
+              maxHeight: 'calc(100dvh - 8rem)',
               animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >

@@ -149,7 +149,7 @@ export default function AIChat({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="flex h-full min-h-[440px] flex-col rounded-2xl overflow-hidden border"
+    <div className="flex h-full min-h-0 flex-col rounded-2xl overflow-hidden border"
       style={{ background: P.white, borderColor:'rgba(0,0,0,0.1)' }}>
       <div className="flex items-center gap-3 px-5 py-4 border-b"
         style={{ borderColor:'rgba(0,0,0,0.08)', background:'rgba(0,0,0,0.02)' }}>
@@ -172,7 +172,7 @@ export default function AIChat({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="min-h-[220px] flex-1 overflow-y-auto p-5 space-y-3" aria-live="polite">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-3" aria-live="polite">
         {messages.map((message, index) => (
           <div key={`${index}-${message.role}`} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap"
@@ -221,7 +221,7 @@ export default function AIChat({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <form onSubmit={sendMessage} className="px-5 pb-5">
+      <form onSubmit={sendMessage} className="shrink-0 px-5 pb-5">
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border"
           style={{ background:'rgba(0,0,0,0.03)', borderColor:'rgba(0,0,0,0.1)' }}>
           <input
