@@ -24,10 +24,20 @@ export default function CompleteRegistrationContent() {
           console.log('[CompleteRegistration] Starting registration for role:', role)
           console.log('[CompleteRegistration] User email:', session.user.email)
           
-          // Store the selected role in sessionStorage BEFORE API call
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('selectedRole', role)
-            console.log('[CompleteRegistration] Stored selected role in sessionStorage:', role)
+          const lang = document.cookie.match(/(?:^|; )lang=(ru|kg|en)/)?.[1] ?? 'ru'
+
+          // Guest is a public information view, so it does not need a privileged
+          // database role. Preserve the user's explicit selection in the URL.
+          if (role === 'guest') {
+            localStorage.removeItem('pendingRole')
+            localStorage.removeItem('pending_role')
+            router.replace(`/${lang}/dashboard?role=guest`)
+            return
+          }
+
+          if (role !== 'student' && role !== 'teacher') {
+            router.replace('/welcome')
+            return
           }
           
           // Send role assignment to backend
@@ -43,6 +53,7 @@ export default function CompleteRegistrationContent() {
           if (response.ok) {
             // Clear pending role
             localStorage.removeItem('pendingRole')
+            localStorage.removeItem('pending_role')
             
             console.log('[CompleteRegistration] Role assigned successfully')
             console.log('[CompleteRegistration] About to redirect based on role:', role)
@@ -52,17 +63,12 @@ export default function CompleteRegistrationContent() {
               console.log('[CompleteRegistration] === TEACHER REDIRECT ===')
               console.log('[CompleteRegistration] Redirecting to: /ru/dashboard/teacher')
               // Use replace to prevent back button issues
-              window.location.href = '/ru/dashboard/teacher'
+              window.location.replace(`/${lang}/dashboard/teacher`)
               return
             } else if (role === 'student') {
               console.log('[CompleteRegistration] === STUDENT REDIRECT ===')
               console.log('[CompleteRegistration] Redirecting to: /ru/dashboard')
-              window.location.href = '/ru/dashboard'
-              return
-            } else if (role === 'guest') {
-              console.log('[CompleteRegistration] === GUEST REDIRECT ===')
-              console.log('[CompleteRegistration] Redirecting to: /ru/dashboard')
-              window.location.href = '/ru/dashboard'
+              window.location.replace(`/${lang}/dashboard?role=student`)
               return
             } else {
               console.log('[CompleteRegistration] === UNKNOWN ROLE ===')

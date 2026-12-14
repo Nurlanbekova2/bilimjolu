@@ -120,6 +120,8 @@ function RegisterContent() {
       const data = await res.json()
       
       if (data.success) {
+        // Keep the selected view through credentials sign-in as well as OAuth.
+        localStorage.setItem('pending_role', role ?? 'guest')
         // Auto sign-in after registration
         const signInResult = await signIn('credentials', {
           email: formData.email.toLowerCase().trim(),
