@@ -79,13 +79,29 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  const userSession = await hasUserSession(request)
+
+  // Returning users should never be asked to choose a role again. Their
+  // account profiles determine the correct dashboard after localization.
+  if (
+    userSession &&
+    (pathname === '/register' || pathname === '/auth/register' || pathname === '/auth/login')
+  ) {
+    const cookieLang = request.cookies.get('lang')?.value
+    const locale = hasLocale(cookieLang ?? '') ? cookieLang! : DEFAULT_LOCALE
+    const dashboardUrl = request.nextUrl.clone()
+    dashboardUrl.pathname = `/${locale}/dashboard`
+    dashboardUrl.search = ''
+    return NextResponse.redirect(dashboardUrl)
+  }
+
   // ── Site pages require a signed-in user; logged-out visitors only see registration ──
   if (
     !pathname.startsWith('/_next') &&
     !pathname.startsWith('/api') &&
     !pathname.includes('.') &&
     !isPublicPage(pathname) &&
-    !(await hasUserSession(request))
+    !userSession
   ) {
     const registerUrl = request.nextUrl.clone()
     registerUrl.pathname = '/register'
