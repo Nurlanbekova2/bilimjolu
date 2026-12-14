@@ -1,14 +1,72 @@
 import { NextResponse } from 'next/server'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
 /**
  * GET /api/teacher/dashboard
  * Returns aggregated stats + recent data for the teacher dashboard.
- * No auth guard yet — relies on the teacher knowing their own email
- * stored in employee.address JSON blob.
+ * Requires teacher role and approved status.
  */
 export async function GET() {
   try {
+    // Check authentication
+    const session = await auth()
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    // Check if user has teacher role
+    const userRoles = await prisma.userRole.findMany({
+      where: { userId: session.user.id },
+      include: { role: true }
+    })
+
+    const isTeacher = userRoles.some(ur => ur.role.code === 'teacher')
+    
+    if (!isTeacher) {
+      return NextResponse.json(
+        { success: false, error: 'Access denied. Teacher role required.' },
+        { status: 403 }
+      )
+    }
+
+    // Check if teacher profile exists and is approved
+    const employee = await prisma.employee.findUnique({
+      where: { userId: session.user.id },
+      select: { 
+        id: true, 
+        isTeacher: true, 
+        status: true,
+        firstName: true,
+        lastName: true
+      }
+    })
+
+    if (!employee || !employee.isTeacher) {
+      return NextResponse.json(
+        { success: false, error: 'Teacher profile not found.' },
+        { status: 404 }
+      )
+    }
+
+    // Check approval status
+    const isApproved = employee.status === 'active'
+    
+    if (!isApproved) {
+      return NextResponse.json({
+        success: false,
+        error: 'pending_approval',
+        message: 'Ваш профиль учителя ожидает одобрения администратора.',
+        teacher: {
+          name: `${employee.lastName} ${employee.firstName}`,
+          status: employee.status
+        }
+      }, { status: 403 })
+    }
     // ── Counts ────────────────────────────────────────────────
     const [
       teacherCount,

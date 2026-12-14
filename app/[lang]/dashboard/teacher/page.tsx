@@ -457,13 +457,20 @@ export default function TeacherDashboardPage() {
   const [data,     setData]     = useState<DashData | null>(null)
   const [loading,  setLoading]  = useState(true)
   const [availableRoles, setAvailableRoles] = useState<Array<'student' | 'teacher' | 'guest'>>(['teacher'])
+  const [approvalError, setApprovalError] = useState<string | null>(null)
 
   const fetchData = useCallback(async () => {
     setLoading(true)
+    setApprovalError(null)
     try {
       const res = await fetch('/api/teacher/dashboard')
       const json = await res.json()
-      if (json.success) setData(json as DashData)
+      
+      if (json.success) {
+        setData(json as DashData)
+      } else if (json.error === 'pending_approval') {
+        setApprovalError(json.message || 'Ваш профиль ожидает одобрения администратора.')
+      }
     } catch { /* silent */ }
     finally { setLoading(false) }
   }, [])
@@ -574,12 +581,53 @@ export default function TeacherDashboardPage() {
         {/* Content */}
         <main className="flex-1 p-5 lg:p-8 overflow-y-auto">
 
-          {active === 'dashboard' && (
+          {/* Approval Pending Message */}
+          {approvalError && (
+            <div className="max-w-2xl mx-auto">
+              <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-8 shadow-lg">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0 shadow-md">
+                    <Clock className="w-8 h-8 text-white" strokeWidth={2.5}/>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-2xl font-black text-slate-900 mb-2">Ожидание одобрения</h2>
+                    <p className="text-slate-700 leading-relaxed mb-4">{approvalError}</p>
+                    <div className="text-sm text-slate-600">
+                      <p className="mb-2">Администратор школы должен одобрить ваш профиль учителя, прежде чем вы сможете:</p>
+                      <ul className="list-disc list-inside space-y-1 ml-2">
+                        <li>Ставить оценки ученикам</li>
+                        <li>Добавлять учебные материалы</li>
+                        <li>Управлять своими классами</li>
+                        <li>Создавать задания</li>
+                      </ul>
+                    </div>
+                    <div className="mt-6 flex items-center gap-3">
+                      <button
+                        onClick={fetchData}
+                        disabled={loading}
+                        className="px-4 py-2 rounded-xl bg-white border-2 border-amber-200 text-sm font-bold text-slate-900 hover:bg-amber-50 transition-all shadow-sm disabled:opacity-50"
+                      >
+                        {loading ? <Loader2 className="w-4 h-4 animate-spin inline mr-2"/> : <RefreshCw className="w-4 h-4 inline mr-2"/>}
+                        Проверить статус
+                      </button>
+                      {availableRoles.length > 1 && (
+                        <span className="text-xs text-slate-500">
+                          Вы можете переключиться на другую роль используя меню в верхнем правом углу
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!approvalError && active === 'dashboard' && (
             <DashboardView data={data} loading={loading} onRefresh={fetchData}/>
           )}
 
           {/* Announcements standalone tab */}
-          {active === 'announcements' && (
+          {!approvalError && active === 'announcements' && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#f59e0b] to-[#f97316] flex items-center justify-center shadow-lg">
@@ -604,7 +652,7 @@ export default function TeacherDashboardPage() {
           )}
 
           {/* News standalone tab */}
-          {active === 'news' && (
+          {!approvalError && active === 'news' && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#334155] to-[#475569] flex items-center justify-center shadow-lg">
@@ -628,7 +676,7 @@ export default function TeacherDashboardPage() {
           )}
 
           {/* Events standalone tab */}
-          {active === 'events' && (
+          {!approvalError && active === 'events' && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#22c55e] flex items-center justify-center shadow-lg">
@@ -669,10 +717,10 @@ export default function TeacherDashboardPage() {
           )}
 
           {/* My Classes - view all students and their grades */}
-          {active === 'my-classes' && <MyClassesView />}
+          {!approvalError && active === 'my-classes' && <MyClassesView />}
           
           {/* Grades - teacher can assign grades */}
-          {active === 'grades' && (
+          {!approvalError && active === 'grades' && (
             <div className="space-y-6">
               <iframe 
                 src="/admin/grades?embed=true" 
@@ -682,7 +730,7 @@ export default function TeacherDashboardPage() {
             </div>
           )}
           
-          {active === 'schedule' && (
+          {!approvalError && active === 'schedule' && (
             <div className="space-y-6">
               <iframe 
                 src="/admin/schedule?embed=true" 
@@ -692,7 +740,7 @@ export default function TeacherDashboardPage() {
             </div>
           )}
           
-          {active === 'attendance' && (
+          {!approvalError && active === 'attendance' && (
             <div className="space-y-6">
               <iframe 
                 src="/admin/attendance?embed=true" 
@@ -702,7 +750,7 @@ export default function TeacherDashboardPage() {
             </div>
           )}
           
-          {active === 'assignments' && (
+          {!approvalError && active === 'assignments' && (
             <div className="space-y-6">
               <iframe 
                 src="/admin/assignments?embed=true" 
@@ -712,7 +760,7 @@ export default function TeacherDashboardPage() {
             </div>
           )}
           
-          {active === 'materials' && (
+          {!approvalError && active === 'materials' && (
             <div className="space-y-6">
               <iframe 
                 src="/admin/materials?embed=true" 
