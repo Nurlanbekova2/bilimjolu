@@ -287,6 +287,34 @@ export default function GuestDashboard({ lang, availableRoles = [], currentRole 
               <p className="text-sm text-slate-600 leading-relaxed">{t.aboutText}</p>
             </div>
 
+            {/* School Address */}
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-2xl flex-shrink-0">
+                  📍
+                </div>
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 mb-2">
+                    {lang === 'kg' ? 'Дарек' : lang === 'en' ? 'Address' : 'Адрес'}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-2">
+                    {lang === 'kg' 
+                      ? 'Ауэзов көчөсү, 23, Бишкек, Кыргызстан' 
+                      : lang === 'en' 
+                      ? '23 Auezov Street, Bishkek, Kyrgyzstan'
+                      : 'ул. Ауэзова, 23, Бишкек, Кыргызстан'}
+                  </p>
+                  <div className="text-xs text-slate-500">
+                    {lang === 'kg' 
+                      ? 'Иш убактысы: Дүйшөмбү - Жума, 8:00 - 17:00' 
+                      : lang === 'en' 
+                      ? 'Working hours: Monday - Friday, 8:00 - 17:00'
+                      : 'Время работы: Понедельник - Пятница, 8:00 - 17:00'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Quick links */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Link
