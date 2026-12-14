@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import { CalendarDays, Sparkles, Target, UserRoundCog } from 'lucide-react'
 
 const subjects = [
   { id: 1, name: 'Математика', icon: '🔢', color: 'from-blue-500 to-cyan-500', description: 'Алгебра, геометрия, анализ' },
@@ -202,7 +203,7 @@ export default function HomePage() {
             transition={{ delay: 0.1 }}
             className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow"
           >
-            <div className="text-4xl mb-4">👨‍💼</div>
+            <UserRoundCog aria-hidden="true" className="mb-4 h-10 w-10 text-slate-600" />
             <h4 className="text-lg font-semibold text-gray-800 mb-2">Директор</h4>
             <p className="text-gray-600">Иванов Иван Иванович</p>
             <p className="text-sm text-gray-500 mt-2">Опыт работы: 15 лет</p>
@@ -214,7 +215,7 @@ export default function HomePage() {
             transition={{ delay: 0.2 }}
             className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow"
           >
-            <div className="text-4xl mb-4">📅</div>
+            <CalendarDays aria-hidden="true" className="mb-4 h-10 w-10 text-slate-600" />
             <h4 className="text-lg font-semibold text-gray-800 mb-2">Год основания</h4>
             <p className="text-gray-600">2015 год</p>
             <p className="text-sm text-gray-500 mt-2">Более 8 лет качественного образования</p>
@@ -226,7 +227,7 @@ export default function HomePage() {
             transition={{ delay: 0.3 }}
             className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow"
           >
-            <div className="text-4xl mb-4">🎯</div>
+            <Target aria-hidden="true" className="mb-4 h-10 w-10 text-slate-600" />
             <h4 className="text-lg font-semibold text-gray-800 mb-2">Методика</h4>
             <p className="text-gray-600">Индивидуальный подход</p>
             <p className="text-sm text-gray-500 mt-2">Современные технологии обучения</p>
@@ -238,7 +239,7 @@ export default function HomePage() {
             transition={{ delay: 0.4 }}
             className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow"
           >
-            <div className="text-4xl mb-4">🌟</div>
+            <Sparkles aria-hidden="true" className="mb-4 h-10 w-10 text-slate-600" />
             <h4 className="text-lg font-semibold text-gray-800 mb-2">Достижения</h4>
             <p className="text-gray-600">150+ выпускников</p>
             <p className="text-sm text-gray-500 mt-2">95% поступление в ВУЗы</p>
