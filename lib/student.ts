@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 export async function getCurrentStudent() {
   const session = await auth()
   if (!session?.user?.id) return { status: 'unauthenticated' as const }
+  if (!await hasStudentRole(session.user.id)) return { status: 'not-student' as const }
 
   const student = await prisma.student.findUnique({
     where: { userId: session.user.id },
@@ -27,4 +28,8 @@ export async function getCurrentStudent() {
     student: { id: student.id, firstName: student.firstName, lastName: student.lastName },
     class: student.classEnrollments[0]?.class ?? null,
   }
+}
+
+export async function hasStudentRole(userId: string) {
+  return !!(await prisma.userRole.findFirst({ where: { userId, role: { code: 'student' } }, select: { id: true } }))
 }

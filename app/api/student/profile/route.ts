@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { hasStudentRole } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
 /**
@@ -17,6 +18,7 @@ export async function GET() {
     console.log('[student/profile] No session, returning 401')
     return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
   }
+  if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
 
   try {
     const student = await prisma.student.findUnique({
@@ -36,7 +38,9 @@ export async function GET() {
             storageKey: true,
             originalName: true,
           }
-        }
+        },
+        user: { select: { name: true } },
+        classEnrollments: { where: { status: 'active' }, take: 1, select: { class: { select: { name: true } } } },
       },
     })
 
@@ -60,6 +64,8 @@ export async function GET() {
       studentCode: student.studentCode ?? '',
       grade: (extra.grade as string) ?? '',
       name: `${student.firstName} ${student.lastName}${student.middleName ? ' ' + student.middleName : ''}`,
+      accountName: student.user?.name ?? '',
+      className: student.classEnrollments[0]?.class.name ?? '',
       firstName: student.firstName,
       lastName: student.lastName,
       xp: student.experiencePoints,  // ✅ Возвращаем XP из базы
@@ -73,17 +79,18 @@ export async function GET() {
 
 /**
  * PATCH /api/student/profile
- * Updates student XP in the experiencePoints field
+ * Updates the display name attached to the signed-in account.
  */
 export async function PATCH(req: NextRequest) {
   const session = await auth()
   if (!session?.user?.id) {
     return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
   }
+  if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
 
   try {
     const body = await req.json()
-    const { xp } = body
+    const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 120) : ''
 
     const student = await prisma.student.findUnique({
       where: { userId: session.user.id },
@@ -94,15 +101,9 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 404 })
     }
 
-    // Update XP in database
-    if (typeof xp === 'number') {
-      await prisma.student.update({
-        where: { id: student.id },
-        data: { experiencePoints: xp }
-      })
-    }
-
-    return NextResponse.json({ success: true, xp })
+    if (!name) return NextResponse.json({ success: false, message: 'Укажите имя' }, { status: 400 })
+    await prisma.user.update({ where: { id: session.user.id }, data: { name } })
+    return NextResponse.json({ success: true, name })
   } catch (err) {
     console.error('[student/profile PATCH]', err)
     return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })

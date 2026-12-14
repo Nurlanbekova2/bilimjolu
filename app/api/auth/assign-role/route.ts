@@ -1,20 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import { SignJWT } from 'jose'
 
 export const dynamic = 'force-dynamic'
-
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'bilimjolu-fallback-secret'
-)
-
-const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
-  student: { ru: 'Ученик',    kg: 'Окуучу',    en: 'Student' },
-  teacher: { ru: 'Учитель',   kg: 'Мугалим',   en: 'Teacher' },
-  parent:  { ru: 'Родитель',  kg: 'Ата-эне',   en: 'Parent'  },
-  guest:   { ru: 'Гость',     kg: 'Конок',     en: 'Guest'   },
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,7 +18,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { role } = body
 
-    if (!role || !roleNames[role as keyof typeof roleNames]) {
+    if (!role || !['guest', 'student', 'teacher'].includes(role)) {
       return NextResponse.json(
         { success: false, message: 'Неверная роль' },
         { status: 400 }
@@ -38,6 +26,17 @@ export async function POST(req: NextRequest) {
     }
 
     const userId = session.user.id
+
+    // Roles are granted only after the matching school profile exists. A role
+    // selection in the browser must never grant administrative permissions.
+    if (role === 'student') {
+      const profile = await prisma.student.findUnique({ where: { userId }, select: { id: true } })
+      if (!profile) return NextResponse.json({ success: false, message: 'Профиль ученика не подтверждён' }, { status: 403 })
+    }
+    if (role === 'teacher') {
+      const profile = await prisma.employee.findUnique({ where: { userId }, select: { id: true, isTeacher: true, status: true } })
+      if (!profile?.isTeacher || profile.status !== 'active') return NextResponse.json({ success: false, message: 'Профиль учителя не подтверждён администрацией' }, { status: 403 })
+    }
 
     // Check if user already has this role
     const existingRole = await prisma.role.findUnique({
@@ -68,30 +67,11 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const response = NextResponse.json({
+    return NextResponse.json({
       success: true,
       message: 'Роль успешно назначена',
       role,
     })
-
-    // If role is teacher or admin, generate admin token
-    if (role === 'teacher' || role === 'admin') {
-      const adminToken = await new SignJWT({ userId, role, email: session.user.email })
-        .setProtectedHeader({ alg: 'HS256' })
-        .setIssuedAt()
-        .setExpirationTime('30d')
-        .sign(SECRET)
-
-      response.cookies.set('admin_session', adminToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30, // 30 days
-      })
-    }
-
-    return response
   } catch (error) {
     console.error('[assign-role] Error:', error)
     return NextResponse.json(

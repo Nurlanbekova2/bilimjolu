@@ -6,7 +6,7 @@
 
 export interface SubjectConfig {
   code: string
-  emoji: string
+  icon: LucideIcon
   /** Tailwind gradient classes (from-… to-…) */
   gradient: string
   /** Raw CSS gradient string for inline styles */
@@ -31,7 +31,7 @@ export interface SubjectConfig {
 export const SUBJECTS: SubjectConfig[] = [
   {
     code: 'physics',
-    emoji: '⚛️',
+    icon: Atom,
     gradient:     'from-[#1a1a6e] to-[#8b2fc9]',
     gradientRaw:  'linear-gradient(135deg,#1a1a6e 0%,#8b2fc9 100%)',
     cardGradient: 'linear-gradient(145deg,#1a1a6e 0%,#4a1a8e 50%,#8b2fc9 100%)',
@@ -42,7 +42,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'chemistry',
-    emoji: '⚗️',
+    icon: FlaskConical,
     gradient:     'from-[#0d1b4b] to-[#1a7a4a]',
     gradientRaw:  'linear-gradient(135deg,#0d1b4b 0%,#1a7a4a 100%)',
     cardGradient: 'linear-gradient(145deg,#0d1b4b 0%,#1a4a7a 40%,#1a7a4a 100%)',
@@ -53,7 +53,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'mathematics',
-    emoji: '🔢',
+    icon: Calculator,
     gradient:     'from-[#1a0a5e] to-[#6a3de8]',
     gradientRaw:  'linear-gradient(135deg,#1a0a5e 0%,#6a3de8 100%)',
     cardGradient: 'linear-gradient(145deg,#1a0a5e 0%,#3a1a9e 50%,#6a3de8 100%)',
@@ -64,7 +64,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'biology',
-    emoji: '🧬',
+    icon: Dna,
     gradient:     'from-[#064e3b] to-[#065f46]',
     gradientRaw:  'linear-gradient(135deg,#064e3b 0%,#065f46 100%)',
     cardGradient: 'linear-gradient(145deg,#022c22 0%,#064e3b 50%,#047857 100%)',
@@ -75,7 +75,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'informatics',
-    emoji: '💻',
+    icon: Monitor,
     gradient:     'from-[#0c1a3a] to-[#1e3a8a]',
     gradientRaw:  'linear-gradient(135deg,#0c1a3a 0%,#1e3a8a 100%)',
     cardGradient: 'linear-gradient(145deg,#0c1a3a 0%,#1e3a8a 50%,#2563eb 100%)',
@@ -86,7 +86,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'history',
-    emoji: '🏛️',
+    icon: Landmark,
     gradient:     'from-[#3d1a00] to-[#92400e]',
     gradientRaw:  'linear-gradient(135deg,#3d1a00 0%,#92400e 100%)',
     cardGradient: 'linear-gradient(145deg,#3d1a00 0%,#78350f 50%,#d97706 100%)',
@@ -97,7 +97,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'algebra',
-    emoji: '➗',
+    icon: Sigma,
     gradient:     'from-[#1e0a4a] to-[#4c1d95]',
     gradientRaw:  'linear-gradient(135deg,#1e0a4a 0%,#4c1d95 100%)',
     cardGradient: 'linear-gradient(145deg,#1e0a4a 0%,#4c1d95 55%,#7c3aed 100%)',
@@ -108,7 +108,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'english',
-    emoji: '🇬🇧',
+    icon: Languages,
     gradient:     'from-[#0c2a4a] to-[#1e4a8a]',
     gradientRaw:  'linear-gradient(135deg,#0c2a4a 0%,#1e4a8a 100%)',
     cardGradient: 'linear-gradient(145deg,#0c2a4a 0%,#1d4ed8 50%,#3b82f6 100%)',
@@ -119,7 +119,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'kyrgyz',
-    emoji: '📖',
+    icon: BookOpen,
     gradient:     'from-[#4a0a0a] to-[#b91c1c]',
     gradientRaw:  'linear-gradient(135deg,#4a0a0a 0%,#b91c1c 100%)',
     cardGradient: 'linear-gradient(145deg,#4a0a0a 0%,#991b1b 50%,#dc2626 100%)',
@@ -130,7 +130,7 @@ export const SUBJECTS: SubjectConfig[] = [
   },
   {
     code: 'geometry',
-    emoji: '📐',
+    icon: Triangle,
     gradient:     'from-[#0a1a3a] to-[#0e4d6e]',
     gradientRaw:  'linear-gradient(135deg,#0a1a3a 0%,#0e4d6e 100%)',
     cardGradient: 'linear-gradient(145deg,#0a1a3a 0%,#0369a1 55%,#0ea5e9 100%)',
@@ -164,3 +164,4 @@ export function guessSubjectCode(name: string): string {
   if (n.includes('англи') || n.includes('english')) return 'english'
   return 'mathematics'
 }
+import { Atom, BookOpen, Calculator, Dna, FlaskConical, Landmark, Languages, Monitor, Sigma, Triangle, type LucideIcon } from 'lucide-react'

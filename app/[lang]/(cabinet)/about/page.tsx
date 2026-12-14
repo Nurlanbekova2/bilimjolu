@@ -168,7 +168,6 @@ export default function AboutPage() {
   const infoCards = [
     {
       icon: User,
-      emoji: '👨‍💼',
       title: t.director.title,
       primary: t.director.name,
       secondary: t.director.experience,
@@ -177,7 +176,6 @@ export default function AboutPage() {
     },
     {
       icon: Calendar,
-      emoji: '📅',
       title: t.founded.title,
       primary: t.founded.year,
       secondary: t.founded.description,
@@ -186,7 +184,6 @@ export default function AboutPage() {
     },
     {
       icon: Target,
-      emoji: '🎯',
       title: t.methodology.title,
       primary: t.methodology.approach,
       secondary: t.methodology.description,
@@ -195,7 +192,6 @@ export default function AboutPage() {
     },
     {
       icon: Award,
-      emoji: '🌟',
       title: t.achievements.title,
       primary: t.achievements.graduates,
       secondary: t.achievements.university,
@@ -207,21 +203,18 @@ export default function AboutPage() {
   const whyUsCards = [
     {
       icon: GraduationCap,
-      emoji: '🎓',
       title: t.whyUs.teachers.title,
       description: t.whyUs.teachers.desc,
       color: '#667eea',
     },
     {
       icon: Lightbulb,
-      emoji: '💻',
       title: t.whyUs.equipment.title,
       description: t.whyUs.equipment.desc,
       color: '#f093fb',
     },
     {
       icon: Globe,
-      emoji: '🌍',
       title: t.whyUs.programs.title,
       description: t.whyUs.programs.desc,
       color: '#4facfe',
@@ -281,7 +274,7 @@ export default function AboutPage() {
             
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-4">
-                <div className="text-3xl">{card.emoji}</div>
+                <card.icon className="h-8 w-8 text-white" />
                 <h3 className="text-lg font-black text-white">{card.title}</h3>
               </div>
               <p className="text-xl font-bold text-white mb-1">{card.primary}</p>
@@ -305,7 +298,7 @@ export default function AboutPage() {
           {whyUsCards.map((card) => (
             <div key={card.title} className="p-5 rounded-xl"
               style={{ background: th.input, border: `1px solid ${th.inputBorder}` }}>
-              <div className="text-4xl mb-3">{card.emoji}</div>
+              <card.icon className="mb-3 h-8 w-8" style={{ color: card.color }} />
               <h4 className="font-bold mb-2" style={{ color: th.text }}>{card.title}</h4>
               <p className="text-sm" style={{ color: th.muted }}>{card.description}</p>
             </div>
@@ -317,7 +310,7 @@ export default function AboutPage() {
       <div className="text-center p-6 rounded-2xl"
         style={{ background: th.card, border: `1px solid ${th.cardBorder}` }}>
         <p className="text-sm" style={{ color: th.muted }}>
-          🏫 Bilimjolu · {lang === 'kg' ? 'Жеке мектеп Бишкекте' : lang === 'en' ? 'Private School in Bishkek' : 'Частная школа в Бишкеке'}
+          <GraduationCap className="mr-2 inline h-4 w-4" />Bilimjolu · {lang === 'kg' ? 'Жеке мектеп Бишкекте' : lang === 'en' ? 'Private School in Bishkek' : 'Частная школа в Бишкеке'}
         </p>
         <p className="text-xs mt-2" style={{ color: th.muted }}>
           {lang === 'kg' ? 'Оку. Өс. Көбүрөөк жетише бер!' : lang === 'en' ? 'Learn. Grow. Achieve more!' : 'Учись. Развивайся. Достигай большего!'}

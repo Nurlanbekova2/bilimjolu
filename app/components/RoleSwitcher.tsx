@@ -1,7 +1,8 @@
 'use client'
 
-import { useRouter, usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { Check, ChevronDown, GraduationCap, UserRound, UsersRound } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'guest'
 
@@ -17,15 +18,10 @@ const roleLabels = {
   guest: { ru: 'Гость', kg: 'Конок', en: 'Guest' },
 }
 
-const roleIcons = {
-  student: '🎓',
-  teacher: '👨‍🏫',
-  guest: '👤',
-}
+const roleIcons = { student: GraduationCap, teacher: UsersRound, guest: UserRound }
 
 export default function RoleSwitcher({ currentRole, availableRoles, lang }: RoleSwitcherProps) {
   const router = useRouter()
-  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
 
   if (availableRoles.length <= 1) {
@@ -36,7 +32,7 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
     if (role === 'teacher') {
       router.push(`/${lang}/dashboard/teacher`)
     } else if (role === 'student') {
-      router.push(`/${lang}/dashboard`)
+      router.push(`/${lang}`)
     } else if (role === 'guest') {
       router.push(`/${lang}/dashboard?role=guest`)
     }
@@ -44,7 +40,7 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
   }
 
   const currentLabel = roleLabels[currentRole][lang as keyof typeof roleLabels.student] || roleLabels[currentRole].ru
-  const currentIcon = roleIcons[currentRole]
+  const CurrentIcon = roleIcons[currentRole]
 
   return (
     <div className="relative">
@@ -52,16 +48,9 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-all text-sm font-semibold text-slate-900"
       >
-        <span className="text-lg">{currentIcon}</span>
+        <CurrentIcon className="h-4 w-4" />
         <span>{currentLabel}</span>
-        <svg
-          className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
@@ -70,7 +59,7 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
           <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-20">
             {availableRoles.map((role) => {
               const label = roleLabels[role][lang as keyof typeof roleLabels.student] || roleLabels[role].ru
-              const icon = roleIcons[role]
+              const Icon = roleIcons[role]
               const isActive = role === currentRole
 
               return (
@@ -83,17 +72,9 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
                       : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <span className="text-lg">{icon}</span>
+                  <Icon className="h-4 w-4" />
                   <span>{label}</span>
-                  {isActive && (
-                    <svg className="w-4 h-4 ml-auto text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  )}
+                  {isActive && <Check className="ml-auto h-4 w-4 text-green-600" />}
                 </button>
               )
             })}

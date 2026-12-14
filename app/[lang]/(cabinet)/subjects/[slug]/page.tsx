@@ -292,7 +292,7 @@ async function SubjectDetail({
 
   if (!content) notFound()
 
-  const { cardGradient, colors, names, emoji, gradient } = config
+  const { cardGradient, colors, names, gradient } = config
   const locale = (lang === 'kg' ? 'kg' : 'ru') as 'ru' | 'kg'
 
   return (
@@ -333,7 +333,7 @@ async function SubjectDetail({
             {/* Emoji badge */}
             <div className="flex-shrink-0 w-20 h-20 rounded-2xl flex items-center justify-center text-5xl
               shadow-2xl" style={{ background: 'rgba(255,255,255,0.15)', backdropFilter:'blur(8px)' }}>
-              {emoji}
+              <config.icon className="h-10 w-10 text-white" />
             </div>
             <div>
               <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2

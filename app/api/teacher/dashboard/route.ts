@@ -81,8 +81,8 @@ export async function GET() {
     ] = await Promise.all([
       prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
       prisma.student.count({ where: { status: 'active' } }),
-      prisma.class.count(),
-      prisma.assignment.count({ where: { isPublished: true } }),
+      prisma.classSubject.findMany({ where: { teacherId: employee.id }, distinct: ['classId'], select: { classId: true } }),
+      prisma.assignment.count({ where: { teacherId: employee.id, isPublished: true } }),
       // announcements
       prisma.cmsPost.findMany({
         where: { postType: 'announcement', publishedAt: { not: null } },
@@ -106,6 +106,7 @@ export async function GET() {
       }),
       // recent classes
       prisma.class.findMany({
+        where: { OR: [{ homeroomTeacherId: employee.id }, { classSubjects: { some: { teacherId: employee.id } } }] },
         orderBy: [{ gradeLevel: 'asc' }, { name: 'asc' }],
         take: 6,
         include: {
@@ -115,7 +116,7 @@ export async function GET() {
       }),
       // recent published assignments
       prisma.assignment.findMany({
-        where: { isPublished: true },
+        where: { teacherId: employee.id, isPublished: true },
         orderBy: { dueAt: 'desc' },
         take: 5,
         include: {
@@ -139,7 +140,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      stats: { teacherCount, studentCount, classCount, assignmentCount },
+      stats: { teacherCount, studentCount, classCount: classCount.length, assignmentCount },
       announcements: announcementPosts.map(p => ({
         id: p.id,
         title: localTitle(p.title),

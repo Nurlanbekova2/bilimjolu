@@ -1,359 +1,79 @@
 'use client'
 
-import React, { useState } from 'react'
-import Link from 'next/link'
-import { Home, Library, Bell, MapPin, Menu, X, GraduationCap, LogOut } from 'lucide-react'
-import { LogoutButton } from '@/components/LogoutButton'
+import { useEffect, useState } from 'react'
+import { BookOpen, Building2, GraduationCap, Home, Loader2, MapPin, Menu, Newspaper, X } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
+import SchoolMap from '@/app/components/SchoolMap'
 
 type Locale = 'ru' | 'kg' | 'en'
-type NavId = 'home' | 'library' | 'news' | 'map'
+type Role = 'student' | 'teacher' | 'guest'
+type Tab = 'home' | 'school' | 'subjects' | 'news' | 'map'
+type Subject = { id: string; code: string; name: unknown; description: unknown }
+type Post = { id: string; title: unknown; body: unknown; publishedAt: string | null }
 
-interface GuestDashboardProps {
-  lang: Locale
-  availableRoles?: Array<'student' | 'teacher' | 'guest'>
-  currentRole?: 'student' | 'teacher' | 'guest'
+const copy = {
+  ru: { guest: 'Гость', home: 'Главная', school: 'О школе', subjects: 'Предметы', news: 'Новости', map: 'Карта школы', welcome: 'Добро пожаловать в Bilimjolu', welcomeSub: 'Познакомьтесь со школой и образовательными программами', director: 'Директор', directorName: 'Касымбекова Гулай Толобаевна', founded: 'Год основания', address: 'ул. Ауэзова, 23, Бишкек', emptySubjects: 'Информация о предметах пока не опубликована', emptyNews: 'Опубликованных новостей пока нет', loadError: 'Не удалось загрузить информацию', logout: 'Выход' },
+  kg: { guest: 'Конок', home: 'Башкы', school: 'Мектеп жөнүндө', subjects: 'Предметтер', news: 'Жаңылыктар', map: 'Мектеп картасы', welcome: 'Bilimjolu мектебине кош келиңиз', welcomeSub: 'Мектеп жана билим берүү программалары менен таанышыңыз', director: 'Директор', directorName: 'Касымбекова Гулай Толобаевна', founded: 'Негизделген жылы', address: 'Ауэзов көчөсү, 23, Бишкек', emptySubjects: 'Предметтер жөнүндө маалымат азырынча жок', emptyNews: 'Жарыяланган жаңылыктар азырынча жок', loadError: 'Маалыматты жүктөө мүмкүн болгон жок', logout: 'Чыгуу' },
+  en: { guest: 'Guest', home: 'Home', school: 'About the school', subjects: 'Subjects', news: 'News', map: 'School map', welcome: 'Welcome to Bilimjolu', welcomeSub: 'Learn about our school and educational programs', director: 'Director', directorName: 'Gulay Kasymbekova', founded: 'Founded', address: '23 Auezov Street, Bishkek', emptySubjects: 'Subject information is not available yet', emptyNews: 'There are no published news yet', loadError: 'Unable to load information', logout: 'Sign out' },
 }
 
-const T = {
-  ru: {
-    appName: 'Bilimjolu',
-    appSub: 'Smart School',
-    guest: 'Гость',
-    welcome: 'Добро пожаловать!',
-    welcomeSub: 'Ознакомьтесь с нашей школой',
-    nav: {
-      home: 'Главная',
-      library: 'Библиотека',
-      news: 'Новости',
-      map: 'Карта школы',
-    },
-    aboutSchool: 'О школе Bilimjolu',
-    aboutText: 'Bilimjolu - современная образовательная платформа, которая объединяет учителей, учеников и родителей.',
-    stats: {
-      students: 'Учеников',
-      teachers: 'Учителей',
-      events: 'Мероприятий',
-    },
-    info: {
-      title: 'Информация для посетителей',
-      text: 'Вы находитесь в гостевом режиме. Для доступа к персональным данным (оценки, достижения, расписание) необходимо зарегистрироваться как ученик.',
-    },
-    logout: 'Выйти',
-  },
-  kg: {
-    appName: 'Bilimjolu',
-    appSub: 'Smart School',
-    guest: 'Конок',
-    welcome: 'Кош келдиңиз!',
-    welcomeSub: 'Биздин мектеп менен таанышыңыз',
-    nav: {
-      home: 'Башкы',
-      library: 'Китепкана',
-      news: 'Жаңылыктар',
-      map: 'Мектеп картасы',
-    },
-    aboutSchool: 'Bilimjolu мектеби жөнүндө',
-    aboutText: 'Bilimjolu - мугалимдерди, окуучуларды жана ата-энелерди бириктирген заманбап билим берүү платформасы.',
-    stats: {
-      students: 'Окуучулар',
-      teachers: 'Мугалимдер',
-      events: 'Иш-чаралар',
-    },
-    info: {
-      title: 'Конок үчүн маалымат',
-      text: 'Сиз конок режиминдесиз. Жеке маалыматтарга (баалар, жетишкендиктер, график) кирүү үчүн окуучу катары катталуу керек.',
-    },
-    logout: 'Чыгуу',
-  },
-  en: {
-    appName: 'Bilimjolu',
-    appSub: 'Smart School',
-    guest: 'Guest',
-    welcome: 'Welcome!',
-    welcomeSub: 'Explore our school',
-    nav: {
-      home: 'Home',
-      library: 'Library',
-      news: 'News',
-      map: 'School Map',
-    },
-    aboutSchool: 'About Bilimjolu School',
-    aboutText: 'Bilimjolu is a modern educational platform that connects teachers, students and parents.',
-    stats: {
-      students: 'Students',
-      teachers: 'Teachers',
-      events: 'Events',
-    },
-    info: {
-      title: 'Information for visitors',
-      text: 'You are in guest mode. To access personal data (grades, achievements, schedule) you need to register as a student.',
-    },
-    logout: 'Log out',
-  },
+function localized(value: unknown, lang: Locale): string {
+  if (typeof value === 'string') return value
+  if (value && typeof value === 'object') {
+    const values = value as Record<string, unknown>
+    const selected = values[lang] ?? values.ru ?? values.kg ?? values.en
+    return typeof selected === 'string' ? selected : ''
+  }
+  return ''
 }
 
-export default function GuestDashboard({ lang, availableRoles = [], currentRole = 'guest' }: GuestDashboardProps) {
-  const t = T[lang]
-  const [active, setActive] = useState<NavId>('home')
-  const [sideOpen, setSideOpen] = useState(false)
-
-  const navItems: { id: NavId; icon: React.ElementType; label: string }[] = [
-    { id: 'home', icon: Home, label: t.nav.home },
-    { id: 'library', icon: Library, label: t.nav.library },
-    { id: 'news', icon: Bell, label: t.nav.news },
-    { id: 'map', icon: MapPin, label: t.nav.map },
+export default function GuestDashboard({ lang, availableRoles = ['guest'], currentRole = 'guest' }: { lang: Locale; availableRoles?: Role[]; currentRole?: Role }) {
+  const t = copy[lang] ?? copy.ru
+  const [active, setActive] = useState<Tab>('home')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [subjects, setSubjects] = useState<Subject[]>([])
+  const [news, setNews] = useState<Post[]>([])
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const nav: { id: Tab; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: t.home, icon: Home }, { id: 'school', label: t.school, icon: Building2 },
+    { id: 'subjects', label: t.subjects, icon: BookOpen }, { id: 'news', label: t.news, icon: Newspaper }, { id: 'map', label: t.map, icon: MapPin },
   ]
 
-  const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
-    <aside
-      className={`${
-        mobile ? 'fixed inset-0 z-50 bg-slate-900' : 'hidden lg:block w-64 min-w-[256px] h-screen sticky top-0'
-      } bg-gradient-to-b from-slate-900 to-slate-800 text-white`}
-    >
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl bg-gradient-to-br from-slate-700 to-slate-600">
-          📘
-        </div>
-        <div>
-          <div className="text-sm font-black">{t.appName}</div>
-          <div className="text-[9px] font-semibold tracking-wider uppercase text-slate-400">
-            {t.appSub}
-          </div>
-        </div>
-        {mobile && (
-          <button onClick={() => setSideOpen(false)} className="ml-auto p-2">
-            <X className="w-5 h-5" />
-          </button>
-        )}
-      </div>
+  function selectTab(tab: Tab) {
+    setLoadError('')
+    setLoading(tab !== active && (tab === 'subjects' || tab === 'news'))
+    setActive(tab)
+  }
 
-      {/* Nav */}
-      <nav className="flex-1 py-4 px-3 space-y-1">
-        {navItems.map(({ id, icon: Icon, label }) => {
-          const hasRoute = ['library', 'news', 'map'].includes(id)
-          
-          if (hasRoute) {
-            const route = id === 'news' ? '/news' : `/${lang}/${id}`
-            return (
-              <Link
-                key={id}
-                href={route}
-                onClick={() => setSideOpen(false)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  active === id
-                    ? 'bg-white/10 text-white'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2} />
-                {label}
-              </Link>
-            )
-          }
+  useEffect(() => {
+    if (active !== 'subjects' && active !== 'news') return
+    let cancelled = false
+    const url = active === 'subjects' ? '/api/subjects' : '/api/cms?type=news&limit=20'
+    fetch(url, { cache: 'no-store' }).then(async response => {
+      const result = await response.json()
+      if (!response.ok) throw new Error(t.loadError)
+      if (cancelled) return
+      if (active === 'subjects') setSubjects(result.subjects ?? [])
+      else setNews(result.posts ?? [])
+    }).catch(() => { if (!cancelled) setLoadError(t.loadError) }).finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [active, t.loadError])
 
-          return (
-            <button
-              key={id}
-              onClick={() => {
-                setActive(id)
-                setSideOpen(false)
-              }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                active === id
-                  ? 'bg-white/10 text-white'
-                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2} />
-              {label}
-            </button>
-          )
-        })}
-      </nav>
-
-      {/* Logout */}
-      <div className="px-3 pb-4">
-        <LogoutButton
-          label={t.logout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition-all"
-        />
-      </div>
-    </aside>
-  )
-
-  return (
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Desktop Sidebar */}
-      <Sidebar />
-
-      {/* Mobile Sidebar */}
-      {sideOpen && <Sidebar mobile />}
-
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center gap-3 px-5 py-4 bg-white border-b border-slate-200 shadow-sm">
-          <button
-            className="lg:hidden p-2 rounded-xl transition-colors hover:bg-slate-100 text-slate-600"
-            onClick={() => setSideOpen(!sideOpen)}
-          >
-            {sideOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-
-          {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-700 to-slate-600 flex items-center justify-center shadow-md">
-              <GraduationCap className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="text-sm font-black text-slate-900">{t.appName}</span>
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            {/* Role Switcher */}
-            {availableRoles.length > 1 && (
-              <RoleSwitcher 
-                currentRole={currentRole} 
-                availableRoles={availableRoles}
-                lang={lang}
-              />
-            )}
-
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200 shadow-sm">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-slate-500 to-slate-600 flex items-center justify-center shadow-md">
-                <span className="text-[10px] font-black text-white">👤</span>
-              </div>
-              <div className="hidden sm:block">
-                <div className="text-xs font-black text-slate-900 leading-none">{t.guest}</div>
-                <div className="text-[9px] text-slate-500 leading-none mt-0.5 font-semibold">
-                  bilimjolu.kg
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Content */}
-        <main className="flex-1 p-5 lg:p-8 overflow-y-auto">
-          <div className="max-w-6xl mx-auto space-y-6">
-            {/* Welcome */}
-            <div className="relative overflow-hidden rounded-2xl px-7 py-7 bg-gradient-to-br from-slate-800 to-slate-900 text-white shadow-xl">
-              <div className="relative z-10">
-                <h1 className="text-2xl font-black leading-tight">{t.welcome}</h1>
-                <p className="text-white/65 text-sm mt-1">{t.welcomeSub}</p>
-              </div>
-              <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/5" />
-            </div>
-
-            {/* Info banner */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
-              <div className="flex items-start gap-3">
-                <div className="text-2xl">ℹ️</div>
-                <div>
-                  <h3 className="text-sm font-bold text-blue-900">{t.info.title}</h3>
-                  <p className="text-xs text-blue-700 mt-1">{t.info.text}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { icon: '👥', val: '1 250', label: t.stats.students, color: '#06b6d4' },
-                { icon: '👨‍🏫', val: '85', label: t.stats.teachers, color: '#10b981' },
-                { icon: '📅', val: '12', label: t.stats.events, color: '#f59e0b' },
-              ].map(({ icon, val, label, color }) => (
-                <div key={label} className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                      style={{ background: `${color}18` }}
-                    >
-                      {icon}
-                    </div>
-                    <div>
-                      <div className="text-xl font-black text-slate-900">{val}</div>
-                      <div className="text-xs text-slate-600">{label}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* About */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
-              <h2 className="text-lg font-black text-slate-900 mb-3">{t.aboutSchool}</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{t.aboutText}</p>
-            </div>
-
-            {/* School Address */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-2xl flex-shrink-0">
-                  📍
-                </div>
-                <div>
-                  <h2 className="text-lg font-black text-slate-900 mb-2">
-                    {lang === 'kg' ? 'Дарек' : lang === 'en' ? 'Address' : 'Адрес'}
-                  </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-2">
-                    {lang === 'kg' 
-                      ? 'Ауэзов көчөсү, 23, Бишкек, Кыргызстан' 
-                      : lang === 'en' 
-                      ? '23 Auezov Street, Bishkek, Kyrgyzstan'
-                      : 'ул. Ауэзова, 23, Бишкек, Кыргызстан'}
-                  </p>
-                  <div className="text-xs text-slate-500">
-                    {lang === 'kg' 
-                      ? 'Иш убактысы: Дүйшөмбү - Жума, 8:00 - 17:00' 
-                      : lang === 'en' 
-                      ? 'Working hours: Monday - Friday, 8:00 - 17:00'
-                      : 'Время работы: Понедельник - Пятница, 8:00 - 17:00'}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick links */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Link
-                href={`/${lang}/library`}
-                className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition-shadow group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-                    📚
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">{t.nav.library}</div>
-                    <div className="text-xs text-slate-500">
-                      {lang === 'kg' ? 'Китептерди көрүү' : lang === 'en' ? 'Browse books' : 'Просмотр книг'}
-                    </div>
-                  </div>
-                </div>
-              </Link>
-
-              <Link
-                href={`/${lang}/map`}
-                className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition-shadow group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-                    🗺️
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">{t.nav.map}</div>
-                    <div className="text-xs text-slate-500">
-                      {lang === 'kg' ? 'Мектепти табуу' : lang === 'en' ? 'Find the school' : 'Найти школу'}
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  )
+  return <div className="min-h-screen bg-slate-50 text-slate-900">
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <button className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" onClick={() => setMenuOpen(value => !value)} aria-label="Меню">{menuOpen ? <X /> : <Menu />}</button>
+      <div className="flex items-center gap-2"><GraduationCap className="h-7 w-7 text-slate-700" /><span className="font-black">Bilimjolu</span></div>
+      <nav className="hidden items-center gap-1 lg:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${active === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}><Icon className="h-4 w-4" />{label}</button>)}</nav>
+      <div className="ml-auto flex items-center gap-3"><RoleSwitcher currentRole={currentRole} availableRoles={availableRoles} lang={lang} /><span className="hidden text-sm font-semibold text-slate-600 sm:inline">{t.guest}</span></div>
+    </header>
+    {menuOpen && <nav className="fixed inset-x-0 top-[57px] z-20 grid gap-1 border-b border-slate-200 bg-white p-3 shadow-lg lg:hidden">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { selectTab(id); setMenuOpen(false) }} className="flex items-center gap-3 rounded-lg px-3 py-3 text-left font-semibold hover:bg-slate-100"><Icon className="h-5 w-5" />{label}</button>)}</nav>}
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+      {active === 'home' && <section className="rounded-3xl bg-gradient-to-br from-slate-800 to-slate-950 p-8 text-white sm:p-12"><GraduationCap className="mb-5 h-10 w-10 text-slate-300" /><h1 className="text-3xl font-black sm:text-4xl">{t.welcome}</h1><p className="mt-3 max-w-2xl text-slate-300">{t.welcomeSub}</p><div className="mt-8 flex flex-wrap gap-3">{nav.slice(1, 4).map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/20"><Icon className="h-4 w-4" />{label}</button>)}</div></section>}
+      {active === 'school' && <section className="grid gap-4 sm:grid-cols-2"><article className="rounded-2xl border border-slate-200 bg-white p-6"><Building2 className="mb-4 h-7 w-7 text-slate-700" /><h1 className="text-2xl font-black">{t.school}</h1><p className="mt-3 leading-7 text-slate-600">Bilimjolu — современная школа, где ученики получают качественное образование и развивают самостоятельное мышление.</p></article><article className="rounded-2xl border border-slate-200 bg-white p-6"><GraduationCap className="mb-4 h-7 w-7 text-slate-700" /><h2 className="font-bold">{t.director}</h2><p className="mt-1 text-slate-600">{t.directorName}</p><h2 className="mt-6 font-bold">{t.founded}</h2><p className="mt-1 text-slate-600">2010</p><div className="mt-6 flex items-center gap-2 text-slate-600"><MapPin className="h-4 w-4" />{t.address}</div></article></section>}
+      {active === 'subjects' && <section><h1 className="mb-5 text-2xl font-black">{t.subjects}</h1>{loading ? <Loader2 className="h-6 w-6 animate-spin" /> : loadError ? <p role="alert">{loadError}</p> : subjects.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{subjects.map(item => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5"><BookOpen className="mb-3 h-6 w-6 text-slate-700" /><h2 className="font-bold">{localized(item.name, lang)}</h2><p className="mt-2 text-sm text-slate-600">{localized(item.description, lang)}</p></article>)}</div> : <p className="text-slate-600">{t.emptySubjects}</p>}</section>}
+      {active === 'news' && <section><h1 className="mb-5 text-2xl font-black">{t.news}</h1>{loading ? <Loader2 className="h-6 w-6 animate-spin" /> : loadError ? <p role="alert">{loadError}</p> : news.length ? <div className="space-y-4">{news.map(post => <article key={post.id} className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{localized(post.title, lang)}</h2><p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{localized(post.body, lang)}</p></article>)}</div> : <p className="text-slate-600">{t.emptyNews}</p>}</section>}
+      {active === 'map' && <section><h1 className="mb-5 text-2xl font-black">{t.map}</h1><div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><SchoolMap locale={lang} /></div></section>}
+    </main>
+  </div>
 }

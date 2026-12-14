@@ -18,6 +18,7 @@ import { useStudentBadges } from '@/hooks/useStudentBadges'
 import { pickText } from '@/lib/content'
 import { LatestPosts, useUnseenPostsCount } from './posts'
 import { LogoutButton } from '@/components/LogoutButton'
+import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 type Locale = 'ru' | 'kg' | 'en'
 type NavId  = 'home' | 'subjects' | 'progress' | 'schedule' | 'library' |
@@ -379,13 +380,11 @@ export function ProfileView({
   lang, th, xp,
 }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const tp = T[lang].profile
-
-  const [name,       setName]       = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_name') || '') : '')
-  const [className,  setClassName]  = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_class') || '') : '')
-  const [studentId,  setStudentId]  = useState(() => typeof window !== 'undefined' ? (localStorage.getItem('bilim_student_id') || '') : '')
+  const { studentName: name, className, studentCode: studentId, saveDisplayName } = useCabinet()
   const [editName,   setEditName]   = useState(false)
   const [nameInput,  setNameInput]  = useState(name)
   const [savedMsg,   setSavedMsg]   = useState(false)
+  const [profileError, setProfileError] = useState('')
   const [avatar,     setAvatar]     = useState<string | null>(() => typeof window !== 'undefined' ? localStorage.getItem('bilim_avatar') : null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -395,11 +394,12 @@ export function ProfileView({
   function saveName() {
     const trimmed = nameInput.trim()
     if (!trimmed) return
-    setName(trimmed)
-    localStorage.setItem('bilim_name', trimmed)
-    setEditName(false)
-    setSavedMsg(true)
-    setTimeout(() => setSavedMsg(false), 2000)
+    setProfileError('')
+    void saveDisplayName(trimmed).then(() => {
+      setEditName(false)
+      setSavedMsg(true)
+      setTimeout(() => setSavedMsg(false), 2000)
+    }).catch(error => setProfileError(error instanceof Error ? error.message : 'Не удалось сохранить имя'))
   }
 
   function handlePhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -419,10 +419,6 @@ export function ProfileView({
     localStorage.removeItem('bilim_avatar')
     if (fileRef.current) fileRef.current.value = ''
   }
-
-  const quizCount  = Math.floor(xp / 100)
-  const streak     = 7
-  const rank       = 3
 
   return (
     <div className="min-h-full pb-10">
@@ -501,6 +497,7 @@ export function ProfileView({
               <Check className="w-3 h-3"/> {tp.saved}
             </div>
           )}
+          {profileError && <p role="alert" className="mt-2 text-sm text-red-300">{profileError}</p>}
         </div>
       </div>
 
@@ -522,14 +519,11 @@ export function ProfileView({
         )}
       </div>
 
-      {/* Stats grid */}
+      {/* Verified profile statistic */}
       <h3 className="text-sm font-black mb-3" style={{ color: th.text }}>{tp.stats}</h3>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
-          { icon:Star,          val: `${xp}`,     label: tp.totalXP,    color:'#f59e0b' },
-          { icon:CheckCircle2,  val: `${quizCount}`, label: tp.quizzes, color:'#10b981' },
-          { icon:Zap,           val: `${streak}`,  label: tp.streak,    color:'#f97316' },
-          { icon:Trophy,        val: `#${rank}`,   label: tp.rank,      color:'#cbd5e1' },
+          { icon:Star, val: `${xp}`, label: tp.totalXP, color:'#f59e0b' },
         ].map(({ icon:Icon, val, label, color }) => (
           <div key={label} className="flex flex-col items-center gap-1 p-4 rounded-2xl"
             style={{ background: th.card, border: `1px solid ${th.cardBorder}` }}>
@@ -659,28 +653,6 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
           style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'28px 28px' }}/>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {([
-          { icon:GraduationCap, val:'98%',   label:t.stats.attendance,  color:'#334155' },
-          { icon:User,          val:'1 250', label:t.stats.students,    color:'#06b6d4' },
-          { icon:Trophy,        val:'120+',  label:t.stats.achievements,color:'#f59e0b' },
-          { icon:Calendar,      val:'12',    label:t.stats.events,      color:'#10b981' },
-        ] as const).map(({ icon:Icon, val, label, color }) => (
-          <div key={label} className="flex items-center gap-3 p-4 rounded-2xl"
-            style={{ background:th.card, border:`1px solid ${th.cardBorder}` }}>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background:`${color}18` }}>
-              <Icon className="w-5 h-5" style={{ color }}/>
-            </div>
-            <div>
-              <div className="text-lg font-black" style={{ color:th.text }}>{val}</div>
-              <div className="text-xs" style={{ color:th.muted }}>{label}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* School Info Cards */}
       <div>
         <div className="flex items-center justify-between mb-4">
@@ -709,7 +681,7 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
             <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
               style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
             
-            <div className="absolute right-4 top-4 text-5xl opacity-20">👨‍💼</div>
+            <User className="absolute right-4 top-4 h-12 w-12 text-white/20" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-3">
@@ -734,7 +706,7 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
             <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
               style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
             
-            <div className="absolute right-4 top-4 text-5xl opacity-20">🎯</div>
+            <Target className="absolute right-4 top-4 h-12 w-12 text-white/20" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-3">
@@ -759,7 +731,7 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
             <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
               style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
             
-            <div className="absolute right-4 top-4 text-5xl opacity-20">📅</div>
+            <Calendar className="absolute right-4 top-4 h-12 w-12 text-white/20" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-3">
@@ -784,7 +756,7 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
             <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
               style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
             
-            <div className="absolute right-4 top-4 text-5xl opacity-20">🌟</div>
+            <Trophy className="absolute right-4 top-4 h-12 w-12 text-white/20" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-3">
@@ -809,7 +781,7 @@ export type CabinetTheme = typeof THEME['dark']
 /* ══════════════════════════════════════════════════════
    CABINET CONTEXT — shared by every page inside the shell
 ══════════════════════════════════════════════════════ */
-type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number }
+type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number; studentName: string; className: string; studentCode: string; saveDisplayName: (name: string) => Promise<void> }
 const CabinetContext = createContext<CabinetCtx | null>(null)
 
 export function useCabinet(): CabinetCtx {
@@ -849,6 +821,10 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   }>>([])
   const [theme,    setTheme]    = useState<Theme>('dark')
   const [userName, setUserName] = useState('Ученик')
+  const [studentName, setStudentName] = useState('')
+  const [className, setClassName] = useState('')
+  const [studentCode, setStudentCode] = useState('')
+  const [availableRoles, setAvailableRoles] = useState<Array<'student' | 'teacher' | 'guest'>>(['student', 'guest'])
   const [userAvatar, setUserAvatar] = useState<string | null>(null)
 
   const th = THEME[theme]
@@ -869,6 +845,9 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
           const data = await res.json()
           if (data.success) {
             setUserName(data.name || 'Ученик')
+            setStudentName(data.accountName || data.name || 'Ученик')
+            setClassName(data.className || '')
+            setStudentCode(data.studentCode || '')
             setXp(data.xp || 0)  // ✅ XP теперь приходит из experiencePoints в базе
             setUserAvatar(data.avatar)
           }
@@ -894,6 +873,29 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
     }
 
     loadProfile()
+  }, [])
+
+  useEffect(() => {
+    fetch('/api/user/roles', { cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.success) return
+        const roles: Array<'student' | 'teacher' | 'guest'> = []
+        if (data.roles.includes('student') && data.isStudent) roles.push('student')
+        if (data.roles.includes('teacher')) roles.push('teacher')
+        roles.push('guest')
+        setAvailableRoles(roles)
+      })
+      .catch(error => console.error('Could not load available roles:', error))
+  }, [])
+
+  useEffect(() => {
+    const updateXPFromQuiz = (event: Event) => {
+      const xp = (event as CustomEvent<number>).detail
+      if (Number.isInteger(xp) && xp >= 0) setXp(xp)
+    }
+    window.addEventListener('bilim:xp-updated', updateXPFromQuiz)
+    return () => window.removeEventListener('bilim:xp-updated', updateXPFromQuiz)
   }, [])
 
   // Load messages from API
@@ -939,17 +941,12 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   }
 
   // Update XP in database when it changes
-  const updateXP = async (newXP: number) => {
-    setXp(newXP)
-    try {
-      await fetch('/api/student/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ xp: newXP })
-      })
-    } catch (err) {
-      console.error('Failed to update XP:', err)
-    }
+  const saveDisplayName = async (name: string) => {
+    const response = await fetch('/api/student/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) })
+    const result = await response.json()
+    if (!response.ok || !result.success) throw new Error(result.message || 'Не удалось сохранить имя')
+    setStudentName(result.name)
+    setUserName(result.name)
   }
 
   function toggleTheme() {
@@ -1083,6 +1080,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              <RoleSwitcher currentRole="student" availableRoles={availableRoles} lang={lang} />
               {/* Messages button */}
               <button
                 onClick={() => setMessagesOpen(true)}
@@ -1120,7 +1118,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
 
           {/* Content — the current page */}
           <main className="flex-1 min-w-0">
-            <CabinetContext.Provider value={{ lang, th, xp }}>
+            <CabinetContext.Provider value={{ lang, th, xp, studentName, className, studentCode, saveDisplayName }}>
               {children}
             </CabinetContext.Provider>
           </main>

@@ -2,7 +2,6 @@ import { notFound, redirect } from 'next/navigation'
 import { hasLocale, type Locale } from '@/app/i18n/config'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import StudentDashboard from '@/app/components/StudentDashboard'
 import GuestDashboard from '@/app/components/GuestDashboard'
 
 export default async function DashboardPage({
@@ -33,7 +32,11 @@ export default async function DashboardPage({
   const roleCodes = userRoles.map(ur => ur.role.code)
   
   // Проверяем является ли пользователь учителем
-  const isTeacher = roleCodes.includes('teacher')
+  const employee = roleCodes.includes('teacher') ? await prisma.employee.findUnique({
+    where: { userId: session.user.id }, select: { id: true, isTeacher: true, status: true },
+  }) : null
+  const isTeacher = !!employee?.isTeacher && employee.status === 'active'
+  if (selectedRole === 'teacher' && isTeacher) redirect(`/${lang}/dashboard/teacher`)
   
   // Если пользователь учитель и явно не выбрал роль ученика/гостя, редиректим на teacher dashboard
   if (isTeacher && !selectedRole) {
@@ -45,15 +48,15 @@ export default async function DashboardPage({
     where: { userId: session.user.id },
     select: { id: true }
   })
-  const isStudent = !!student
+  const isStudent = !!student && roleCodes.includes('student')
 
   // Определяем доступные роли для переключателя
   const availableRoles: Array<'student' | 'teacher' | 'guest'> = []
   
   if (isStudent) availableRoles.push('student')
   if (isTeacher) availableRoles.push('teacher')
-  // Гость доступен всегда как запасной вариант
-  if (!isStudent && !isTeacher) availableRoles.push('guest')
+  // Guest is a presentation mode, not a privileged account role.
+  availableRoles.push('guest')
 
   // Определяем текущую роль
   let currentRole: 'student' | 'teacher' | 'guest'
@@ -72,6 +75,7 @@ export default async function DashboardPage({
     return <GuestDashboard lang={lang as Locale} availableRoles={availableRoles} currentRole="guest" />
   }
 
-  // Ученики видят полный dashboard
-  return <StudentDashboard lang={lang as Locale} availableRoles={availableRoles} currentRole="student" />
+  // The localized cabinet is the single source of truth for student features.
+  if (currentRole === 'student') redirect(`/${lang}`)
+  return <GuestDashboard lang={lang as Locale} availableRoles={availableRoles} currentRole="guest" />
 }

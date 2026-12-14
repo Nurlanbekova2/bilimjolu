@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { hasStudentRole } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
 // GET - Load messages from student notes
@@ -13,6 +14,7 @@ export async function GET(req: NextRequest) {
         { status: 401 }
       )
     }
+    if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
 
     // Find student by userId from session
     const student = await prisma.student.findUnique({
@@ -59,6 +61,7 @@ export async function PATCH(req: NextRequest) {
         { status: 401 }
       )
     }
+    if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
 
     const { messageId } = await req.json()
 

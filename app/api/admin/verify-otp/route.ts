@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const headers = new Headers(response.headers)
     headers.set(
       'Set-Cookie',
-      `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${8 * 60 * 60}`
+      `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; ${process.env.NODE_ENV === 'production' ? 'Secure; ' : ''}Max-Age=${8 * 60 * 60}`
     )
     // Удаляем использованный OTP
     headers.append(

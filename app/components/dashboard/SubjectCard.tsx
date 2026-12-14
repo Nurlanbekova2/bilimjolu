@@ -229,7 +229,7 @@ function MiniScene({ code, c }: { code: string; c: SubjectConfig['colors'] }) {
               fill="white" stroke={p} strokeWidth="2" opacity="0.95"/>
             <path d="M38,69 L28,86 L62,70" fill="white" stroke={p} strokeWidth="2"/>
             <text x="34" y="52" fontSize="13" fontFamily="sans-serif" fontWeight="700"
-              fill={p} opacity="0.9">Hello! 👋</text>
+              fill={p} opacity="0.9">Hello!</text>
           </g>
           {/* Speech bubble 2 */}
           <g className="sc-speech-pop" style={{animationDelay:'0.5s',transformOrigin:'210px 88px'}}>
@@ -545,7 +545,7 @@ export function SubjectCard({
           flex items-center justify-center w-11 h-11 rounded-xl text-2xl shadow-lg
           bg-gradient-to-br"
           style={{ background: config.gradientRaw }}>
-          <span role="img" aria-label={name}>{config.emoji}</span>
+          <config.icon className="h-8 w-8 text-white" aria-label={name} />
         </div>
 
         {/* Arrow button — top-right, appears on hover */}

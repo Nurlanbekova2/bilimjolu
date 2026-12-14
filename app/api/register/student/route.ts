@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
         middleName: middleName || null,
         studentCode,
         gender: gender || null,
-        status: 'active',
+        status: 'pending',
         admissionDate: new Date(),
         notes: JSON.stringify({ grade, birthYear, studentEmail: normalizedStudentEmail }),
       },

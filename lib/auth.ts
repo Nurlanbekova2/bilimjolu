@@ -1,9 +1,11 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { createHash, timingSafeEqual } from 'crypto'
 
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'bilimjolu-fallback-secret'
-)
+function getSecret() {
+  const secret = process.env.JWT_SECRET
+  if (!secret) throw new Error('JWT_SECRET must be configured')
+  return new TextEncoder().encode(secret)
+}
 
 const COOKIE_NAME = 'admin_session'
 
@@ -16,7 +18,7 @@ export async function createAdminToken(payload: {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('8h')
-    .sign(SECRET)
+    .sign(getSecret())
 }
 
 /** Проверить JWT-токен. Возвращает payload или null */
@@ -24,7 +26,9 @@ export async function verifyAdminToken(
   token: string
 ): Promise<{ adminId: string; login: string } | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET)
+    if (!process.env.JWT_SECRET) return null
+    const { payload } = await jwtVerify(token, getSecret())
+    if (payload.role !== 'admin' || typeof payload.adminId !== 'string') return null
     return payload as { adminId: string; login: string }
   } catch {
     return null
@@ -36,9 +40,11 @@ export async function verifyAdminToken(
    (только хэш кода + email + срок). Так проверка работает, даже если
    /login и /verify-otp выполняются в разных процессах (Vercel, dev).
    Отдельный ключ, чтобы OTP-токен нельзя было выдать за сессию.        */
-const OTP_SECRET = new TextEncoder().encode(
-  (process.env.JWT_SECRET ?? 'bilimjolu-fallback-secret') + ':admin-otp'
-)
+function getOtpSecret() {
+  const secret = process.env.JWT_SECRET
+  if (!secret) throw new Error('JWT_SECRET must be configured')
+  return new TextEncoder().encode(secret + ':admin-otp')
+}
 export const OTP_COOKIE_NAME = 'admin_otp'
 export const OTP_TTL_SECONDS = 5 * 60
 
@@ -52,7 +58,7 @@ export async function createOtpToken(email: string, code: string): Promise<strin
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(`${OTP_TTL_SECONDS}s`)
-    .sign(OTP_SECRET)
+    .sign(getOtpSecret())
 }
 
 /** Проверить код по токену из cookie */
@@ -62,7 +68,8 @@ export async function verifyOtpToken(
   code: string
 ): Promise<'ok' | 'expired' | 'invalid'> {
   try {
-    const { payload } = await jwtVerify(token, OTP_SECRET)
+    if (!process.env.JWT_SECRET) return 'invalid'
+    const { payload } = await jwtVerify(token, getOtpSecret())
     if (payload.email !== email || typeof payload.h !== 'string') return 'invalid'
     const expected = Buffer.from(payload.h, 'hex')
     const actual = Buffer.from(hashOtp(email, code), 'hex')

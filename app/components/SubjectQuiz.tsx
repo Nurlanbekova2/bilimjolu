@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { CheckCircle, XCircle, Trophy, RotateCcw, ChevronRight, Star } from 'lucide-react'
+import { BookOpen, CheckCircle, ChevronRight, RotateCcw, Star, ThumbsUp, Trophy, XCircle } from 'lucide-react'
 import type { QuizQuestion } from '@/lib/subject-content'
 import type { SubjectConfig } from '@/lib/subject-config'
 
@@ -20,26 +20,40 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
   const [answered,   setAnswered]   = useState(false)
   const [score,      setScore]      = useState(0)
   const [results,    setResults]    = useState<boolean[]>([])
+  const [answers,    setAnswers]    = useState<number[]>([])
+  const [savedXP,    setSavedXP]    = useState<number | null>(null)
+  const [saveError,  setSaveError]  = useState('')
 
   const q       = questions[current]
   const total   = questions.length
   const maxScore = questions.reduce((s, q) => s + q.points, 0)
   const { cardGradient, colors } = config
 
-  /* Save XP to localStorage */
+  /* Save the practice score locally and award verified points to the student once per subject. */
   useEffect(() => {
     if (phase === 'result') {
       const prev = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
       localStorage.setItem('bilim_total_score', String(prev + score))
       localStorage.setItem(`bilim_score_${config.code}`, String(score))
+      fetch('/api/student/quizzes/complete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subjectCode: config.code, answers }),
+      }).then(async response => {
+        const data = await response.json()
+        if (!response.ok || !data.success) throw new Error(data.message || 'Не удалось сохранить результат')
+        setSavedXP(data.earned)
+        setSaveError('')
+        window.dispatchEvent(new CustomEvent('bilim:xp-updated', { detail: data.xp }))
+      }).catch(error => setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить результат'))
     }
-  }, [phase, score, config.code])
+  }, [phase, score, config.code, answers])
 
   function pick(idx: number) {
     if (answered) return
     setSelected(idx)
     setAnswered(true)
     const correct = idx === q.correct
+    setAnswers(previous => [...previous, idx])
     if (correct) setScore(s => s + q.points)
     setResults(r => [...r, correct])
   }
@@ -61,6 +75,9 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
     setAnswered(false)
     setScore(0)
     setResults([])
+    setAnswers([])
+    setSavedXP(null)
+    setSaveError('')
   }
 
   const pct     = Math.round((score / maxScore) * 100)
@@ -68,12 +85,13 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
 
   /* ── Result screen ─────────────────────────────────────────────── */
   if (phase === 'result') {
-    const grade = pct >= 90 ? '🏆 Отлично!' : pct >= 70 ? '⭐ Хорошо!' : pct >= 50 ? '👍 Неплохо' : '📚 Учись ещё'
+    const result = pct >= 90 ? { icon: Trophy, title: 'Отлично!' } : pct >= 70 ? { icon: Star, title: 'Хорошо!' } : pct >= 50 ? { icon: ThumbsUp, title: 'Неплохо' } : { icon: BookOpen, title: 'Учись ещё' }
+    const ResultIcon = result.icon
     return (
       <div className="rounded-2xl overflow-hidden" style={{ background: cardGradient }}>
         <div className="p-8 text-center">
-          <div className="text-6xl mb-4">{grade.split(' ')[0]}</div>
-          <h2 className="text-2xl font-black text-white mb-2">{grade.split(' ').slice(1).join(' ')}</h2>
+          <div className="mb-4 flex justify-center"><ResultIcon className="h-12 w-12 text-white" /></div>
+          <h2 className="text-2xl font-black text-white mb-2">{result.title}</h2>
           <p className="text-white/65 text-sm mb-6">
             Правильных ответов: {correct} из {total}
           </p>
@@ -92,6 +110,8 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
               <div className="text-white/50 text-xs">XP: {score}</div>
             </div>
           </div>
+          {savedXP !== null && <p className="mb-2 text-sm text-white/80">{savedXP > 0 ? `Начислено XP: ${savedXP}` : 'Ответ сохранён. За этот предмет XP уже начислялись.'}</p>}
+          {saveError && <p role="alert" className="mb-2 text-sm text-red-200">{saveError}</p>}
 
           {/* Per-question summary */}
           <div className="flex justify-center gap-2 mb-6 flex-wrap">

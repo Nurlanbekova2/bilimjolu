@@ -12,7 +12,7 @@ function dateAtTime(date: string, time: string) {
 }
 
 async function resolveTeacherClassSubject(
-  employee: { id: string; positionTitle: string | null },
+  employee: { id: string },
   classSubjectId: string,
   className: string,
 ) {
@@ -24,62 +24,14 @@ async function resolveTeacherClassSubject(
     return existing?.id ?? null
   }
 
-  if (!className) return null
-
-  let academicYear = await prisma.academicYear.findFirst({
-    where: { isCurrent: true },
+  if (!classSubjectId && !className) return null
+  const existing = await prisma.classSubject.findFirst({
+    where: classSubjectId
+      ? { id: classSubjectId, teacherId: employee.id }
+      : { teacherId: employee.id, class: { name: className } },
     select: { id: true },
   })
-  if (!academicYear) {
-    academicYear = await prisma.academicYear.create({
-      data: {
-        name: '2026-2027',
-        startDate: new Date('2026-09-01T00:00:00.000Z'),
-        endDate: new Date('2027-05-31T00:00:00.000Z'),
-        isCurrent: true,
-        status: 'active',
-      },
-      select: { id: true },
-    })
-  }
-
-  const subjectTitle = employee.positionTitle || 'Преподавание'
-  const subjectCode = `teacher-${employee.id.slice(0, 8)}`
-  let subject = await prisma.subject.findUnique({ where: { code: subjectCode }, select: { id: true } })
-  if (!subject) {
-    subject = await prisma.subject.create({
-      data: { code: subjectCode, name: { ru: subjectTitle, kg: subjectTitle, en: subjectTitle }, isActive: true },
-      select: { id: true },
-    })
-  }
-
-  let schoolClass = await prisma.class.findFirst({
-    where: { academicYearId: academicYear.id, name: className },
-    select: { id: true },
-  })
-  if (!schoolClass) {
-    const gradeMatch = className.match(/\d+/)
-    schoolClass = await prisma.class.create({
-      data: {
-        academicYearId: academicYear.id,
-        name: className,
-        gradeLevel: gradeMatch ? Number(gradeMatch[0]) : 1,
-      },
-      select: { id: true },
-    })
-  }
-
-  const existingSubject = await prisma.classSubject.findFirst({
-    where: { classId: schoolClass.id, subjectId: subject.id, teacherId: employee.id },
-    select: { id: true },
-  })
-  if (existingSubject) return existingSubject.id
-
-  const createdSubject = await prisma.classSubject.create({
-    data: { classId: schoolClass.id, subjectId: subject.id, teacherId: employee.id },
-    select: { id: true },
-  })
-  return createdSubject.id
+  return existing?.id ?? null
 }
 
 export async function POST(request: NextRequest) {
@@ -105,9 +57,10 @@ export async function POST(request: NextRequest) {
     if (action === 'createLesson') {
       const employee = await prisma.employee.findUnique({
         where: { userId: session.user.id },
-        select: { id: true, positionTitle: true },
+        select: { id: true, isTeacher: true, status: true },
       })
-      if (!employee) return NextResponse.json({ success: false, message: 'Профиль учителя не найден' }, { status: 403 })
+      const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
+      if (!employee?.isTeacher || employee.status !== 'active' || !role) return NextResponse.json({ success: false, message: 'Доступ только для подтверждённых учителей' }, { status: 403 })
 
       const classSubjectId = text(input.classSubjectId)
       const className = text(input.className)
@@ -121,7 +74,6 @@ export async function POST(request: NextRequest) {
       }
       const resolvedClassSubjectId = await resolveTeacherClassSubject(employee, classSubjectId, className)
       if (!resolvedClassSubjectId) return NextResponse.json({ success: false, message: 'Укажите класс или дождитесь назначения предмета администрацией' }, { status: 403 })
-
       const lesson = await prisma.lesson.create({
         data: {
           classSubjectId: resolvedClassSubjectId,
@@ -141,9 +93,10 @@ export async function POST(request: NextRequest) {
     if (action === 'createAssignment') {
       const employee = await prisma.employee.findUnique({
         where: { userId: session.user.id },
-        select: { id: true, positionTitle: true },
+        select: { id: true, isTeacher: true, status: true },
       })
-      if (!employee) return NextResponse.json({ success: false, message: 'Профиль учителя не найден' }, { status: 403 })
+      const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
+      if (!employee?.isTeacher || employee.status !== 'active' || !role) return NextResponse.json({ success: false, message: 'Доступ только для подтверждённых учителей' }, { status: 403 })
 
       const classSubjectId = text(input.classSubjectId)
       const className = text(input.className)
@@ -156,6 +109,9 @@ export async function POST(request: NextRequest) {
       }
       const resolvedClassSubjectId = await resolveTeacherClassSubject(employee, classSubjectId, className)
       if (!resolvedClassSubjectId) return NextResponse.json({ success: false, message: 'Укажите класс или дождитесь назначения предмета администрацией' }, { status: 403 })
+      if (lessonId && !await prisma.lesson.findFirst({ where: { id: lessonId, classSubjectId: resolvedClassSubjectId, actualTeacherId: employee.id }, select: { id: true } })) {
+        return NextResponse.json({ success: false, message: 'Урок не относится к выбранному классу и предмету' }, { status: 400 })
+      }
 
       const assignment = await prisma.assignment.create({
         data: {
@@ -173,6 +129,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'submitAssignment') {
+      const studentRole = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'student' } }, select: { id: true } })
+      if (!studentRole) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
       const student = await prisma.student.findUnique({
         where: { userId: session.user.id },
         select: { id: true },

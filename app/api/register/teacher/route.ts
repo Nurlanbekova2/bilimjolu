@@ -63,13 +63,13 @@ export async function POST(req: NextRequest) {
         positionTitle: subject,
         department: 'Педагогический состав',
         isTeacher: true,
-        status: 'active',
+        status: 'pending',
         hireDate: new Date(),
         address: JSON.stringify({ experienceYears, category: category || 'I категория', phone, email: normalizedEmail }),
       },
     })
 
-    return NextResponse.json({ success: true, id: teacher.id, message: 'Учитель успешно зарегистрирован!' })
+    return NextResponse.json({ success: true, id: teacher.id, message: 'Заявка учителя отправлена на проверку администрации.' })
   } catch (err) {
     console.error('[register/teacher]', err)
     return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })

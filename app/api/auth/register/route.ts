@@ -13,7 +13,7 @@ const roleNames: Record<string, { ru: string; kg: string; en: string }> = {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { email, password, name, role } = body
+    const { email, password, name } = body
 
     // Validation
     if (!email || !password) {
@@ -69,7 +69,9 @@ export async function POST(req: NextRequest) {
       })
 
       // Ensure role exists and assign it
-      const roleCode = (role as keyof typeof roleNames) || 'guest'
+      // Public self-registration always starts in guest mode. School roles
+      // are attached only when an approved school profile is linked.
+      const roleCode: keyof typeof roleNames = 'guest'
       const userRole = await tx.role.upsert({
         where: { code: roleCode },
         update: {},

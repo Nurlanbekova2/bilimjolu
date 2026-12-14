@@ -394,13 +394,13 @@ export default function SubjectsPage() {
   const [search,   setSearch]   = useState('')
   const [category, setCategory] = useState<Category>('all')
   const [score,    setScore]    = useState(0)
-  const [mounted,  setMounted]  = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    setMounted(true)
-    const saved = localStorage.getItem('bilim_total_score')
-    if (saved) setScore(parseInt(saved, 10))
+    void Promise.resolve().then(() => {
+      const saved = localStorage.getItem('bilim_total_score')
+      if (saved) setScore(parseInt(saved, 10))
+    })
   }, [])
 
   const filtered = SUBJECTS.filter(s => {
@@ -450,7 +450,7 @@ export default function SubjectsPage() {
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-10">
 
         {/* ── HEADER ──────────────────────────────────────────── */}
-        <div className={`mb-8 transition-all duration-700 ${mounted?'opacity-100 translate-y-0':'opacity-0 -translate-y-4'}`}>
+        <div className="mb-8 transition-all duration-700 opacity-100 translate-y-0">
 
           {/* Title row */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">

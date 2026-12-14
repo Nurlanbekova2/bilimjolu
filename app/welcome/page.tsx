@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { ArrowRight, GraduationCap } from 'lucide-react'
 
 /** Shown right after registration; "Войти на сайт" opens the student cabinet. */
 export default function WelcomePage() {
@@ -107,7 +108,7 @@ export default function WelcomePage() {
                 transition={{ delay: 0.3, type: "spring" }}
                 className="text-9xl opacity-80"
               >
-                🏫
+                <GraduationCap className="h-28 w-28 text-white" />
               </motion.div>
             </div>
 
@@ -124,7 +125,7 @@ export default function WelcomePage() {
             >
               <span className="text-white text-sm font-medium flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                🎓 Private School · Bishkek
+                <GraduationCap className="h-4 w-4" /> Private School · Bishkek
               </span>
             </motion.div>
           </div>
@@ -171,16 +172,7 @@ export default function WelcomePage() {
                 whileTap={{ scale: 0.95 }}
               >
                 <span>Войти на сайт</span>
-                <motion.svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  animate={{ x: [0, 5, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </motion.svg>
+                <motion.span animate={{ x: [0, 5, 0] }} transition={{ duration: 1.5, repeat: Infinity }}><ArrowRight className="h-6 w-6" /></motion.span>
               </motion.div>
 
               {/* Подсказка */}
@@ -201,9 +193,9 @@ export default function WelcomePage() {
             duration: 3,
             repeat: Infinity,
           }}
-          className="absolute top-8 right-8 text-6xl"
+          className="absolute top-8 right-8"
         >
-          ⭐
+          <GraduationCap className="h-12 w-12 text-amber-400" />
         </motion.div>
         <motion.div
           animate={{
@@ -214,9 +206,9 @@ export default function WelcomePage() {
             duration: 4,
             repeat: Infinity,
           }}
-          className="absolute top-24 left-8 text-5xl"
+          className="absolute top-24 left-8"
         >
-          ✨
+          <GraduationCap className="h-10 w-10 text-sky-400" />
         </motion.div>
       </motion.div>
       </div>

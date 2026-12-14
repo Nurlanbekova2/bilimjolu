@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { hasStudentRole } from '@/lib/student'
 
 /**
  * GET /api/student/achievements
@@ -12,6 +13,7 @@ export async function GET() {
   if (!session?.user?.id) {
     return NextResponse.json({ success: false, message: 'Не авторизован' }, { status: 401 })
   }
+  if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика' }, { status: 403 })
 
   try {
     const student = await prisma.student.findUnique({

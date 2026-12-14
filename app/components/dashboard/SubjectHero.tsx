@@ -625,7 +625,7 @@ function EnglishScene({ c }: { c: SubjectConfig['colors'] }) {
       <g className="animate-speech-pop" style={{ animationDelay: '0.2s', transformOrigin: '155px 130px' }}>
         <rect x="80" y="90" width="150" height="60" rx="14" fill={c.bg} stroke={c.primary} strokeWidth="2.5" opacity="0.9"/>
         <path d="M105,150 L95,172 L130,153" fill={c.bg} stroke={c.primary} strokeWidth="2.5"/>
-        <text x="102" y="128" fontSize="15" fontFamily="sans-serif" fontWeight="bold" fill={c.primary} opacity="0.8">Hello! 👋</text>
+        <text x="102" y="128" fontSize="15" fontFamily="sans-serif" fontWeight="bold" fill={c.primary} opacity="0.8">Hello!</text>
       </g>
 
       {/* Speech bubble 2 — right */}
@@ -909,7 +909,7 @@ export function SubjectHero({ config, title, subtitle, children, compact = false
            style={{ minHeight: compact ? 180 : 280 }}>
         {/* Gradient badge */}
         <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold mb-3 self-start bg-gradient-to-r ${gradient} text-white shadow-md`}>
-          <span>{config.emoji}</span>
+          <config.icon className="h-10 w-10 text-white" />
           <span className="uppercase tracking-wide">{config.names['ru']}</span>
         </div>
 

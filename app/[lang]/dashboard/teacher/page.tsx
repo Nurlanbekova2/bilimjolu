@@ -11,9 +11,11 @@ import {
   ClipboardList, BarChart3, FileText, BookCopy, Megaphone,
   Newspaper, CalendarClock, Settings, LogOut, Menu, X,
   ChevronDown, ChevronRight, Bell, RefreshCw, Loader2,
-  Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2,
+  Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2, Pin,
 } from 'lucide-react'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
+import TeacherGrades from '@/app/components/teacher/TeacherGrades'
+import TeacherAssignments from '@/app/components/teacher/TeacherAssignments'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -52,10 +54,7 @@ const MENU = [
     items: [
       { icon: BookOpen,      label: 'Мои классы',         id: 'my-classes'  },
       { icon: BarChart3,     label: 'Оценки',             id: 'grades'      },
-      { icon: CalendarDays,  label: 'Расписание',         id: 'schedule'    },
-      { icon: ClipboardList, label: 'Посещаемость',       id: 'attendance'  },
       { icon: FileText,      label: 'Задания',            id: 'assignments' },
-      { icon: BookCopy,      label: 'Материалы',          id: 'materials'   },
     ],
   },
   {
@@ -200,7 +199,7 @@ function PostCard({ post, accent }: { post: Post; accent: string }) {
           {post.isFeatured && (
             <span className="text-[9px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wide"
               style={{ background: `${accent}18`, color: accent }}>
-              📌 Важное
+              <Pin className="inline h-4 w-4" /> Важное
             </span>
           )}
           {date && <span className="text-[10px] text-slate-400 font-semibold">{date}</span>}
@@ -240,8 +239,8 @@ function SoonView({ label }: { label: string }) {
 }
 
 // ─── Dashboard view ─────────────────────────────────────────────────────────────
-function DashboardView({ data, loading, onRefresh }: {
-  data: DashData | null; loading: boolean; onRefresh: () => void
+function DashboardView({ data, loading, onRefresh, onNav }: {
+  data: DashData | null; loading: boolean; onRefresh: () => void; onNav: (id: TabId) => void
 }) {
   if (loading && !data) {
     return (
@@ -422,21 +421,18 @@ function DashboardView({ data, loading, onRefresh }: {
             <h3 className="text-lg font-black text-[#17172F] mb-3">Быстрые действия</h3>
             <div className="space-y-2">
               {[
-                { icon: FileText,     label: 'Создать задание',    id: 'assignments', color: '#06b6d4' },
-                { icon: BarChart3,    label: 'Выставить оценки',   id: 'grades',      color: '#f59e0b' },
-                { icon: ClipboardList,label: 'Отметить посещ.',    id: 'attendance',  color: '#10b981' },
-                { icon: BookCopy,     label: 'Загрузить материал', id: 'materials',   color: '#334155' },
+                { icon: FileText, label: 'Создать задание', id: 'assignments' as const, color: '#06b6d4' },
+                { icon: BarChart3, label: 'Выставить оценки', id: 'grades' as const, color: '#f59e0b' },
               ].map(({ icon: Icon, label, id, color }) => (
-                <Link key={id} href={`/admin/${id}`}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:text-[#17172F] transition-all group bg-white border-2 border-[#EEF0F8] hover:border-[#334155]/20 hover:shadow-md"
-                  >
+                <button key={id} onClick={() => onNav(id)}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-bold text-slate-600 hover:text-[#17172F] transition-all group bg-white border-2 border-[#EEF0F8] hover:border-[#334155]/20 hover:shadow-md">
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center transition-all group-hover:scale-110 shadow-sm"
                     style={{ background: `${color}15` }}>
                     <Icon className="w-4 h-4" style={{ color }}/>
                   </div>
                   {label}
                   <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"/>
-                </Link>
+                </button>
               ))}
             </div>
           </section>
@@ -460,8 +456,6 @@ export default function TeacherDashboardPage() {
   const [approvalError, setApprovalError] = useState<string | null>(null)
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
-    setApprovalError(null)
     try {
       const res = await fetch('/api/teacher/dashboard')
       const json = await res.json()
@@ -493,9 +487,7 @@ export default function TeacherDashboardPage() {
           if (json.roles.includes('teacher')) {
             roles.push('teacher')
           }
-          if (!json.isStudent && !json.roles.includes('teacher')) {
-            roles.push('guest')
-          }
+          roles.push('guest')
           
           setAvailableRoles(roles)
         }
@@ -507,7 +499,7 @@ export default function TeacherDashboardPage() {
     fetchRoles()
   }, [session?.user?.id])
 
-  useEffect(() => { fetchData() }, [fetchData])
+  useEffect(() => { void Promise.resolve().then(fetchData) }, [fetchData])
 
   const TAB_LABELS: Record<TabId, string> = {
     dashboard: 'Дашборд', 'my-classes': 'Мои классы', grades: 'Оценки', schedule: 'Расписание',
@@ -561,7 +553,7 @@ export default function TeacherDashboardPage() {
               />
             )}
 
-            <button onClick={fetchData}
+            <button onClick={() => { setLoading(true); setApprovalError(null); void fetchData() }}
               className="p-2.5 rounded-xl text-slate-500 hover:text-[#334155] hover:bg-slate-100 transition-all shadow-sm border border-[#EEF0F8]"
               title="Обновить">
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
@@ -603,7 +595,7 @@ export default function TeacherDashboardPage() {
                     </div>
                     <div className="mt-6 flex items-center gap-3">
                       <button
-                        onClick={fetchData}
+                        onClick={() => { setLoading(true); void fetchData() }}
                         disabled={loading}
                         className="px-4 py-2 rounded-xl bg-white border-2 border-amber-200 text-sm font-bold text-slate-900 hover:bg-amber-50 transition-all shadow-sm disabled:opacity-50"
                       >
@@ -623,7 +615,7 @@ export default function TeacherDashboardPage() {
           )}
 
           {!approvalError && active === 'dashboard' && (
-            <DashboardView data={data} loading={loading} onRefresh={fetchData}/>
+            <DashboardView data={data} loading={loading} onRefresh={fetchData} onNav={setActive}/>
           )}
 
           {/* Announcements standalone tab */}
@@ -720,55 +712,9 @@ export default function TeacherDashboardPage() {
           {!approvalError && active === 'my-classes' && <MyClassesView />}
           
           {/* Grades - teacher can assign grades */}
-          {!approvalError && active === 'grades' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/grades?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Выставление оценок"
-              />
-            </div>
-          )}
+          {!approvalError && active === 'grades' && <TeacherGrades />}
           
-          {!approvalError && active === 'schedule' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/schedule?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление расписанием"
-              />
-            </div>
-          )}
-          
-          {!approvalError && active === 'attendance' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/attendance?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление посещаемостью"
-              />
-            </div>
-          )}
-          
-          {!approvalError && active === 'assignments' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/assignments?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление заданиями"
-              />
-            </div>
-          )}
-          
-          {!approvalError && active === 'materials' && (
-            <div className="space-y-6">
-              <iframe 
-                src="/admin/materials?embed=true" 
-                className="w-full min-h-[800px] rounded-2xl border-2 border-[#EEF0F8] shadow-lg bg-white"
-                title="Управление материалами"
-              />
-            </div>
-          )}
+          {!approvalError && active === 'assignments' && <TeacherAssignments />}
           
           {active === 'settings' && (
             <SoonView label={TAB_LABELS[active]}/>

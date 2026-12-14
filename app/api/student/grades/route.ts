@@ -1,6 +1,8 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { Prisma } from '@prisma/client'
+import { hasStudentRole } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +25,7 @@ export async function GET(request: NextRequest) {
       reason: 'unauthenticated' 
     }, { status: 401 })
   }
+  if (!await hasStudentRole(session.user.id)) return NextResponse.json({ success: false, message: 'Доступ только для ученика', reason: 'not-student' }, { status: 403 })
 
   try {
     const { searchParams } = new URL(request.url)
@@ -97,7 +100,7 @@ export async function GET(request: NextRequest) {
     console.log('[student/grades] Current term ID:', currentTermId)
 
     // Определяем, какие оценки загружать
-    let gradeWhere: any = {
+    const gradeWhere: Prisma.GradeWhereInput = {
       studentId: student.id,
     }
 

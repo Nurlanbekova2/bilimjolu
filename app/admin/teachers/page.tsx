@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
-import { BookOpen, Search, RefreshCw, Loader2, Award, Phone, Mail } from 'lucide-react'
+import { BookOpen, Search, RefreshCw, Loader2, Award, Phone, Mail, Check, UserX } from 'lucide-react'
 
 interface Teacher {
   id: string; name: string; subject: string; department: string;
@@ -36,6 +36,13 @@ export default function TeachersPage() {
       setLoading(false)
     }
   }, [search])
+
+  async function setTeacherStatus(teacher: Teacher) {
+    const status = teacher.status === 'active' ? 'inactive' : 'active'
+    const response = await fetch('/api/admin/teachers', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: teacher.id, status }) })
+    const result = await response.json()
+    if (response.ok && result.success) await fetchTeachers()
+  }
 
   useEffect(() => { fetchTeachers() }, [fetchTeachers])
 
@@ -150,9 +157,12 @@ export default function TeachersPage() {
                 )}
               </div>
               <div className="mt-3 pt-3 border-t border-[#F7F8FC] flex items-center justify-between">
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${t.status === 'active' ? 'bg-[#ECFDF5] text-[#16a34a]' : 'bg-slate-100 text-slate-500'}`}>
-                  {t.status === 'active' ? 'Активен' : 'Неактивен'}
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${t.status === 'active' ? 'bg-[#ECFDF5] text-[#16a34a]' : t.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {t.status === 'active' ? 'Активен' : t.status === 'pending' ? 'Ожидает проверки' : 'Отключён'}
                 </span>
+                <button onClick={() => void setTeacherStatus(t)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  {t.status === 'active' ? <><UserX className="h-3.5 w-3.5" />Отключить</> : <><Check className="h-3.5 w-3.5" />Одобрить</>}
+                </button>
                 {t.hireDate && (
                   <span className="text-xs text-slate-400">
                     с {new Date(t.hireDate).toLocaleDateString('ru-RU', { year: 'numeric', month: 'short' })}

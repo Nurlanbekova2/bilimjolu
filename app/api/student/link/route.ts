@@ -20,6 +20,8 @@ export async function POST() {
     }
 
     const userId = session.user.id
+    const email = session.user.email?.trim().toLowerCase()
+    if (!email) return NextResponse.json({ success: false, message: 'В аккаунте не указан email. Обратитесь к администратору.' }, { status: 400 })
 
     // Проверяем, есть ли уже привязка
     const existingStudent = await prisma.student.findUnique({
@@ -35,6 +37,11 @@ export async function POST() {
     })
 
     if (existingStudent) {
+      await prisma.$transaction(async tx => {
+        const role = await tx.role.upsert({ where: { code: 'student' }, update: {}, create: { code: 'student', name: { ru: 'Ученик', kg: 'Окуучу', en: 'Student' }, isSystem: true } })
+        const assignment = await tx.userRole.findFirst({ where: { userId, roleId: role.id }, select: { id: true } })
+        if (!assignment) await tx.userRole.create({ data: { userId, roleId: role.id } })
+      })
       const className = existingStudent.classEnrollments[0]?.class?.name || 'Без класса'
       return NextResponse.json({ 
         success: true, 
@@ -48,9 +55,10 @@ export async function POST() {
       })
     }
 
-    // Ищем свободного студента
-    const freeStudent = await prisma.student.findFirst({
-      where: { userId: null },
+    // Link only an unclaimed school profile registered for this exact account email.
+    const matches = await prisma.student.findMany({
+      where: { userId: null, status: 'active', notes: { contains: `"studentEmail":${JSON.stringify(email)}` } },
+      take: 2,
       include: {
         classEnrollments: {
           where: { status: 'active' },
@@ -61,17 +69,24 @@ export async function POST() {
       }
     })
 
-    if (!freeStudent) {
+    if (matches.length !== 1) {
       return NextResponse.json({ 
         success: false, 
-        message: 'Нет доступных студентов для привязки. Обратитесь к администратору.' 
+        message: matches.length > 1 ? 'Найдено несколько профилей. Обратитесь к администратору.' : 'Профиль для этого email не найден. Проверьте email или обратитесь к администратору.'
       }, { status: 404 })
     }
+    const freeStudent = matches[0]
 
     // Привязываем студента к пользователю
-    const updatedStudent = await prisma.student.update({
-      where: { id: freeStudent.id },
-      data: { userId }
+    const linked = await prisma.student.updateMany({
+      where: { id: freeStudent.id, userId: null }, data: { userId },
+    })
+    if (linked.count !== 1) return NextResponse.json({ success: false, message: 'Этот профиль уже привязан. Обновите страницу.' }, { status: 409 })
+    const updatedStudent = freeStudent
+    await prisma.$transaction(async tx => {
+      const role = await tx.role.upsert({ where: { code: 'student' }, update: {}, create: { code: 'student', name: { ru: 'Ученик', kg: 'Окуучу', en: 'Student' }, isSystem: true } })
+      const assignment = await tx.userRole.findFirst({ where: { userId, roleId: role.id }, select: { id: true } })
+      if (!assignment) await tx.userRole.create({ data: { userId, roleId: role.id } })
     })
 
     const className = freeStudent.classEnrollments[0]?.class?.name || 'Без класса'

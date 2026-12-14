@@ -13,6 +13,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
+    const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
+    if (!role) return NextResponse.json({ success: false, error: 'Teacher role required' }, { status: 403 })
+
     // Находим учителя (ищем в таблице Employee по userId)
     const teacher = await prisma.employee.findUnique({
       where: { userId: session.user.id },
@@ -26,6 +29,9 @@ export async function GET(req: NextRequest) {
 
     if (!teacher) {
       return NextResponse.json({ success: false, error: 'Teacher not found' }, { status: 404 })
+    }
+    if (!await prisma.employee.findFirst({ where: { id: teacher.id, isTeacher: true, status: 'active' }, select: { id: true } })) {
+      return NextResponse.json({ success: false, error: 'Teacher approval required' }, { status: 403 })
     }
 
     const teacherName = `${teacher.lastName} ${teacher.firstName}${teacher.middleName ? ' ' + teacher.middleName : ''}`

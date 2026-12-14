@@ -65,6 +65,7 @@ export async function PUT(req: NextRequest) {
     const body = await req.json() as Record<string, unknown>
     const { id, status } = body as { id: string; status: string }
     if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
+    if (!['active', 'inactive'].includes(status)) return NextResponse.json({ success: false, message: 'Недопустимый статус' }, { status: 400 })
     await prisma.employee.update({ where: { id }, data: { status } })
     return NextResponse.json({ success: true })
   } catch (err) {

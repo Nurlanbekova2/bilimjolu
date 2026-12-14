@@ -4,8 +4,8 @@ import { createOtpToken, OTP_COOKIE_NAME, OTP_TTL_SECONDS } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 // Временные учётные данные (потом перенести в БД)
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'admin123'
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? ''
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? ''
 const ADMIN_TELEGRAM_CHAT_ID = process.env.ADMIN_TELEGRAM_CHAT_ID ?? ''
 
 function generateOtp(): string {
@@ -16,6 +16,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const { email, password } = body
+
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD || !process.env.JWT_SECRET) {
+      return Response.json({ success: false, message: 'Панель администратора не настроена' }, { status: 503 })
+    }
 
     if (!email || !password) {
       return Response.json(
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
     const headers = new Headers({ 'Content-Type': 'application/json' })
     headers.append(
       'Set-Cookie',
-      `${OTP_COOKIE_NAME}=${otpToken}; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age=${OTP_TTL_SECONDS}`
+      `${OTP_COOKIE_NAME}=${otpToken}; Path=/api/admin; HttpOnly; SameSite=Strict; ${process.env.NODE_ENV === 'production' ? 'Secure; ' : ''}Max-Age=${OTP_TTL_SECONDS}`
     )
     return new Response(
       JSON.stringify({ success: true, message: 'Код отправлен в Telegram' }),

@@ -4,14 +4,12 @@ import { getToken } from 'next-auth/jwt'
 import { hasLocale, DEFAULT_LOCALE } from './app/i18n/config'
 
 const ADMIN_COOKIE = 'admin_session'
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'bilimjolu-fallback-secret'
-)
-
 async function isValidAdminToken(token: string): Promise<boolean> {
   try {
-    await jwtVerify(token, SECRET)
-    return true
+    const secret = process.env.JWT_SECRET
+    if (!secret) return false
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret))
+    return payload.role === 'admin' && typeof payload.adminId === 'string'
   } catch {
     return false
   }
