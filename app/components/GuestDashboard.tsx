@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, BookOpen, Building2, CalendarDays, GraduationCap, Home, Loader2, MapPin, Menu, Newspaper, School, X } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import SchoolMap from '@/app/components/SchoolMap'
+import { MiniScene } from '@/app/components/dashboard/SubjectCard'
+import { getSubjectConfig, guessSubjectCode, SUBJECT_BY_CODE } from '@/lib/subject-config'
 
 type Locale = 'ru' | 'kg' | 'en'
 type Role = 'student' | 'teacher' | 'guest'
@@ -108,7 +110,29 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
         </section>
       </>}
       {active === 'school' && <section className="grid gap-4 sm:grid-cols-2"><article className="rounded-2xl border border-slate-200 bg-white p-6"><Building2 className="mb-4 h-7 w-7 text-slate-700" /><h1 className="text-2xl font-black">{t.school}</h1><p className="mt-3 leading-7 text-slate-600">Bilimjolu — современная школа, где ученики получают качественное образование и развивают самостоятельное мышление.</p></article><article className="rounded-2xl border border-slate-200 bg-white p-6"><GraduationCap className="mb-4 h-7 w-7 text-slate-700" /><h2 className="font-bold">{t.director}</h2><p className="mt-1 text-slate-600">{t.directorName}</p><h2 className="mt-6 font-bold">{t.founded}</h2><p className="mt-1 text-slate-600">2010</p><div className="mt-6 flex items-center gap-2 text-slate-600"><MapPin className="h-4 w-4" />{t.address}</div></article></section>}
-      {active === 'subjects' && <section><h1 className="mb-5 text-2xl font-black">{t.subjects}</h1>{loading ? <Loader2 className="h-6 w-6 animate-spin" /> : loadError ? <p role="alert">{loadError}</p> : subjects.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{subjects.map(item => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5"><BookOpen className="mb-3 h-6 w-6 text-slate-700" /><h2 className="font-bold">{localized(item.name, lang)}</h2><p className="mt-2 text-sm text-slate-600">{localized(item.description, lang)}</p></article>)}</div> : <p className="text-slate-600">{t.emptySubjects}</p>}</section>}
+      {active === 'subjects' && <section className="page-enter">
+        <div className="mb-6"><p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Bilimjolu</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{t.subjects}</h1></div>
+        {loading ? <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div> : loadError ? <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">{loadError}</p> : subjects.length ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{subjects.map((item, index) => {
+          const name = localized(item.name, lang)
+          const config = getSubjectConfig(SUBJECT_BY_CODE[item.code] ? item.code : guessSubjectCode(name))
+          const Icon = config.icon
+          return <div key={item.id} className="subjects-card-wrapper h-full" style={{ animationDelay: `${index * 55}ms` }}>
+            <article className="subjects-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-md" style={{ boxShadow: `0 4px 24px ${config.colors.bgGlow}` }}>
+              <div className="relative h-32 overflow-hidden" style={{ background: `linear-gradient(135deg,${config.colors.bg} 0%,white 100%)` }}>
+                <MiniScene code={config.code} c={config.colors} />
+                <div className="absolute inset-x-0 bottom-0 h-9 bg-gradient-to-b from-transparent to-white" />
+                <div className="absolute left-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-xl shadow-lg" style={{ background: config.gradientRaw }}><Icon className="h-6 w-6 text-white" /></div>
+              </div>
+              <div className="flex flex-1 flex-col px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
+                <h2 className="mt-1 text-sm font-black leading-snug sm:text-[15px]" style={{ color: config.colors.primary }}>{name || config.names[lang]}</h2>
+                <p className="mt-1 line-clamp-2 min-h-9 text-xs leading-relaxed text-slate-500">{localized(item.description, lang) || config.tagline[lang]}</p>
+                <div className="mt-3 flex items-center gap-2 border-t pt-3 text-xs font-bold" style={{ borderColor: `${config.colors.primary}22`, color: config.colors.primary }}><BookOpen className="h-3.5 w-3.5" />{lang === 'kg' ? 'Предмет' : lang === 'en' ? 'School subject' : 'Школьный предмет'}</div>
+              </div>
+              <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ boxShadow: `inset 0 0 0 2px ${config.colors.primary}55` }} />
+            </article>
+          </div>
+        })}</div> : <p className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-600">{t.emptySubjects}</p>}
+      </section>}
       {active === 'news' && <section><h1 className="mb-5 text-2xl font-black">{t.news}</h1>{loading ? <Loader2 className="h-6 w-6 animate-spin" /> : loadError ? <p role="alert">{loadError}</p> : news.length ? <div className="space-y-4">{news.map(post => <article key={post.id} className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{localized(post.title, lang)}</h2><p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{localized(post.body, lang)}</p></article>)}</div> : <p className="text-slate-600">{t.emptyNews}</p>}</section>}
       {active === 'map' && <section><h1 className="mb-5 text-2xl font-black">{t.map}</h1><div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><SchoolMap locale={lang} /></div></section>}
     </main>

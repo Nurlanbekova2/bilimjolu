@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, Star } from 'lucide-react'
 import type { SubjectConfig } from '@/lib/subject-config'
 
 /* ─── Per-subject animated mini-scene (SVG, fills the card top panel) ──── */
-function MiniScene({ code, c }: { code: string; c: SubjectConfig['colors'] }) {
+export function MiniScene({ code, c }: { code: string; c: SubjectConfig['colors'] }) {
   const p = c.primary
   const s = c.secondary
   const a = c.accent
