@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
     const lastName = stringField('lastName')
     const middleName = stringField('middleName')
     const subject = stringField('subject')
+    const teachingClass = stringField('teachingClass')
     const category = stringField('category')
     const phone = stringField('phone')
     const normalizedEmail = stringField('email').toLowerCase()
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
       !firstName ||
       !lastName ||
       !subject ||
+      !teachingClass ||
       !Number.isInteger(experienceYears) ||
       experienceYears < 0 ||
       experienceYears > 60 ||
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
         isTeacher: true,
         status: 'pending',
         hireDate: new Date(),
-        address: JSON.stringify({ experienceYears, category: category || 'I категория', phone, email: normalizedEmail }),
+        address: JSON.stringify({ experienceYears, category: category || 'I категория', phone, email: normalizedEmail, teachingClass }),
       },
     })
 

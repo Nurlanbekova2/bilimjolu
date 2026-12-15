@@ -58,7 +58,7 @@ function InputField({ label, required, children }: {
 export default function TeacherRegisterPage() {
   const router = useRouter()
   const [form, setForm] = useState({
-    lastName:'', firstName:'', middleName:'', subject:'',
+    lastName:'', firstName:'', middleName:'', subject:'', teachingClass:'',
     experienceYears:'', category:'I категория', phone:'', email:'',
   })
   const [loading, setLoading]   = useState(false)
@@ -89,6 +89,7 @@ export default function TeacherRegisterPage() {
     setError('')
     if (!form.firstName.trim() || !form.lastName.trim()) return setError('Укажите имя и фамилию')
     if (!form.subject)       return setError('Выберите предмет')
+    if (!form.teachingClass.trim()) return setError('Укажите класс или классы, в которых вы преподаёте')
     if (!form.experienceYears || isNaN(Number(form.experienceYears))) return setError('Укажите стаж в годах')
     if (Number(form.experienceYears) < 0 || Number(form.experienceYears) > 60) return setError('Стаж должен быть от 0 до 60 лет')
     setLoading(true)
@@ -101,7 +102,7 @@ export default function TeacherRegisterPage() {
       const data = await res.json()
       if (data.success) {
         setSuccess(true)
-        setForm({ lastName:'', firstName:'', middleName:'', subject:'', experienceYears:'', category:'I категория', phone:'', email:'' })
+        setForm({ lastName:'', firstName:'', middleName:'', subject:'', teachingClass:'', experienceYears:'', category:'I категория', phone:'', email:'' })
         fetchTeachers()
       } else {
         setError(data.message || 'Ошибка при регистрации')
@@ -221,9 +222,9 @@ export default function TeacherRegisterPage() {
                     <div className="rounded-xl p-4 mb-5" style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)' }}>
                       <div className="flex items-center gap-2 mb-2">
                         <CheckCircle2 className="w-5 h-5 flex-shrink-0" style={{ color: '#10b981' }} strokeWidth={2} />
-                        <span className="font-black text-white text-sm">Регистрация прошла успешно!</span>
+                        <span className="font-black text-white text-sm">Заявка отправлена на проверку</span>
                       </div>
-                      <div className="text-xs text-[#A8A8C8] mb-4">Для входа используйте указанный Google email.</div>
+                      <div className="text-xs text-[#A8A8C8] mb-4">После одобрения администратором войдите через Google с указанным Gmail.</div>
                       <button
                         onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/teacher')}`)}
                         className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-white transition-all hover:scale-105"
@@ -269,6 +270,14 @@ export default function TeacherRegisterPage() {
                         ]}
                         required
                       />
+                    </InputField>
+
+                    <InputField label="Класс или классы преподавания" required>
+                      <div className="relative">
+                        <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A8A8C8]/50 pointer-events-none" />
+                        <input required value={form.teachingClass} onChange={e => set('teachingClass', e.target.value)}
+                          placeholder="Например: 5А, 6Б" className={inputCls + ' pl-9'} />
+                      </div>
                     </InputField>
 
                     <div className="grid grid-cols-2 gap-3">

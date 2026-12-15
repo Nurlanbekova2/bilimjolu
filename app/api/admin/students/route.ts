@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -93,18 +94,48 @@ export async function PUT(req: NextRequest) {
       id: string; firstName?: string; lastName?: string; middleName?: string; gender?: string; status?: string
     }
     if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
+    if (status !== undefined && !['pending', 'active', 'inactive'].includes(status)) {
+      return NextResponse.json({ success: false, message: 'Недопустимый статус ученика' }, { status: 400 })
+    }
+
+    const existing = await prisma.student.findUnique({ where: { id }, select: { id: true, studentCode: true } })
+    if (!existing) return NextResponse.json({ success: false, message: 'Ученик не найден' }, { status: 404 })
+
+    const edits = {
+      ...(firstName ? { firstName } : {}),
+      ...(lastName ? { lastName } : {}),
+      ...(middleName !== undefined ? { middleName } : {}),
+      ...(gender !== undefined ? { gender } : {}),
+    }
+
+    if (status === 'active' && !existing.studentCode) {
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const studentCode = `BJ-${randomBytes(4).toString('hex').toUpperCase()}`
+        try {
+          const result = await prisma.student.updateMany({
+            where: { id, studentCode: null },
+            data: { ...edits, status: 'active', studentCode },
+          })
+          if (result.count === 1) return NextResponse.json({ success: true, id, studentCode })
+
+          const current = await prisma.student.findUnique({ where: { id }, select: { studentCode: true } })
+          if (current?.studentCode) {
+            const updated = await prisma.student.update({ where: { id }, data: { ...edits, status: 'active' }, select: { studentCode: true } })
+            return NextResponse.json({ success: true, id, studentCode: updated.studentCode })
+          }
+        } catch (error) {
+          if ((error as { code?: string }).code !== 'P2002') throw error
+        }
+      }
+      return NextResponse.json({ success: false, message: 'Не удалось создать уникальный код ученика' }, { status: 409 })
+    }
 
     const updated = await prisma.student.update({
       where: { id },
-      data: {
-        ...(firstName  ? { firstName }                : {}),
-        ...(lastName   ? { lastName }                 : {}),
-        ...(middleName !== undefined ? { middleName } : {}),
-        ...(gender     !== undefined ? { gender }     : {}),
-        ...(status     !== undefined ? { status }     : {}),
-      },
+      data: { ...edits, ...(status !== undefined ? { status } : {}) },
+      select: { id: true, studentCode: true },
     })
-    return NextResponse.json({ success: true, id: updated.id })
+    return NextResponse.json({ success: true, id: updated.id, studentCode: updated.studentCode })
   } catch (err) {
     console.error('[admin/students PUT]', err)
     return NextResponse.json({ success: false, message: 'Ошибка при обновлении' }, { status: 500 })

@@ -44,16 +44,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Generate student code
-    const count = await prisma.student.count()
-    const studentCode = `BJ-${String(count + 1).padStart(4, '0')}`
-
     const student = await prisma.student.create({
       data: {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         middleName: middleName || null,
-        studentCode,
+        studentCode: null,
         gender: gender || null,
         status: 'pending',
         admissionDate: new Date(),
@@ -61,7 +57,7 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    return NextResponse.json({ success: true, id: student.id, studentCode, message: 'Ученик успешно зарегистрирован!' })
+    return NextResponse.json({ success: true, id: student.id, message: 'Заявка отправлена администратору на проверку.' })
   } catch (err) {
     console.error('[register/student POST] Full error:', err)
     return NextResponse.json({ success: false, message: 'Ошибка сервера при регистрации ученика' }, { status: 500 })
@@ -69,49 +65,5 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
-  try {
-    const students = await prisma.student.findMany({
-      where: { status: 'active' },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        middleName: true,
-        studentCode: true,
-        gender: true,
-        notes: true,
-        createdAt: true,
-      },
-    })
-
-    const normalizeGender = (g: string | null): string => {
-      if (!g) return ''
-      if (g === 'Мужской' || g === 'MALE') return 'male'
-      if (g === 'Женский' || g === 'FEMALE') return 'female'
-      return g.toLowerCase() === 'male' ? 'male' : g.toLowerCase() === 'female' ? 'female' : g
-    }
-
-    const result = students.map((s: {
-      id: string; firstName: string; lastName: string; middleName: string | null;
-      studentCode: string | null; gender: string | null; notes: string | null;
-      createdAt: Date;
-    }) => {
-      let extra: Record<string, unknown> = {}
-      try { extra = JSON.parse(s.notes ?? '{}') } catch { /* ignore */ }
-      return {
-        id: s.id,
-        name: `${s.lastName} ${s.firstName}${s.middleName ? ' ' + s.middleName : ''}`,
-        studentCode: s.studentCode ?? '',
-        grade: extra.grade ?? '',
-        gender: normalizeGender(s.gender),
-        createdAt: s.createdAt,
-      }
-    })
-
-    return NextResponse.json({ success: true, students: result })
-  } catch (err) {
-    console.error('[register/student GET]', err)
-    return NextResponse.json({ success: false, students: [] }, { status: 500 })
-  }
+  return NextResponse.json({ success: false, message: 'Список учеников недоступен для публичного просмотра' }, { status: 405 })
 }

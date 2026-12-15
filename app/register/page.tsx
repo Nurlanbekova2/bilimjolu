@@ -61,8 +61,17 @@ function RegisterContent() {
     name: '',
   })
 
+  function continueToRoleForm() {
+    if (role === 'student') router.push('/register/student')
+    if (role === 'teacher') router.push('/register/teacher')
+  }
+
   async function handleGoogleContinue() {
     if (!role) return
+    if (role !== 'guest') {
+      continueToRoleForm()
+      return
+    }
     setError('')
     setLoading(true)
     try {
@@ -80,6 +89,10 @@ function RegisterContent() {
   async function handleEmailRegister(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    if (role !== 'guest') {
+      continueToRoleForm()
+      return
+    }
     
     // Validation
     if (!formData.email || !formData.password || !formData.confirmPassword) {
@@ -120,6 +133,7 @@ function RegisterContent() {
       const data = await res.json()
       
       if (data.success) {
+        localStorage.setItem('pending_role', 'guest')
         // Auto sign-in after registration
         const signInResult = await signIn('credentials', {
           email: formData.email.toLowerCase().trim(),
@@ -211,7 +225,7 @@ function RegisterContent() {
             </div>
 
             {/* Method selector */}
-            {role && (
+            {role === 'guest' && (
               <div className="mb-6">
                 <div className="flex gap-2 p-1 rounded-xl" style={{ background: P.beige }}>
                   <button
@@ -250,7 +264,7 @@ function RegisterContent() {
             )}
 
             {/* Email registration form */}
-            {role && method === 'email' && (
+            {role === 'guest' && method === 'email' && (
               <form onSubmit={handleEmailRegister} className="space-y-4 mb-4">
                 <div>
                   <label className="block text-xs font-bold mb-1.5" style={{ color: P.gray }}>
@@ -366,7 +380,7 @@ function RegisterContent() {
             )}
 
             {/* Google CTA */}
-            {role && method === 'google' && (
+            {role === 'guest' && method === 'google' && (
               <button
                 onClick={handleGoogleContinue}
                 disabled={loading}
@@ -389,6 +403,19 @@ function RegisterContent() {
                 )}
                 {loading ? 'Переход...' : 'Войти через Google'}
               </button>
+            )}
+
+            {role && role !== 'guest' && (
+              <div className="rounded-2xl border p-4" style={{ borderColor: P.beigeD, background: P.beige }}>
+                <p className="text-sm leading-6" style={{ color: P.gray }}>
+                  {role === 'student'
+                    ? 'Для ученика заполните заявку: имя, фамилия, Gmail и класс. Код появится после одобрения администратором.'
+                    : 'Для учителя заполните заявку: имя, фамилия, Gmail, предмет и классы преподавания. Доступ откроется после одобрения.'}
+                </p>
+                <button type="button" onClick={continueToRoleForm} className="mt-4 w-full rounded-xl px-4 py-3 text-sm font-bold text-white transition hover:opacity-90" style={{ background: `linear-gradient(135deg, ${P.navy}, ${P.navyMid})` }}>
+                  {role === 'student' ? 'Перейти к заявке ученика' : 'Перейти к заявке учителя'}
+                </button>
+              </div>
             )}
 
             <div className="mt-6 pt-5 border-t text-center" style={{ borderColor: P.beigeD }}>

@@ -6,7 +6,7 @@ import { BookOpen, Search, RefreshCw, Loader2, Award, Phone, Mail, Check, UserX 
 interface Teacher {
   id: string; name: string; subject: string; department: string;
   status: string; experienceYears: number; category: string;
-  phone: string; email: string; hireDate: string; createdAt: string
+  phone: string; email: string; teachingClass: string; hireDate: string; createdAt: string
 }
 
 const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6']
@@ -145,6 +145,7 @@ export default function TeachersPage() {
                     Стаж: <span className="font-semibold">{t.experienceYears} лет</span>
                   </div>
                 )}
+                {t.teachingClass && <div className="text-xs text-slate-500">Классы: <span className="font-semibold">{t.teachingClass}</span></div>}
                 {t.phone && (
                   <div className="flex items-center gap-1.5 text-xs text-slate-400">
                     <Phone className="w-3 h-3" />{t.phone}

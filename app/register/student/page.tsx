@@ -1,37 +1,18 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import {
   GraduationCap, User, Users, BookOpen, Mail, CheckCircle2,
-  ArrowLeft, Loader2, Hash, Calendar, Search, ChevronRight,
-  BookMarked, UserPlus, Filter, X,
+  ArrowLeft, Loader2, Calendar, BookMarked, UserPlus, X,
 } from 'lucide-react'
 import Dropdown from '@/app/components/Dropdown'
-
-interface Student {
-  id: string
-  name: string
-  studentCode: string
-  grade: string
-  gender: string
-  createdAt: string
-}
 
 const GRADE_HINTS = [
   '1А','1Б','1В','2А','2Б','2В','3А','3Б','3В','4А','4Б','4В',
   '5А','5Б','5В','6А','6Б','6В','7А','7Б','7В','8А','8Б','8В',
   '9А','9Б','9В','10А','10Б','10В','11А','11Б','11В',
 ]
-
-const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
-function avatarColor(name: string) {
-  return COLORS[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % COLORS.length]
-}
-function initials(name: string) {
-  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase()
-}
 
 function InputField({ label, required, hint, children }: {
   label: string; required?: boolean; hint?: string; children: React.ReactNode
@@ -48,30 +29,13 @@ function InputField({ label, required, hint, children }: {
 }
 
 export default function StudentRegisterPage() {
-  const router = useRouter()
   const [form, setForm] = useState({
     lastName: '', firstName: '', middleName: '',
-    grade: '', gender: '', birthYear: '', studentEmail: '', password: '', confirmPassword: '',
+    grade: '', gender: '', birthYear: '', studentEmail: '',
   })
   const [loading, setLoading]   = useState(false)
-  const [success, setSuccess]   = useState<{ code: string } | null>(null)
+  const [success, setSuccess]   = useState<{ email: string } | null>(null)
   const [error, setError]       = useState('')
-  const [students, setStudents] = useState<Student[]>([])
-  const [listLoading, setListLoading] = useState(true)
-  const [search, setSearch]     = useState('')
-
-  useEffect(() => { fetchStudents() }, [])
-
-  async function fetchStudents() {
-    setListLoading(true)
-    try {
-      const res = await fetch('/api/register/student')
-      const data = await res.json()
-      if (data.success) setStudents(data.students)
-    } catch { /* silent */ }
-    setListLoading(false)
-  }
-
   function set(field: string, value: string) {
     setForm(prev => ({ ...prev, [field]: value }))
   }
@@ -100,9 +64,8 @@ export default function StudentRegisterPage() {
       })
       const data = await res.json()
       if (data.success) {
-        setSuccess({ code: data.studentCode ?? '' })
-        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'', password:'', confirmPassword:'' })
-        fetchStudents()
+        setSuccess({ email: form.studentEmail.trim().toLowerCase() })
+        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'' })
       } else {
         setError(data.message ?? 'Ошибка при регистрации')
       }
@@ -111,19 +74,6 @@ export default function StudentRegisterPage() {
     }
     setLoading(false)
   }
-
-  const lowerSearch = search.toLowerCase()
-  const filtered = students.filter(s =>
-    !search ||
-    s.name.toLowerCase().includes(lowerSearch) ||
-    s.grade.toLowerCase().includes(lowerSearch) ||
-    s.studentCode.toLowerCase().includes(lowerSearch)
-  )
-
-  const grades = Array.from(new Set(filtered.map(s => s.grade).filter(Boolean))).sort((a, b) => {
-    const na = parseInt(a) || 0, nb = parseInt(b) || 0
-    return na !== nb ? na - nb : a.localeCompare(b)
-  })
 
   const inputCls = `w-full px-3 py-2.5 rounded-xl text-sm font-medium outline-none transition-all
     bg-white/5 border border-white/10 text-white placeholder:text-[#A8A8C8]/50
@@ -208,7 +158,7 @@ export default function StudentRegisterPage() {
               </div>
               <div>
                 <h1 className="text-xl font-black text-white">Регистрация ученика</h1>
-                <p className="text-sm text-[#A8A8C8] mt-0.5">Заполните данные ниже — войдите через Google после регистрации</p>
+                <p className="text-sm text-[#A8A8C8] mt-0.5">Заполните заявку. Код ученика появится после одобрения администратором.</p>
               </div>
             </div>
 
@@ -224,7 +174,7 @@ export default function StudentRegisterPage() {
                     <span className="font-black">Как заполнять:</span><br/>
                     1. Введите Google email (для входа в кабинет)<br/>
                     2. Укажите класс: <strong>7А</strong>, <strong>10Б</strong><br/>
-                    3. После регистрации — войдите через Google
+                    3. После одобрения войдите через Google с этим адресом
                   </div>
 
                   {/* Success */}
@@ -234,15 +184,8 @@ export default function StudentRegisterPage() {
                         <CheckCircle2 className="w-5 h-5 flex-shrink-0" style={{ color: '#10b981' }} strokeWidth={2} />
                         <span className="font-black text-white text-sm">Регистрация прошла успешно!</span>
                       </div>
-                      <div className="text-xs text-[#A8A8C8] mb-1">Ваш ID ученика:</div>
-                      <div className="text-2xl font-black" style={{ color: '#10b981' }}>{success.code}</div>
-                      <div className="text-xs text-[#A8A8C8] mt-2 mb-4">Сохраните этот код — он понадобится для связи профиля.</div>
-                      <button
-                        onClick={() => router.push(`/auth/login?callbackUrl=${encodeURIComponent('/welcome')}`)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-white transition-all hover:scale-105"
-                        style={{ background: 'linear-gradient(135deg,#334155,#5B8DEF)' }}>
-                        <ChevronRight className="w-4 h-4" /> Войти в личный кабинет
-                      </button>
+                      <div className="text-sm font-bold text-white">Заявка отправлена администратору на проверку.</div>
+                      <div className="text-xs text-[#A8A8C8] mt-2">После одобрения код ученика появится в личном кабинете. Войдите с адресом {success.email}.</div>
                     </div>
                   )}
 
@@ -329,117 +272,18 @@ export default function StudentRegisterPage() {
                 </div>
               </div>
 
-              {/* ── Students list ── */}
+              {/* Public registration must not expose the current student roster. */}
               <div className="lg:col-span-3">
-                <div className="rounded-2xl overflow-hidden" style={{ background: '#17172F', border: '1px solid rgba(255,255,255,0.06)' }}>
-
-                  {/* List header */}
-                  <div className="px-5 py-4 flex items-center justify-between gap-3 flex-wrap"
-                    style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div className="flex items-center gap-2">
-                      <Users className="w-4 h-4 text-[#334155]" />
-                      <span className="text-sm font-black text-white">Список учеников</span>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-lg text-white"
-                        style={{ background: '#334155' }}>{students.length}</span>
-                    </div>
-                    <div className="relative flex-1 min-w-[180px] max-w-xs">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#A8A8C8]/50 pointer-events-none" />
-                      <input value={search} onChange={e => setSearch(e.target.value)}
-                        placeholder="Поиск..."
-                        className="w-full pl-8 pr-3 py-2 rounded-xl text-sm outline-none text-white placeholder:text-[#A8A8C8]/40 transition-all"
-                        style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }} />
-                    </div>
-                  </div>
-
-                  {/* Table header */}
-                  <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-5 py-2.5"
-                    style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', background: 'rgba(255,255,255,0.02)' }}>
-                    {['Ученик','Класс','Код','Пол'].map(h => (
-                      <div key={h} className="text-[10px] font-bold text-[#A8A8C8]/50 uppercase tracking-wide">{h}</div>
-                    ))}
-                  </div>
-
-                  {/* Rows */}
-                  <div className="max-h-[520px] overflow-y-auto divide-y divide-white/[0.03]">
-                    {listLoading && (
-                      <div className="flex items-center justify-center py-16 gap-3 text-[#A8A8C8]/50">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span className="text-sm">Загрузка...</span>
-                      </div>
-                    )}
-                    {!listLoading && filtered.length === 0 && (
-                      <div className="flex flex-col items-center justify-center py-16 text-[#A8A8C8]/40">
-                        <BookOpen className="w-10 h-10 mb-3 opacity-30" />
-                        <div className="text-sm font-semibold">
-                          {search ? `Ничего не найдено по «${search}»` : 'Нет зарегистрированных учеников'}
-                        </div>
-                        {search && <button onClick={() => setSearch('')} className="mt-2 text-xs text-[#334155] hover:underline">Сбросить</button>}
-                      </div>
-                    )}
-                    {!listLoading && grades.map(grade => {
-                      const gradeStudents = filtered.filter(s => s.grade === grade)
-                      return (
-                        <React.Fragment key={grade}>
-                          <div className="px-5 py-2 flex items-center gap-2"
-                            style={{ background: 'rgba(51,65,85,0.06)' }}>
-                            <BookMarked className="w-3 h-3 text-[#334155]" />
-                            <span className="text-xs font-black text-[#334155]">{grade} класс</span>
-                            <span className="text-[10px] text-[#A8A8C8]/50 ml-1">{gradeStudents.length} уч.</span>
-                          </div>
-                          {gradeStudents.map(s => (
-                            <div key={s.id}
-                              className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 px-5 py-3 hover:bg-white/[0.02] transition-colors"
-                              style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black text-white flex-shrink-0"
-                                  style={{ background: avatarColor(s.name) }}>
-                                  {initials(s.name)}
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="text-sm font-bold text-white truncate">{s.name}</div>
-                                  <div className="text-[10px] text-[#A8A8C8]/50">
-                                    {new Date(s.createdAt).toLocaleDateString('ru-RU')}
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center">
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(51,65,85,0.15)', color: '#cbd5e1' }}>
-                                  {s.grade}
-                                </span>
-                              </div>
-                              <div className="flex items-center">
-                                {s.studentCode
-                                  ? <span className="flex items-center gap-1 text-xs font-mono font-bold px-2 py-0.5 rounded-lg" style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981' }}>
-                                      <Hash className="w-2.5 h-2.5" />{s.studentCode}
-                                    </span>
-                                  : <span className="text-xs text-[#A8A8C8]/30">—</span>}
-                              </div>
-                              <div className="flex items-center text-xs text-[#A8A8C8]/60">
-                                {s.gender === 'male' ? '👦' : s.gender === 'female' ? '👧' : '—'}
-                              </div>
-                            </div>
-                          ))}
-                        </React.Fragment>
-                      )
-                    })}
-                  </div>
-
-                  {/* Footer */}
-                  {!listLoading && filtered.length > 0 && (
-                    <div className="px-5 py-3 flex items-center justify-between"
-                      style={{ borderTop: '1px solid rgba(255,255,255,0.04)', background: 'rgba(255,255,255,0.01)' }}>
-                      <span className="text-xs text-[#A8A8C8]/50">
-                        Показано {filtered.length} из {students.length}
-                      </span>
-                      {search && (
-                        <button onClick={() => setSearch('')}
-                          className="text-xs text-[#334155] hover:underline flex items-center gap-1">
-                          <X className="w-3 h-3" /> Сбросить фильтр
-                        </button>
-                      )}
-                    </div>
-                  )}
+                <div className="mb-4 rounded-2xl p-6" style={{ background: '#17172F', border: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: 'rgba(51,65,85,0.2)' }}><CheckCircle2 className="h-5 w-5 text-slate-300" /></div>
+                  <h2 className="text-base font-black text-white">Что будет дальше</h2>
+                  <ol className="mt-4 space-y-3 text-sm text-[#A8A8C8]">
+                    <li className="flex gap-3"><span className="font-black text-slate-300">01</span><span>Администратор проверит имя, класс и Gmail.</span></li>
+                    <li className="flex gap-3"><span className="font-black text-slate-300">02</span><span>После одобрения заявке присвоится код ученика.</span></li>
+                    <li className="flex gap-3"><span className="font-black text-slate-300">03</span><span>Войдите через Google с тем же Gmail, чтобы открыть кабинет и увидеть код.</span></li>
+                  </ol>
                 </div>
+
               </div>
             </div>
           </div>

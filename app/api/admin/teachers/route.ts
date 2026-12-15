@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
         hireDate: t.hireDate,
         experienceYears: (extra.experienceYears as number) ?? 0,
         category: (extra.category as string) ?? '',
+        teachingClass: (extra.teachingClass as string) ?? '',
         phone: (extra.phone as string) ?? '',
         email: (extra.email as string) ?? '',
         createdAt: t.createdAt,

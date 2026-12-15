@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import {
   Users, Search, RefreshCw, Loader2, GraduationCap, Hash,
-  Filter, UserX, ChevronDown, Edit,
+  Filter, UserX, ChevronDown, Edit, Check,
 } from 'lucide-react'
 
 interface Student {
@@ -88,8 +88,28 @@ export default function StudentsPage() {
     fetchStudents()
   }
 
+  async function approveStudent(id: string) {
+    setSavingId(id)
+    try {
+      const response = await fetch('/api/admin/students', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: 'active' }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        alert(result.message ?? 'Не удалось одобрить заявку')
+        return
+      }
+      alert(`Заявка одобрена. Код ученика: ${result.studentCode}`)
+      await fetchStudents()
+    } finally {
+      setSavingId(null)
+    }
+  }
+
   const stats = [
     { label: 'Всего учеников',  value: students.length,                                         color: '#334155', bg: '#F1F5F9' },
+    { label: 'На проверке',     value: students.filter(s => s.status === 'pending').length,     color: '#d97706', bg: '#FFFBEB' },
     { label: 'Классов',         value: grades.length,                                            color: '#06b6d4', bg: '#ECFEFF' },
     { label: 'Мальчиков',       value: students.filter(s => s.gender === 'male').length,         color: '#3b82f6', bg: '#EFF6FF' },
     { label: 'Девочек',         value: students.filter(s => s.gender === 'female').length,       color: '#ec4899', bg: '#FDF2F8' },
@@ -116,7 +136,7 @@ export default function StudentsPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
         {stats.map(({ label, value, color, bg }) => (
           <div key={label} className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
@@ -211,6 +231,7 @@ export default function StudentsPage() {
               <div className="min-w-0">
                 <div className="text-sm font-bold text-[#17172F] truncate">{s.name}</div>
                 <div className="text-xs text-slate-400 truncate">{s.studentEmail || `Зарег. ${new Date(s.createdAt).toLocaleDateString('ru-RU')}`}</div>
+                {s.status === 'pending' && <span className="mt-1 inline-flex w-fit rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">Ожидает проверки</span>}
               </div>
             </div>
             <div className="flex flex-col justify-center gap-0.5 min-w-0">
@@ -247,6 +268,8 @@ export default function StudentsPage() {
               {s.gender === 'male' ? '👦 Мальчик' : s.gender === 'female' ? '👧 Девочка' : '—'}
             </div>
             <div className="flex items-center gap-2">
+              {s.status === 'pending' && <button onClick={() => void approveStudent(s.id)} disabled={savingId === s.id} title="Одобрить заявку и выдать код"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"><Check className="h-3.5 w-3.5" />Одобрить</button>}
               <Link
                 href={`/admin/students/${s.id}`}
                 className="p-1.5 rounded-lg text-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"

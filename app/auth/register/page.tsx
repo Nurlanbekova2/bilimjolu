@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import { BookOpen, GraduationCap, UserRound } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'guest'
 
@@ -17,7 +18,7 @@ export default function RegisterPage() {
       id: 'student' as Role,
       title: 'Ученик',
       subtitle: 'Студент',
-      icon: '🎓',
+      icon: GraduationCap,
       color: 'from-blue-500 to-cyan-500',
       description: 'Доступ к урокам, заданиям и оценкам',
     },
@@ -25,7 +26,7 @@ export default function RegisterPage() {
       id: 'teacher' as Role,
       title: 'Учитель',
       subtitle: 'Преподаватель',
-      icon: '👨‍🏫',
+      icon: BookOpen,
       color: 'from-slate-500 to-pink-500',
       description: 'Управление уроками и оценками',
     },
@@ -33,7 +34,7 @@ export default function RegisterPage() {
       id: 'guest' as Role,
       title: 'Гость',
       subtitle: 'Посетитель',
-      icon: '👤',
+      icon: UserRound,
       color: 'from-gray-500 to-slate-500',
       description: 'Просмотр общей информации',
     },
@@ -42,6 +43,15 @@ export default function RegisterPage() {
   const handleGoogleSignIn = async () => {
     if (!selectedRole) {
       alert('Пожалуйста, выберите роль')
+      return
+    }
+
+    if (selectedRole === 'student') {
+      router.push('/register/student')
+      return
+    }
+    if (selectedRole === 'teacher') {
+      router.push('/register/teacher')
       return
     }
 
@@ -149,7 +159,7 @@ export default function RegisterPage() {
                 )}
 
                 {/* Icon */}
-                <div className="text-6xl mb-4 text-center">{role.icon}</div>
+                <div className="mb-4 flex justify-center text-white"><role.icon className="h-12 w-12" aria-hidden="true" /></div>
 
                 {/* Title */}
                 <h3 className="text-2xl font-bold text-white text-center mb-2">
