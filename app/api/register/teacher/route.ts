@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -73,8 +74,20 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: teacher.id, message: 'Заявка учителя отправлена на проверку администрации.' })
   } catch (err) {
-    console.error('[register/teacher]', err)
-    return NextResponse.json({ success: false, message: 'Ошибка сервера' }, { status: 500 })
+    const errorId = randomUUID()
+    const errorCode =
+      typeof err === 'object' && err !== null && 'code' in err &&
+      typeof err.code === 'string' && /^P\d{4}$/.test(err.code)
+        ? err.code
+        : 'INTERNAL'
+
+    console.error(`[register/teacher] ${errorId} (${errorCode})`, err)
+    return NextResponse.json({
+      success: false,
+      errorId,
+      errorCode,
+      message: `Ошибка сервера (${errorCode}). Номер обращения: ${errorId}`,
+    }, { status: 500 })
   }
 }
 
