@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, BookOpen, Building2, CalendarDays, GraduationCap, HeartHandshake, Home, Loader2, MapPin, Menu, Newspaper, School, Sparkles, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Building2, CalendarDays, GraduationCap, HeartHandshake, Home, Loader2, MapPin, Menu, Newspaper, School, Sparkles, UserRound, X } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import SchoolMap from '@/app/components/SchoolMap'
 import { MiniScene } from '@/app/components/dashboard/SubjectCard'
@@ -64,13 +64,19 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
   }, [active, t.loadError])
 
   return <div className="min-h-screen bg-slate-50 text-slate-900">
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200/80 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6">
-      <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMenuOpen(value => !value)} aria-label="Меню">{menuOpen ? <X /> : <Menu />}</button>
-      <div className="flex items-center gap-2"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50"><GraduationCap className="h-6 w-6 text-blue-700" /></span><span className="font-black tracking-tight text-slate-900">Bilimjolu</span></div>
-      <nav className="hidden items-center gap-1 lg:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${active === id ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'}`}><Icon className="h-4 w-4" />{label}</button>)}</nav>
-      <div className="ml-auto flex items-center gap-3"><RoleSwitcher currentRole={currentRole} availableRoles={availableRoles} lang={lang} /><span className="hidden text-sm font-semibold text-slate-600 sm:inline">{t.guest}</span></div>
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-[0_8px_28px_rgba(15,35,75,0.07)] backdrop-blur-xl">
+      <div aria-hidden="true" className="h-1 bg-gradient-to-r from-blue-700 via-cyan-500 to-blue-400" />
+      <div className="mx-auto flex min-h-[76px] w-full max-w-[1480px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
+        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 lg:hidden" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={menuOpen}>{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        <button onClick={() => selectTab('home')} className="group flex shrink-0 items-center gap-3 rounded-2xl text-left" aria-label="Bilimjolu — главная">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-cyan-50 text-blue-700 ring-1 ring-blue-100 transition group-hover:scale-105"><GraduationCap className="h-6 w-6" /></span>
+          <span><span className="block text-[17px] font-black leading-tight tracking-tight text-slate-950">Bilimjolu</span><span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 sm:block">{lang === 'en' ? 'Private school · Bishkek' : lang === 'kg' ? 'Жеке мектеп · Бишкек' : 'Частная школа · Бишкек'}</span></span>
+        </button>
+        <nav aria-label="Основная навигация" className="ml-2 hidden items-center gap-1 lg:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`group relative flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all duration-200 ${active === id ? 'bg-slate-950 text-white shadow-[0_6px_18px_rgba(15,23,42,0.2)]' : 'text-slate-600 hover:bg-blue-50 hover:text-blue-800'}`}><Icon className={`h-[17px] w-[17px] ${active === id ? 'text-cyan-200' : 'text-slate-500 group-hover:text-blue-700'}`} />{label}</button>)}</nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3"><RoleSwitcher currentRole={currentRole} availableRoles={availableRoles} lang={lang} /><span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3 py-2 text-xs font-bold text-blue-800 sm:px-3.5 sm:text-sm"><UserRound className="h-4 w-4" /><span>{t.guest}</span></span></div>
+      </div>
     </header>
-    {menuOpen && <nav className="fixed inset-x-0 top-[57px] z-20 grid gap-1 border-b border-slate-200 bg-white p-3 shadow-lg lg:hidden">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { selectTab(id); setMenuOpen(false) }} className="flex items-center gap-3 rounded-lg px-3 py-3 text-left font-semibold hover:bg-slate-100"><Icon className="h-5 w-5" />{label}</button>)}</nav>}
+    {menuOpen && <nav aria-label="Мобильная навигация" className="fixed inset-x-0 top-[81px] z-20 grid gap-1 border-b border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-xl lg:hidden">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { selectTab(id); setMenuOpen(false) }} aria-current={active === id ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left font-bold transition ${active === id ? 'bg-slate-950 text-white' : 'text-slate-700 hover:bg-blue-50'}`}><Icon className="h-5 w-5" />{label}<ArrowRight className="ml-auto h-4 w-4 opacity-50" /></button>)}</nav>}
     <main className="mx-auto max-w-[1360px] space-y-7 px-4 py-6 sm:px-6 sm:py-9">
       <motion.div key={active} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }} className="space-y-6">
       {active === 'home' && <>
