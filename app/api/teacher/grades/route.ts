@@ -84,10 +84,10 @@ export async function POST(request: NextRequest) {
     if (!enrollment || !term) return NextResponse.json({ success: false, message: 'Ученик или четверть не относятся к выбранному классу' }, { status: 400 })
 
     const numeric = Number(value.replace(',', '.'))
-    if (Number.isFinite(numeric) && (numeric < 1 || numeric > 5)) return NextResponse.json({ success: false, message: 'Оценка должна быть от 1 до 5' }, { status: 400 })
+    if (!Number.isInteger(numeric) || numeric < 1 || numeric > 5) return NextResponse.json({ success: false, message: 'Оценка должна быть целым числом от 1 до 5' }, { status: 400 })
     const grade = await prisma.grade.create({ data: {
       studentId, classSubjectId, academicTermId: termId, gradeType,
-      valueDisplay: value, numericValue: Number.isFinite(numeric) ? numeric : null,
+      valueDisplay: String(numeric), numericValue: numeric,
       comment: typeof body.comment === 'string' ? body.comment.trim().slice(0, 500) || null : null,
     }, select: { id: true } })
     return NextResponse.json({ success: true, id: grade.id })

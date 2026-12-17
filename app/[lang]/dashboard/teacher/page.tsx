@@ -3,15 +3,13 @@
 // Force rebuild - 2024-12-10
 
 import React, { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import {
-  GraduationCap, LayoutDashboard, BookOpen, Users, CalendarDays,
-  ClipboardList, BarChart3, FileText, BookCopy, Megaphone,
-  Newspaper, CalendarClock, Settings, LogOut, Menu, X,
-  ChevronDown, ChevronRight, Bell, RefreshCw, Loader2,
-  Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2, Pin, Moon, Sun, Languages,
+  GraduationCap, LayoutDashboard, BookOpen, Users,
+  BarChart3, FileText, Megaphone, Newspaper, CalendarClock,
+  Settings, LogOut, Menu, X, ChevronDown, ChevronRight,
+  RefreshCw, Loader2, Clock, Pin, Moon, Sun, Languages,
 } from 'lucide-react'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
 import TeacherGrades from '@/app/components/teacher/TeacherGrades'
@@ -39,7 +37,6 @@ interface DashData {
 // ─── Colour helpers ─────────────────────────────────────────────────────────────
 const COLORS = ['#334155','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6','#64748b','#14b8a6']
 function avatarColor(s: string) { return COLORS[(s.charCodeAt(0)+(s.charCodeAt(1)||0)) % COLORS.length] }
-function initials(s: string)    { return s.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase() }
 
 // ─── Sidebar menu ───────────────────────────────────────────────────────────────
 const MENU = [
@@ -231,22 +228,41 @@ function PostCard({ post, accent }: { post: Post; accent: string }) {
 }
 
 // ─── Soon placeholder ───────────────────────────────────────────────────────────
-function SoonView({ label }: { label: string }) {
+function TeacherSettingsView({ lang, darkMode, email, onThemeToggle, onLanguageChange }: {
+  lang: string; darkMode: boolean; email?: string | null; onThemeToggle: () => void; onLanguageChange: (lang: string) => void
+}) {
   return (
-    <div className="flex flex-col items-center justify-center py-28 gap-4">
-      <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-        style={{ background: 'rgba(51,65,85,0.12)', border: '1px solid rgba(51,65,85,0.2)' }}>
-        <Settings className="w-7 h-7 text-[#334155]"/>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-black text-[#17172F]">Настройки профиля</h1>
+        <p className="mt-1 text-sm text-slate-500">Управляйте языком, оформлением и текущим аккаунтом.</p>
       </div>
-      <div className="text-base font-black text-white">{label}</div>
-      <div className="text-sm text-[#A8A8C8]/50">Раздел в разработке</div>
+      <section className="rounded-2xl border border-[#EEF0F8] bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Users className="h-5 w-5"/></div>
+          <div><h2 className="font-bold text-[#17172F]">Аккаунт учителя</h2><p className="text-sm text-slate-500">{email || 'Email не указан'}</p></div>
+        </div>
+      </section>
+      <section className="rounded-2xl border border-[#EEF0F8] bg-white p-5 shadow-sm">
+        <h2 className="mb-3 font-bold text-[#17172F]">Язык интерфейса</h2>
+        <select value={['ru', 'kg', 'en'].includes(lang) ? lang : 'ru'} onChange={event => onLanguageChange(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 sm:max-w-xs">
+          <option value="ru">Русский</option><option value="kg">Кыргызча</option><option value="en">English</option>
+        </select>
+      </section>
+      <section className="rounded-2xl border border-[#EEF0F8] bg-white p-5 shadow-sm">
+        <h2 className="mb-3 font-bold text-[#17172F]">Оформление</h2>
+        <button type="button" onClick={onThemeToggle} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#334155] to-[#5B8DEF] px-4 py-3 text-sm font-bold text-white shadow-sm">
+          {darkMode ? <Sun className="h-4 w-4"/> : <Moon className="h-4 w-4"/>}
+          {darkMode ? 'Включить светлую тему' : 'Включить тёмную тему'}
+        </button>
+      </section>
     </div>
   )
 }
 
 // ─── Dashboard view ─────────────────────────────────────────────────────────────
-function DashboardView({ data, loading, onRefresh, onNav }: {
-  data: DashData | null; loading: boolean; onRefresh: () => void; onNav: (id: TabId) => void
+function DashboardView({ data, loading, onNav }: {
+  data: DashData | null; loading: boolean; onNav: (id: TabId) => void
 }) {
   if (loading && !data) {
     return (
@@ -461,6 +477,7 @@ export default function TeacherDashboardPage() {
   const [loading,  setLoading]  = useState(true)
   const [availableRoles, setAvailableRoles] = useState<Array<'student' | 'teacher' | 'guest'>>(['teacher'])
   const [approvalError, setApprovalError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [darkMode, setDarkMode] = useState(false)
 
   useEffect(() => {
@@ -482,13 +499,17 @@ export default function TeacherDashboardPage() {
     try {
       const res = await fetch('/api/teacher/dashboard')
       const json = await res.json()
-      
-      if (json.success) {
-        setData(json as DashData)
-      } else if (json.error === 'pending_approval') {
+      if (json.error === 'pending_approval') {
         setApprovalError(json.message || 'Ваш профиль ожидает одобрения администратора.')
+        setLoadError(null)
+      } else if (res.ok && json.success) {
+        setData(json as DashData)
+        setApprovalError(null)
+        setLoadError(null)
+      } else {
+        setLoadError(json.message || 'Не удалось загрузить кабинет. Попробуйте обновить страницу.')
       }
-    } catch { /* silent */ }
+    } catch { setLoadError('Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.') }
     finally { setLoading(false) }
   }, [])
 
@@ -649,8 +670,15 @@ export default function TeacherDashboardPage() {
             </div>
           )}
 
-          {!approvalError && active === 'dashboard' && (
-            <DashboardView data={data} loading={loading} onRefresh={fetchData} onNav={setActive}/>
+          {loadError && !approvalError && (
+            <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <span>{loadError}</span>
+              <button type="button" onClick={() => { setLoading(true); void fetchData() }} className="rounded-lg bg-white px-3 py-2 font-bold text-slate-800 shadow-sm">Повторить</button>
+            </div>
+          )}
+
+          {!approvalError && !loadError && active === 'dashboard' && (
+            <DashboardView data={data} loading={loading} onNav={setActive}/>
           )}
 
           {/* Announcements standalone tab */}
@@ -752,7 +780,7 @@ export default function TeacherDashboardPage() {
           {!approvalError && active === 'assignments' && <TeacherAssignments />}
           
           {active === 'settings' && (
-            <SoonView label={TAB_LABELS[active]}/>
+            <TeacherSettingsView lang={lang} darkMode={darkMode} email={session?.user?.email} onLanguageChange={value => router.push(`/${value}/dashboard/teacher`)} onThemeToggle={() => setDarkMode(value => { const next = !value; window.localStorage.setItem('bilimjolu-teacher-theme', next ? 'dark' : 'light'); return next })}/>
           )}
         </main>
       </div>

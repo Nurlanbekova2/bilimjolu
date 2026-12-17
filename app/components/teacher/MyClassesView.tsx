@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BookOpen, Users, Loader2, GraduationCap, Calendar, Award } from 'lucide-react'
+import { BookOpen, Users, Loader2, GraduationCap, RefreshCw } from 'lucide-react'
 
 interface Student {
   id: string
@@ -50,6 +50,7 @@ export default function MyClassesView() {
   const [teacher, setTeacher] = useState<TeacherData | null>(null)
   const [homeroomClass, setHomeroomClass] = useState<HomeroomClass | null>(null)
   const [teachingSubjects, setTeachingSubjects] = useState<TeachingSubject[]>([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
     fetchData()
@@ -60,13 +61,14 @@ export default function MyClassesView() {
     try {
       const res = await fetch('/api/teacher/my-classes')
       const data = await res.json()
-      if (data.success) {
-        setTeacher(data.teacher)
-        setHomeroomClass(data.homeroomClass)
-        setTeachingSubjects(data.teachingSubjects || [])
-      }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Не удалось загрузить классы')
+      setTeacher(data.teacher)
+      setHomeroomClass(data.homeroomClass)
+      setTeachingSubjects(data.teachingSubjects || [])
+      setError('')
     } catch (error) {
       console.error('Error fetching class:', error)
+      setError(error instanceof Error ? error.message : 'Не удалось загрузить классы')
     }
     setLoading(false)
   }
@@ -78,6 +80,13 @@ export default function MyClassesView() {
         <span className="text-sm font-semibold">Загрузка...</span>
       </div>
     )
+  }
+
+  if (error) {
+    return <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
+      <p className="font-semibold">{error}</p>
+      <button type="button" onClick={() => void fetchData()} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-slate-800 shadow-sm"><RefreshCw className="h-4 w-4"/>Повторить загрузку</button>
+    </div>
   }
 
   if (!homeroomClass) {
