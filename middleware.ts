@@ -87,6 +87,16 @@ export async function middleware(request: NextRequest) {
     userSession &&
     (pathname === '/register' || pathname === '/auth/register' || pathname === '/auth/login')
   ) {
+    const requestedCallback = pathname === '/auth/login'
+      ? request.nextUrl.searchParams.get('callbackUrl')
+      : null
+    if (requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//')) {
+      const callbackUrl = new URL(requestedCallback, request.url)
+      if (callbackUrl.origin === request.nextUrl.origin) {
+        return NextResponse.redirect(callbackUrl)
+      }
+    }
+
     const cookieLang = request.cookies.get('lang')?.value
     const locale = hasLocale(cookieLang ?? '') ? cookieLang! : DEFAULT_LOCALE
     const dashboardUrl = request.nextUrl.clone()
