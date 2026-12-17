@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Star } from 'lucide-react'
 import type { SubjectConfig } from '@/lib/subject-config'
@@ -505,28 +505,21 @@ interface SubjectCardProps {
   lessonCount?: number
   avgGrade?: string | null
   animationDelay?: number
+  onOpen?: () => void
 }
 
 /* ─── Component ──────────────────────────────────────────────────────── */
 export function SubjectCard({
-  config, href, locale, lessonCount, avgGrade, animationDelay = 0,
+  config, href, locale, lessonCount, avgGrade, animationDelay = 0, onOpen,
 }: SubjectCardProps) {
-  const { primary, secondary, accent, bg, text } = config.colors
+  const { primary, accent, bg } = config.colors
   const name    = config.names[locale]
   const tagline = config.tagline[locale]
   const lbl     = LBL[locale]
   const isDark  = config.code === 'informatics'
 
-  return (
-    <Link
-      href={href}
-      className="sc-card group relative flex flex-col overflow-hidden rounded-2xl shadow-md border-0 focus:outline-none"
-      style={{
-        animationDelay: `${animationDelay}ms`,
-        background: isDark ? '#0F172A' : 'white',
-        boxShadow: `0 4px 24px ${config.colors.bgGlow}`,
-      }}
-    >
+  const card = (
+    <>
       {/* ── Top visual panel ─────────────────────────────────────────── */}
       <div className="relative overflow-hidden" style={{ height: 148 }}>
         {/* Subject-tinted background */}
@@ -540,19 +533,14 @@ export function SubjectCard({
         <div className="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
           style={{ background: `linear-gradient(to bottom, transparent, ${isDark ? '#0F172A' : 'white'})` }}/>
 
-        {/* Emoji badge — top-left */}
-        <div className="absolute top-3 left-3 z-10
-          flex items-center justify-center w-11 h-11 rounded-xl text-2xl shadow-lg
-          bg-gradient-to-br"
+        {/* Subject icon */}
+        <div className="absolute top-3 left-3 z-10 flex items-center justify-center w-11 h-11 rounded-xl text-2xl shadow-lg bg-gradient-to-br"
           style={{ background: config.gradientRaw }}>
           <config.icon className="h-8 w-8 text-white" aria-label={name} />
         </div>
 
-        {/* Arrow button — top-right, appears on hover */}
-        <div className="absolute top-3 right-3 z-10
-          w-9 h-9 rounded-full flex items-center justify-center
-          opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100
-          transition-all duration-250"
+        {/* Arrow appears on hover */}
+        <div className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-250"
           style={{ background: `${primary}22`, color: primary }}>
           <ArrowRight className="w-4 h-4" strokeWidth={2.5}/>
         </div>
@@ -560,21 +548,16 @@ export function SubjectCard({
 
       {/* ── Card body ────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 px-5 pb-5 pt-1">
-        {/* Title */}
-        <h3
-          className="text-[15px] font-black leading-tight mt-1 transition-colors duration-200"
-          style={{ color: isDark ? config.colors.text : primary }}
-        >
+        <h3 className="text-[15px] font-black leading-tight mt-1 transition-colors duration-200"
+          style={{ color: isDark ? config.colors.text : primary }}>
           {name}
         </h3>
 
-        {/* Tagline */}
         <p className="text-xs mt-1 leading-snug line-clamp-2"
           style={{ color: isDark ? `${config.colors.text}88` : '#94A3B8' }}>
           {tagline}
         </p>
 
-        {/* Stats chips */}
         <div className="flex items-center gap-2 mt-3 flex-wrap">
           {typeof lessonCount === 'number' && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
@@ -592,29 +575,45 @@ export function SubjectCard({
           )}
         </div>
 
-        {/* Open label */}
         <div className="mt-3 pt-3 border-t flex items-center justify-between"
           style={{ borderColor: `${primary}14` }}>
           <span className="text-xs font-bold transition-colors duration-200"
             style={{ color: isDark ? config.colors.accent : primary }}>
             {lbl.open}
           </span>
-          <div className="w-6 h-6 rounded-full flex items-center justify-center
-            group-hover:translate-x-1 transition-transform duration-200"
+          <div className="w-6 h-6 rounded-full flex items-center justify-center group-hover:translate-x-1 transition-transform duration-200"
             style={{ background: `${primary}14` }}>
             <ArrowRight className="w-3.5 h-3.5" style={{ color: primary }} strokeWidth={2.5}/>
           </div>
         </div>
       </div>
 
-      {/* Hover glow border */}
-      <div className="absolute inset-0 rounded-2xl pointer-events-none opacity-0
-        group-hover:opacity-100 transition-opacity duration-300"
+      <div className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{ boxShadow: `inset 0 0 0 2px ${primary}40` }}/>
+      <div className={`absolute bottom-0 left-0 right-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-r ${config.gradient}`}/>
+    </>
+  )
 
-      {/* Bottom gradient bar */}
-      <div className={`absolute bottom-0 left-0 right-0 h-0.5 opacity-0
-        group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-r ${config.gradient}`}/>
+  const className = "sc-card group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-2xl border-0 p-0 text-left font-sans shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+  const style = {
+    animationDelay: `${animationDelay}ms`,
+    background: isDark ? '#0F172A' : 'white',
+    boxShadow: `0 4px 24px ${config.colors.bgGlow}`,
+  }
+
+  if (onOpen) {
+    return <button type="button" onClick={onOpen} className={className} style={style}>{card}</button>
+  }
+
+  return (
+    <Link
+      href={href}
+      className={className}
+      style={{
+        ...style,
+      }}
+    >
+      {card}
     </Link>
   )
 }

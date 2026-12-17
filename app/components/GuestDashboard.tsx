@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, BookOpen, Building2, CalendarDays, GraduationCap, HeartHandshake, Home, Loader2, MapPin, Menu, Newspaper, School, Sparkles, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Building2, CalendarDays, GraduationCap, HeartHandshake, Home, Loader2, MapPin, Menu, Newspaper, School, Sparkles, UserRound, X } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import SchoolMap from '@/app/components/SchoolMap'
-import { MiniScene } from '@/app/components/dashboard/SubjectCard'
-import { getSubjectConfig, guessSubjectCode, SUBJECT_BY_CODE } from '@/lib/subject-config'
+import { SubjectCard } from '@/app/components/dashboard/SubjectCard'
+import { getSubjectConfig, guessSubjectCode, SUBJECT_BY_CODE, SUBJECT_ORDER } from '@/lib/subject-config'
 
 type Locale = 'ru' | 'kg' | 'en'
 type Role = 'student' | 'teacher' | 'guest'
@@ -34,6 +34,8 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
   const t = copy[lang] ?? copy.ru
   const [active, setActive] = useState<Tab>('home')
   const [menuOpen, setMenuOpen] = useState(false)
+  const subjectsGridRef = useRef<HTMLDivElement>(null)
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [news, setNews] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
@@ -62,6 +64,22 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
     }).catch(() => { if (!cancelled) setLoadError(t.loadError) }).finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [active, t.loadError])
+
+  useEffect(() => {
+    if (active !== 'subjects' || selectedSubject) return
+    const cards = subjectsGridRef.current?.querySelectorAll<HTMLElement>('.sc-card')
+    if (!cards) return
+    const timers = Array.from(cards, (card, index) => {
+      card.style.opacity = '0'
+      card.style.transform = 'translateY(32px) scale(0.96)'
+      card.style.transition = 'opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1)'
+      return window.setTimeout(() => {
+        card.style.opacity = '1'
+        card.style.transform = 'translateY(0) scale(1)'
+      }, 60 + index * 65)
+    })
+    return () => timers.forEach(window.clearTimeout)
+  }, [active, selectedSubject, subjects.length])
 
   return <div className="min-h-screen bg-slate-50 text-slate-900">
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-[0_8px_28px_rgba(15,35,75,0.07)] backdrop-blur-xl">
@@ -141,26 +159,45 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
       </section>}
       {active === 'subjects' && <section className="page-enter">
         <div className="mb-6"><p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Bilimjolu</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{t.subjects}</h1><p className="mt-2 text-slate-600">{t.subjectsIntro}</p></div>
-        {loading ? <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div> : loadError ? <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">{loadError}</p> : subjects.length ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{subjects.map((item, index) => {
-          const name = localized(item.name, lang)
-          const config = getSubjectConfig(SUBJECT_BY_CODE[item.code] ? item.code : guessSubjectCode(name))
+        {loading ? <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div> : loadError ? <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">{loadError}</p> : selectedSubject ? (() => {
+          const name = localized(selectedSubject.name, lang) || getSubjectConfig(selectedSubject.code).names[lang]
+          const config = getSubjectConfig(SUBJECT_BY_CODE[selectedSubject.code] ? selectedSubject.code : guessSubjectCode(name))
           const Icon = config.icon
-          return <div key={item.id} className="subjects-card-wrapper h-full" style={{ animationDelay: `${index * 55}ms` }}>
-            <article className="subjects-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-md" style={{ boxShadow: `0 4px 24px ${config.colors.bgGlow}` }}>
-              <div className="relative h-32 overflow-hidden" style={{ background: `linear-gradient(135deg,${config.colors.bg} 0%,white 100%)` }}>
-                <MiniScene code={config.code} c={config.colors} />
-                <div className="absolute inset-x-0 bottom-0 h-9 bg-gradient-to-b from-transparent to-white" />
-                <div className="absolute left-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-xl shadow-lg" style={{ background: config.gradientRaw }}><Icon className="h-6 w-6 text-white" /></div>
+          return <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="relative overflow-hidden p-6 text-white sm:p-9" style={{ background: config.cardGradient }}>
+              <div aria-hidden="true" className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/10" />
+              <div className="relative">
+                <button type="button" onClick={() => setSelectedSubject(null)} className="mb-7 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4" />{lang === 'kg' ? 'Предметтерге кайтуу' : lang === 'en' ? 'Back to subjects' : 'Назад к предметам'}</button>
+                <div className="flex items-center gap-4"><span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/15"><Icon className="h-8 w-8" /></span><div><p className="text-sm font-semibold text-white/70">Bilimjolu · {t.subjects}</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">{name}</h2></div></div>
+                <p className="mt-5 max-w-2xl text-base leading-7 text-white/85">{localized(selectedSubject.description, lang) || config.tagline[lang]}</p>
               </div>
-              <div className="flex flex-1 flex-col px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
-                <h2 className="mt-1 text-sm font-black leading-snug sm:text-[15px]" style={{ color: config.colors.primary }}>{name || config.names[lang]}</h2>
-                <p className="mt-1 line-clamp-2 min-h-9 text-xs leading-relaxed text-slate-500">{localized(item.description, lang) || config.tagline[lang]}</p>
-                <div className="mt-3 flex items-center gap-2 border-t pt-3 text-xs font-bold" style={{ borderColor: `${config.colors.primary}22`, color: config.colors.primary }}><BookOpen className="h-3.5 w-3.5" />{lang === 'kg' ? 'Предмет' : lang === 'en' ? 'School subject' : 'Школьный предмет'}</div>
+            </div>
+            <div className="flex items-start gap-3 p-6 sm:p-8"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><BookOpen className="h-5 w-5" /></span><div><h3 className="font-bold text-slate-900">{lang === 'kg' ? 'Окуу багыты' : lang === 'en' ? 'About this subject' : 'О предмете'}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{localized(selectedSubject.description, lang) || config.tagline[lang]}</p></div></div>
+          </section>
+        })() : (() => {
+          const ordered = [...subjects].sort((a, b) => {
+            const aCode = SUBJECT_BY_CODE[a.code] ? a.code : guessSubjectCode(localized(a.name, lang))
+            const bCode = SUBJECT_BY_CODE[b.code] ? b.code : guessSubjectCode(localized(b.name, lang))
+            const aIndex = SUBJECT_ORDER.indexOf(aCode)
+            const bIndex = SUBJECT_ORDER.indexOf(bCode)
+            if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex
+            if (aIndex !== -1) return -1
+            if (bIndex !== -1) return 1
+            return localized(a.name, lang).localeCompare(localized(b.name, lang))
+          })
+          const items = ordered.length ? ordered : SUBJECT_ORDER.map(code => ({ id: code, code, name: getSubjectConfig(code).names[lang], description: '' }))
+          return <>
+            <div className="mb-5 flex items-center justify-between gap-4"><div><h2 className="text-xl font-black text-slate-900">{lang === 'kg' ? 'Предметтер' : lang === 'en' ? 'Subjects' : 'Предметы'}</h2><p className="mt-0.5 text-sm text-slate-400">{lang === 'kg' ? 'Предмет тууралуу маалыматты ачуу үчүн басыңыз' : lang === 'en' ? 'Select a subject to view its information' : 'Нажмите на предмет, чтобы открыть информацию о нём'}</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">{items.length}</span></div>
+            <div ref={subjectsGridRef} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{items.map((item, index) => {
+              const name = localized(item.name, lang)
+              const code = SUBJECT_BY_CODE[item.code] ? item.code : guessSubjectCode(name)
+              const config = getSubjectConfig(code)
+              return <div key={item.id} className="subjects-card-wrapper h-full" style={{ animationDelay: `${index * 55}ms` }}>
+                <SubjectCard config={config} href="#subject" locale={lang} animationDelay={index * 55} onOpen={() => setSelectedSubject(item)} />
               </div>
-              <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ boxShadow: `inset 0 0 0 2px ${config.colors.primary}55` }} />
-            </article>
-          </div>
-        })}</div> : <p className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-600">{t.emptySubjects}</p>}
+            })}</div>
+          </>
+        })()}
       </section>}
       {active === 'news' && <section>
         <div className="mb-6 flex items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">Bilimjolu</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{t.news}</h1><p className="mt-2 text-slate-600">{t.newsIntro}</p></div><span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 sm:flex"><Newspaper className="h-6 w-6" /></span></div>
