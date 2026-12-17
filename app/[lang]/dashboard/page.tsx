@@ -3,6 +3,7 @@ import { hasLocale, type Locale } from '@/app/i18n/config'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import GuestDashboard from '@/app/components/GuestDashboard'
+import { getLinkedTeacher } from '@/lib/teacher-profile'
 
 export default async function DashboardPage({
   params,
@@ -23,7 +24,11 @@ export default async function DashboardPage({
     redirect('/auth/login')
   }
 
-  // Получаем все роли пользователя
+  // Re-link an approved teacher application when the user's account existed
+  // before admin approval (or the account was created with email/password).
+  const linkedTeacher = await getLinkedTeacher(session.user.id, session.user.email)
+
+  // Получаем все роли пользователя после возможного сопоставления профиля
   const userRoles = await prisma.userRole.findMany({
     where: { userId: session.user.id },
     include: { role: true }
@@ -32,14 +37,13 @@ export default async function DashboardPage({
   const roleCodes = userRoles.map(ur => ur.role.code)
   
   // Проверяем является ли пользователь учителем
-  const employee = roleCodes.includes('teacher') ? await prisma.employee.findUnique({
-    where: { userId: session.user.id }, select: { id: true, isTeacher: true, status: true },
-  }) : null
+  const employee = linkedTeacher
   const isTeacher = !!employee?.isTeacher && employee.status === 'active'
-  if (selectedRole === 'teacher' && isTeacher) redirect(`/${lang}/dashboard/teacher`)
+  const isPendingTeacher = !!employee?.isTeacher && employee.status === 'pending'
+  if (selectedRole === 'teacher' && (isTeacher || isPendingTeacher)) redirect(`/${lang}/dashboard/teacher`)
   
   // Если пользователь учитель и явно не выбрал роль ученика/гостя, редиректим на teacher dashboard
-  if (isTeacher && !selectedRole) {
+  if ((isTeacher || isPendingTeacher) && !selectedRole) {
     redirect(`/${lang}/dashboard/teacher`)
   }
   

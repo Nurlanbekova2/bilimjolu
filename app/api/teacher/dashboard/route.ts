@@ -25,15 +25,6 @@ export async function GET() {
       include: { role: true }
     })
 
-    const isTeacher = userRoles.some(ur => ur.role.code === 'teacher')
-    
-    if (!isTeacher) {
-      return NextResponse.json(
-        { success: false, error: 'Access denied. Teacher role required.' },
-        { status: 403 }
-      )
-    }
-
     // Check if teacher profile exists and is approved
     const employee = await prisma.employee.findUnique({
       where: { userId: session.user.id },
@@ -66,6 +57,14 @@ export async function GET() {
           status: employee.status
         }
       }, { status: 403 })
+    }
+
+    const isTeacher = userRoles.some(ur => ur.role.code === 'teacher')
+    if (!isTeacher) {
+      return NextResponse.json(
+        { success: false, error: 'Access denied. Teacher role required.' },
+        { status: 403 }
+      )
     }
     // ── Counts ────────────────────────────────────────────────
     const [
