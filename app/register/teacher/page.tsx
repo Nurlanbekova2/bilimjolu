@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import {
   GraduationCap, BookOpen, Award, Clock, Phone, Mail,
   CheckCircle2, ArrowLeft, Users, Loader2, ChevronRight,
-  UserPlus, X, Search, Star,
+  UserPlus, X, Search, Star, LogIn,
 } from 'lucide-react'
 import Dropdown from '@/app/components/Dropdown'
 
@@ -239,7 +239,17 @@ export default function TeacherRegisterPage() {
                     <div className="flex items-start gap-2.5 rounded-xl p-3 mb-5 text-sm"
                       style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#fca5a5' }}>
                       <X className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      {error}
+                      <div>
+                        <p>{error}</p>
+                        {error.toLowerCase().includes('email уже использован') && (
+                          <Link
+                            href={`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/teacher')}&email=${encodeURIComponent(form.email.trim())}`}
+                            className="mt-2 inline-flex items-center gap-2 font-bold text-white underline underline-offset-4 hover:text-blue-200"
+                          >
+                            <LogIn className="h-4 w-4" /> Войти с этим email
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   )}
 
