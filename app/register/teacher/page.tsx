@@ -201,14 +201,22 @@ export default function TeacherRegisterPage() {
           <div className="max-w-6xl mx-auto">
 
             {/* Page header */}
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
-                <UserPlus className="w-5 h-5 text-white" strokeWidth={2} />
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+                  <UserPlus className="w-5 h-5 text-white" strokeWidth={2} />
+                </div>
+                <div>
+                  <h1 className="text-xl font-black text-white">Регистрация учителя</h1>
+                  <p className="text-sm text-[#A8A8C8] mt-0.5">После регистрации войдите через Google в личный кабинет учителя</p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-xl font-black text-white">Регистрация учителя</h1>
-                <p className="text-sm text-[#A8A8C8] mt-0.5">После регистрации войдите через Google в личный кабинет учителя</p>
-              </div>
+              <Link
+                href={`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/teacher')}&email=${encodeURIComponent(form.email.trim())}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-300/20 bg-blue-500/15 px-4 py-2.5 text-sm font-bold text-blue-100 transition hover:bg-blue-500/25"
+              >
+                <LogIn className="h-4 w-4" /> Уже есть аккаунт? Войти
+              </Link>
             </div>
 
             <div className="grid lg:grid-cols-5 gap-6">
