@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { getLinkedTeacher } from '@/lib/teacher-profile'
 
 /**
  * GET /api/teacher/dashboard
@@ -19,24 +20,15 @@ export async function GET() {
       )
     }
 
-    // Check if user has teacher role
+    const employee = await getLinkedTeacher(session.user.id, session.user.email)
+
+    // Check if user has teacher role after repairing the approved profile link.
     const userRoles = await prisma.userRole.findMany({
       where: { userId: session.user.id },
       include: { role: true }
     })
 
     // Check if teacher profile exists and is approved
-    const employee = await prisma.employee.findUnique({
-      where: { userId: session.user.id },
-      select: { 
-        id: true, 
-        isTeacher: true, 
-        status: true,
-        firstName: true,
-        lastName: true
-      }
-    })
-
     if (!employee || !employee.isTeacher) {
       return NextResponse.json(
         { success: false, error: 'Teacher profile not found.' },
@@ -53,7 +45,7 @@ export async function GET() {
         error: 'pending_approval',
         message: 'Ваш профиль учителя ожидает одобрения администратора.',
         teacher: {
-          name: `${employee.lastName} ${employee.firstName}`,
+          name: 'Профиль учителя',
           status: employee.status
         }
       }, { status: 403 })

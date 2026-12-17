@@ -2,6 +2,7 @@ import { CabinetShell } from './cabinet'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { getLinkedTeacher } from '@/lib/teacher-profile'
 
 // Sidebar + header stay in place on every cabinet page; only the content changes.
 export default async function CabinetLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
@@ -14,13 +15,12 @@ export default async function CabinetLayout({ children, params }: { children: Re
   }
 
   const { lang } = await params
-  const [student, employee, teacherRole, studentRole] = await Promise.all([
+  const [student, employee, studentRole] = await Promise.all([
     prisma.student.findUnique({ where: { userId: session.user.id }, select: { id: true } }),
-    prisma.employee.findUnique({ where: { userId: session.user.id }, select: { id: true, isTeacher: true, status: true } }),
-    prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } }),
+    getLinkedTeacher(session.user.id, session.user.email),
     prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'student' } }, select: { id: true } }),
   ])
+  if (employee?.isTeacher && ['active', 'pending'].includes(employee.status)) redirect(`/${lang}/dashboard/teacher`)
   if (student && studentRole) return <CabinetShell>{children}</CabinetShell>
-  if (employee?.isTeacher && employee.status === 'active' && teacherRole) redirect(`/${lang}/dashboard/teacher`)
   redirect(`/${lang}/dashboard?role=guest`)
 }

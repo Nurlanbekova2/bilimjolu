@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {
   try {
+    const session = await auth()
     let body: unknown
     try {
       body = await req.json()
@@ -46,13 +48,43 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: 'Заполните все обязательные поля корректно' }, { status: 400 })
     }
 
+    const accountEmail = session?.user?.email?.trim().toLowerCase()
+    if (session?.user?.id && accountEmail && accountEmail !== normalizedEmail) {
+      return NextResponse.json({ success: false, message: 'Укажите email текущего Google-аккаунта или войдите в нужный аккаунт' }, { status: 400 })
+    }
+
+    if (session?.user?.id) {
+      const linkedProfile = await prisma.employee.findUnique({
+        where: { userId: session.user.id },
+        select: { id: true, isTeacher: true, status: true },
+      })
+      if (linkedProfile) {
+        if (!linkedProfile.isTeacher) {
+          return NextResponse.json({ success: false, message: 'К этому аккаунту уже привязан другой школьный профиль' }, { status: 409 })
+        }
+        return NextResponse.json({ success: true, id: linkedProfile.id, status: linkedProfile.status, alreadyRegistered: true, message: 'Профиль учителя уже зарегистрирован.' })
+      }
+    }
+
     const existingTeacher = await prisma.employee.findFirst({
       where: { address: { contains: `"email":${JSON.stringify(normalizedEmail)}` } },
-      select: { id: true },
+      select: { id: true, userId: true, status: true },
     })
     if (existingTeacher) {
+      if (session?.user?.id && !existingTeacher.userId) {
+        const linked = await prisma.employee.updateMany({
+          where: { id: existingTeacher.id, userId: null },
+          data: { userId: session.user.id },
+        })
+        if (linked.count === 1) {
+          return NextResponse.json({ success: true, id: existingTeacher.id, status: existingTeacher.status, alreadyRegistered: true, message: 'Найденная заявка учителя привязана к вашему аккаунту.' })
+        }
+      }
+      if (session?.user?.id && existingTeacher.userId === session.user.id) {
+        return NextResponse.json({ success: true, id: existingTeacher.id, status: existingTeacher.status, alreadyRegistered: true, message: 'Профиль учителя уже зарегистрирован.' })
+      }
       return NextResponse.json(
-        { success: false, message: 'Этот email уже использован для регистрации учителя' },
+        { success: false, message: 'Этот email уже использован для регистрации учителя. Войдите с аккаунтом, указанным в этой заявке.' },
         { status: 409 },
       )
     }
@@ -60,6 +92,7 @@ export async function POST(req: NextRequest) {
     // Create employee record (teacher)
     const teacher = await prisma.employee.create({
       data: {
+        ...(session?.user?.id ? { userId: session.user.id } : {}),
         firstName,
         lastName,
         middleName: middleName || null,
