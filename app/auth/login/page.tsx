@@ -58,7 +58,11 @@ function AuthLoginContent() {
     setLoading(true)
     setError('')
     try {
-      await signIn('google', { callbackUrl })
+      const emailHint = (searchParams.get('email') ?? email).trim().toLowerCase()
+      await signIn('google', { callbackUrl }, {
+        prompt: 'select_account',
+        ...(emailHint ? { login_hint: emailHint } : {}),
+      })
     } catch {
       setError('Не удалось начать вход через Google. Попробуйте ещё раз.')
       setLoading(false)
