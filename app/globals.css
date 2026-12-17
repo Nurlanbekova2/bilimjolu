@@ -1884,3 +1884,38 @@ select::-ms-expand {
     text-overflow: '';
   }
 }
+
+/* Teacher dashboard theme. Scoped so the saved preference does not affect other roles. */
+.teacher-dashboard-dark {
+  color: #e2e8f0;
+  background: linear-gradient(135deg, #0b1220 0%, #111827 55%, #172554 100%) !important;
+}
+.teacher-dashboard-dark .bg-white,
+.teacher-dashboard-dark .teacher-dashboard-control {
+  background-color: #172033 !important;
+}
+.teacher-dashboard-dark .teacher-dashboard-header,
+.teacher-dashboard-dark aside {
+  background-color: #111827 !important;
+  border-color: #263247 !important;
+}
+.teacher-dashboard-dark [class*="border-[#EEF0F8]"] {
+  border-color: #263247 !important;
+}
+.teacher-dashboard-dark [class*="text-[#17172F]"] {
+  color: #f1f5f9 !important;
+}
+.teacher-dashboard-dark .text-slate-600,
+.teacher-dashboard-dark .text-slate-500,
+.teacher-dashboard-dark .text-slate-400 {
+  color: #a8b4c8 !important;
+}
+.teacher-dashboard-dark .hover\:bg-slate-50:hover,
+.teacher-dashboard-dark .hover\:bg-slate-100:hover {
+  background-color: #263247 !important;
+}
+.teacher-dashboard-dark select,
+.teacher-dashboard-dark option {
+  color: #e2e8f0;
+  background-color: #172033;
+}

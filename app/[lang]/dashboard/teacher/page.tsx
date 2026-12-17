@@ -11,7 +11,7 @@ import {
   ClipboardList, BarChart3, FileText, BookCopy, Megaphone,
   Newspaper, CalendarClock, Settings, LogOut, Menu, X,
   ChevronDown, ChevronRight, Bell, RefreshCw, Loader2,
-  Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2, Pin,
+  Award, Clock, Hash, Star, Zap, TrendingUp, CheckCircle2, Pin, Moon, Sun, Languages,
 } from 'lucide-react'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
 import TeacherGrades from '@/app/components/teacher/TeacherGrades'
@@ -78,12 +78,18 @@ type TabId = 'dashboard' | 'my-classes' | 'grades' | 'schedule' | 'attendance'
 
 // ─── Sidebar ────────────────────────────────────────────────────────────────────
 function Sidebar({
-  open, onClose, active, onNav,
+  open, onClose, active, onNav, lang,
 }: {
-  open: boolean; onClose: () => void; active: TabId; onNav: (id: TabId) => void
+  open: boolean; onClose: () => void; active: TabId; onNav: (id: TabId) => void; lang: string
 }) {
   const router = useRouter()
   const [collapsed, setCollapsed] = useState<string[]>(['Коммуникации', 'Настройки'])
+  const labels: Record<string, Record<string, string>> = {
+    ru: {},
+    kg: { 'Главная': 'Башкы бет', 'Учебный процесс': 'Окуу процесси', 'Коммуникации': 'Байланыш', 'Настройки': 'Жөндөөлөр', 'Дашборд': 'Башкаруу панели', 'Мои классы': 'Менин класстарым', 'Оценки': 'Баалар', 'Задания': 'Тапшырмалар', 'Объявления': 'Жарыялар', 'Новости': 'Жаңылыктар', 'Мероприятия': 'Иш-чаралар', 'Настройки профиля': 'Профиль жөндөөлөрү', 'Выйти': 'Чыгуу', 'Учитель': 'Мугалим' },
+    en: { 'Главная': 'Main', 'Учебный процесс': 'Learning', 'Коммуникации': 'Communication', 'Настройки': 'Settings', 'Дашборд': 'Dashboard', 'Мои классы': 'My classes', 'Оценки': 'Grades', 'Задания': 'Assignments', 'Объявления': 'Announcements', 'Новости': 'News', 'Мероприятия': 'Events', 'Настройки профиля': 'Profile settings', 'Выйти': 'Sign out', 'Учитель': 'Teacher' },
+  }
+  const tr = (value: string) => labels[lang]?.[value] ?? value
 
   function toggle(s: string) {
     setCollapsed(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])
@@ -91,7 +97,7 @@ function Sidebar({
 
   async function handleLogout() {
     await signOut({ redirect: false })
-    router.push('/register')
+    router.push(`/${lang}/register`)
   }
 
   return (
@@ -112,7 +118,7 @@ function Sidebar({
             </div>
             <div>
               <div className="text-sm font-black text-[#17172F] tracking-tight">Bilimjolu</div>
-              <div className="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Учитель</div>
+              <div className="text-[10px] text-slate-400 font-bold tracking-widest uppercase">{tr('Учитель')}</div>
             </div>
           </div>
           <button onClick={onClose} className="lg:hidden text-slate-400 hover:text-[#17172F] p-1.5 rounded-lg hover:bg-slate-100 transition-all">
@@ -129,7 +135,7 @@ function Sidebar({
                 <button
                   onClick={() => toggle(section)}
                   className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors rounded-lg hover:bg-slate-50">
-                  {section}
+                  {tr(section)}
                   {isCollapsed ? <ChevronRight className="w-3 h-3"/> : <ChevronDown className="w-3 h-3"/>}
                 </button>
                 {!isCollapsed && items.map(({ icon: Icon, label, id }) => {
@@ -142,7 +148,7 @@ function Sidebar({
                           : 'text-slate-600 hover:text-[#17172F] hover:bg-gradient-to-r hover:from-[#F7F8FC] hover:to-[#EEF0F8]'
                         }`}>
                       <Icon className="w-4 h-4 flex-shrink-0 transition-transform group-hover:scale-110" strokeWidth={isActive ? 2.5 : 2}/>
-                      <span className="truncate">{label}</span>
+                      <span className="truncate">{tr(label)}</span>
                       {isActive && <div className="ml-auto w-2 h-2 rounded-full bg-white shadow-lg"/>}
                     </button>
                   )
@@ -157,7 +163,7 @@ function Sidebar({
           <button onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 transition-all">
             <LogOut className="w-4 h-4"/>
-            Выйти
+            {tr('Выйти')}
           </button>
         </div>
       </aside>
@@ -170,7 +176,7 @@ function StatCard({ icon: Icon, label, value, color, bg }: {
   icon: React.ElementType; label: string; value: number | string; color: string; bg: string
 }) {
   return (
-    <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-5 shadow-lg hover:shadow-xl transition-all group">
+          <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-5 shadow-lg hover:shadow-xl transition-all group">
       <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110" style={{ background: bg }}>
         <Icon className="w-6 h-6" style={{ color }} strokeWidth={2.5}/>
       </div>
@@ -446,6 +452,7 @@ function DashboardView({ data, loading, onRefresh, onNav }: {
 export default function TeacherDashboardPage() {
   const params = useParams()
   const lang   = (params?.lang as string) ?? 'ru'
+  const router = useRouter()
   const { data: session } = useSession()
 
   const [sideOpen, setSideOpen] = useState(false)
@@ -454,6 +461,22 @@ export default function TeacherDashboardPage() {
   const [loading,  setLoading]  = useState(true)
   const [availableRoles, setAvailableRoles] = useState<Array<'student' | 'teacher' | 'guest'>>(['teacher'])
   const [approvalError, setApprovalError] = useState<string | null>(null)
+  const [darkMode, setDarkMode] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDarkMode(window.localStorage.getItem('bilimjolu-teacher-theme') === 'dark')
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const copy = {
+    ru: { teacher: 'Учитель', dashboard: 'Дашборд', classes: 'Мои классы', grades: 'Оценки', schedule: 'Расписание', attendance: 'Посещаемость', assignments: 'Задания', materials: 'Материалы', announcements: 'Объявления', news: 'Новости', events: 'Мероприятия', settings: 'Настройки профиля', theme: 'Переключить тему', language: 'Язык', refresh: 'Обновить' },
+    kg: { teacher: 'Мугалим', dashboard: 'Башкаруу панели', classes: 'Менин класстарым', grades: 'Баалар', schedule: 'Жүгүртмө', attendance: 'Катышуу', assignments: 'Тапшырмалар', materials: 'Материалдар', announcements: 'Жарыялар', news: 'Жаңылыктар', events: 'Иш-чаралар', settings: 'Профиль жөндөөлөрү', theme: 'Теманы алмаштыруу', language: 'Тил', refresh: 'Жаңылоо' },
+    en: { teacher: 'Teacher', dashboard: 'Dashboard', classes: 'My classes', grades: 'Grades', schedule: 'Schedule', attendance: 'Attendance', assignments: 'Assignments', materials: 'Materials', announcements: 'Announcements', news: 'News', events: 'Events', settings: 'Profile settings', theme: 'Toggle theme', language: 'Language', refresh: 'Refresh' },
+  }[lang as 'ru' | 'kg' | 'en'] ?? {
+    teacher: 'Учитель', dashboard: 'Дашборд', classes: 'Мои классы', grades: 'Оценки', schedule: 'Расписание', attendance: 'Посещаемость', assignments: 'Задания', materials: 'Материалы', announcements: 'Объявления', news: 'Новости', events: 'Мероприятия', settings: 'Настройки профиля', theme: 'Переключить тему', language: 'Язык', refresh: 'Обновить',
+  }
 
   const fetchData = useCallback(async () => {
     try {
@@ -502,26 +525,26 @@ export default function TeacherDashboardPage() {
   useEffect(() => { void Promise.resolve().then(fetchData) }, [fetchData])
 
   const TAB_LABELS: Record<TabId, string> = {
-    dashboard: 'Дашборд', 'my-classes': 'Мои классы', grades: 'Оценки', schedule: 'Расписание',
-    attendance: 'Посещаемость', assignments: 'Задания',
-    materials: 'Материалы', announcements: 'Объявления', news: 'Новости',
-    events: 'Мероприятия', settings: 'Настройки профиля',
+    dashboard: copy.dashboard, 'my-classes': copy.classes, grades: copy.grades, schedule: copy.schedule,
+    attendance: copy.attendance, assignments: copy.assignments,
+    materials: copy.materials, announcements: copy.announcements, news: copy.news,
+    events: copy.events, settings: copy.settings,
   }
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-[#F7F8FC] to-[#E8EAF6]">
+    <div className={`teacher-dashboard min-h-screen flex bg-gradient-to-br from-[#F7F8FC] to-[#E8EAF6] ${darkMode ? 'teacher-dashboard-dark' : ''}`}>
 
       {/* Sidebar */}
       <div className="hidden lg:block w-64 min-w-[256px] h-screen sticky top-0">
-        <Sidebar open={false} onClose={() => {}} active={active} onNav={setActive}/>
+        <Sidebar open={false} onClose={() => {}} active={active} onNav={setActive} lang={lang}/>
       </div>
-      <Sidebar open={sideOpen} onClose={() => setSideOpen(false)} active={active} onNav={setActive}/>
+      <Sidebar open={sideOpen} onClose={() => setSideOpen(false)} active={active} onNav={setActive} lang={lang}/>
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center gap-3 px-5 py-4 bg-white border-b border-[#EEF0F8] shadow-sm">
+        <header className="teacher-dashboard-header sticky top-0 z-20 flex items-center gap-3 px-5 py-4 bg-white border-b border-[#EEF0F8] shadow-sm">
 
           <button className="lg:hidden p-2 rounded-xl transition-colors hover:bg-slate-100 text-slate-600"
             onClick={() => setSideOpen(!sideOpen)}>
@@ -538,7 +561,7 @@ export default function TeacherDashboardPage() {
 
           {/* Breadcrumb */}
           <div className="hidden lg:flex items-center gap-2 text-sm">
-            <span className="text-slate-400 font-semibold">Учитель</span>
+            <span className="text-slate-400 font-semibold">{copy.teacher}</span>
             <ChevronRight className="w-3.5 h-3.5 text-slate-300"/>
             <span className="font-black text-[#17172F]">{TAB_LABELS[active]}</span>
           </div>
@@ -553,9 +576,21 @@ export default function TeacherDashboardPage() {
               />
             )}
 
+            <label className="teacher-dashboard-control flex items-center gap-1.5 rounded-xl border border-[#EEF0F8] bg-white px-2 py-2 text-slate-600 shadow-sm sm:gap-2 sm:px-2.5" title={copy.language}>
+              <Languages className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{copy.language}</span>
+              <select aria-label={copy.language} value={['ru', 'kg', 'en'].includes(lang) ? lang : 'ru'} onChange={event => router.push(`/${event.target.value}/dashboard/teacher`)} className="bg-transparent text-sm font-semibold outline-none">
+                <option value="ru">RU</option><option value="kg">KG</option><option value="en">EN</option>
+              </select>
+            </label>
+            <button type="button" onClick={() => setDarkMode(value => { const next = !value; window.localStorage.setItem('bilimjolu-teacher-theme', next ? 'dark' : 'light'); return next })}
+              className="teacher-dashboard-control rounded-xl border border-[#EEF0F8] bg-white p-2.5 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-blue-600" aria-label={copy.theme} title={copy.theme}>
+              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             <button onClick={() => { setLoading(true); setApprovalError(null); void fetchData() }}
               className="p-2.5 rounded-xl text-slate-500 hover:text-[#334155] hover:bg-slate-100 transition-all shadow-sm border border-[#EEF0F8]"
-              title="Обновить">
+              title={copy.refresh} aria-label={copy.refresh}>
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
             </button>
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-[#F7F8FC] to-[#EEF0F8] border border-[#EEF0F8] shadow-sm">
@@ -563,7 +598,7 @@ export default function TeacherDashboardPage() {
                 <span className="text-[10px] font-black text-white">У</span>
               </div>
               <div className="hidden sm:block">
-                <div className="text-xs font-black text-[#17172F] leading-none">Учитель</div>
+                <div className="text-xs font-black text-[#17172F] leading-none">{copy.teacher}</div>
                 <div className="text-[9px] text-slate-400 leading-none mt-0.5 font-semibold">bilimjolu.kg</div>
               </div>
             </div>
