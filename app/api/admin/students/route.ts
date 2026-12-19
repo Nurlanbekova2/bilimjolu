@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
+import { todayDate } from '@/lib/content'
 
 export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
@@ -87,6 +88,37 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** POST — the director adds an approved student. Signing in with this Gmail opens the cabinet. */
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => null) as Record<string, unknown> | null
+    const str = (key: string, max = 100) => typeof body?.[key] === 'string' ? (body[key] as string).trim().slice(0, max) : ''
+    const firstName = str('firstName'), lastName = str('lastName'), middleName = str('middleName'), classId = str('classId')
+    const email = str('email', 255).toLowerCase(), gender = ['male', 'female'].includes(str('gender')) ? str('gender') : null
+    if (!firstName || !lastName || !/^[^\s@"\\]+@[^\s@"\\]+\.[^\s@"\\]+$/.test(email)) {
+      return NextResponse.json({ success: false, message: 'Укажите фамилию, имя и Gmail ученика' }, { status: 400 })
+    }
+    const duplicate = await prisma.student.findFirst({ where: { notes: { contains: `"studentEmail":${JSON.stringify(email)}` } }, select: { id: true } })
+    if (duplicate) return NextResponse.json({ success: false, message: 'Ученик с таким email уже есть. Найдите его в списке.' }, { status: 409 })
+    const cls = classId ? await prisma.class.findUnique({ where: { id: classId }, select: { id: true, name: true, academicYearId: true } }) : null
+    if (classId && !cls) return NextResponse.json({ success: false, message: 'Класс не найден' }, { status: 404 })
+
+    const studentCode = `BJ-${randomBytes(4).toString('hex').toUpperCase()}`
+    const student = await prisma.student.create({
+      data: {
+        firstName, lastName, middleName: middleName || null, gender, studentCode, status: 'active', admissionDate: new Date(),
+        notes: JSON.stringify({ grade: cls?.name ?? '', birthYear: '', studentEmail: email }),
+        ...(cls ? { classEnrollments: { create: { classId: cls.id, academicYearId: cls.academicYearId, enrolledAt: todayDate() } } } : {}),
+      },
+      select: { id: true, studentCode: true },
+    })
+    return NextResponse.json({ success: true, id: student.id, studentCode: student.studentCode })
+  } catch (err) {
+    console.error('[admin/students POST]', err)
+    return NextResponse.json({ success: false, message: 'Не удалось добавить ученика' }, { status: 500 })
+  }
+}
+
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json() as Record<string, unknown>
@@ -147,7 +179,11 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const id = searchParams.get('id')
     if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
-    await prisma.student.update({ where: { id }, data: { status: 'inactive' } })
+    // Also leave the class, so teachers no longer see the student in their lists. Grades are kept.
+    await prisma.$transaction([
+      prisma.student.update({ where: { id }, data: { status: 'inactive' } }),
+      prisma.classEnrollment.updateMany({ where: { studentId: id, status: 'active' }, data: { status: 'left', leftAt: todayDate() } }),
+    ])
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error('[admin/students DELETE]', err)

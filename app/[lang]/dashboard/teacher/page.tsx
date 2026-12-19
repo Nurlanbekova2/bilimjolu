@@ -4,13 +4,15 @@ import { useCallback, useEffect, useState, type ElementType } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import {
-  BookMarked, CalendarClock, ClipboardList, Clock, GraduationCap, LayoutDashboard, Lock,
+  BookMarked, BookOpen, CalendarClock, ClipboardList, Clock, GraduationCap, LayoutDashboard, Lock,
   LogOut, Menu, Moon, Newspaper, RefreshCw, ScrollText, Settings, Sun, Users, X,
 } from 'lucide-react'
 import RoleCards from '@/app/components/RoleCards'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
 import TeacherGrades from '@/app/components/teacher/TeacherGrades'
+import TeacherHomeroom from '@/app/components/teacher/TeacherHomeroom'
+import TeacherLessons from '@/app/components/teacher/TeacherLessons'
 import TeacherAssignments from '@/app/components/teacher/TeacherAssignments'
 import TeacherSchedule from '@/app/components/teacher/TeacherSchedule'
 import TeacherRegulations from '@/app/components/teacher/TeacherRegulations'
@@ -19,13 +21,15 @@ import { Button, Card, ErrorBox, PageHeader, Spinner } from '@/app/components/te
 import { TEACHER_T, toLang, type Lang, type TeacherDict } from '@/app/components/teacher/i18n'
 
 const THEME_KEY = 'bilimjolu-theme'
-const TABS: TabId[] = ['home', 'classes', 'journal', 'assignments', 'review', 'schedule', 'regulations', 'feed', 'settings']
+const TABS: TabId[] = ['home', 'homeroom', 'lessons', 'classes', 'journal', 'assignments', 'review', 'schedule', 'regulations', 'feed', 'settings']
 
 type NavItem = { id: TabId; icon: ElementType; label: keyof TeacherDict }
 const NAV: { section: keyof TeacherDict; items: NavItem[] }[] = [
   { section: 'navMain', items: [{ id: 'home', icon: LayoutDashboard, label: 'home' }] },
   { section: 'navLearning', items: [
+    { id: 'homeroom', icon: GraduationCap, label: 'homeroomClass' },
     { id: 'classes', icon: Users, label: 'classes' },
+    { id: 'lessons', icon: BookOpen, label: 'lessons' },
     { id: 'journal', icon: BookMarked, label: 'journal' },
     { id: 'assignments', icon: ClipboardList, label: 'assignments' },
     { id: 'schedule', icon: CalendarClock, label: 'schedule' },
@@ -234,6 +238,8 @@ export default function TeacherDashboardPage() {
 
           {needsData && active === 'home' && (data ? <TeacherOverview data={data} lang={lang} onNav={navigate} /> : <Spinner label={t.loading} />)}
           {needsData && active === 'feed' && (data ? <SchoolFeed data={data} lang={lang} /> : <Spinner label={t.loading} />)}
+          {needsData && active === 'homeroom' && <TeacherHomeroom lang={lang} />}
+          {needsData && active === 'lessons' && <TeacherLessons lang={lang} />}
           {needsData && active === 'classes' && <MyClassesView lang={lang} />}
           {needsData && active === 'journal' && <TeacherGrades lang={lang} />}
           {needsData && active === 'assignments' && <TeacherAssignments lang={lang} />}

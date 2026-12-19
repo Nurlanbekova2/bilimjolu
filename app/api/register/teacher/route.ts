@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { ownsEmail } from '@/lib/verified-email'
 
 export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
       select: { id: true, userId: true, status: true },
     })
     if (existingTeacher) {
-      if (session?.user?.id && !existingTeacher.userId) {
+      if (session?.user?.id && !existingTeacher.userId && await ownsEmail(session.user.id)) {
         const linked = await prisma.employee.updateMany({
           where: { id: existingTeacher.id, userId: null },
           data: { userId: session.user.id },

@@ -2,6 +2,7 @@ import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Credentials from 'next-auth/providers/credentials'
 import { prisma } from '@/lib/prisma'
+import { releaseUnverifiedEmail } from '@/lib/verified-email'
 import bcrypt from 'bcryptjs'
 
 // Use the inferred transaction client type to avoid Prisma import issues
@@ -173,6 +174,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       const email = user.email.trim().toLowerCase()
 
       try {
+        await releaseUnverifiedEmail(email)
+
         // Always upsert the user — never block sign-in
         const localUser = await prisma.user.upsert({
           where: { email },

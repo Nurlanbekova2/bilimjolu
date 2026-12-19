@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
-import { BookOpen, Search, RefreshCw, Loader2, Award, Phone, Mail, Check, UserX } from 'lucide-react'
+import { BookOpen, Search, RefreshCw, Loader2, Award, Phone, Mail, Check, Trash2, UserX } from 'lucide-react'
+
+import AddPersonForm from '@/app/components/admin/AddPersonForm'
 
 interface Teacher {
   id: string; name: string; subject: string; department: string;
@@ -44,6 +46,14 @@ export default function TeachersPage() {
     if (response.ok && result.success) await fetchTeachers()
   }
 
+  async function removeTeacher(teacher: Teacher) {
+    if (!confirm(`Удалить учителя ${teacher.name}?`)) return
+    const result = await fetch(`/api/admin/teachers?id=${teacher.id}`, { method: 'DELETE' }).then(r => r.json()).catch(() => ({ success: false, message: 'Нет соединения с сервером' }))
+    if (!result.success) { alert(result.message ?? 'Не удалось удалить'); return }
+    if (result.deactivated) alert('За учителем закреплены предметы, уроки или задания, поэтому он отключён, а не стёрт: оценки учеников сохранились. Передайте его предметы другому учителю в разделе «Закрепление учителей».')
+    await fetchTeachers()
+  }
+
   useEffect(() => { fetchTeachers() }, [fetchTeachers])
 
   const subjects = Array.from(new Set(teachers.map(t => t.subject).filter(Boolean))).sort()
@@ -63,6 +73,8 @@ export default function TeachersPage() {
           <RefreshCw className="w-4 h-4" /> Обновить
         </button>
       </div>
+
+      <div><AddPersonForm kind="teacher" onAdded={() => void fetchTeachers()} /></div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -164,6 +176,7 @@ export default function TeachersPage() {
                 <button onClick={() => void setTeacherStatus(t)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                   {t.status === 'active' ? <><UserX className="h-3.5 w-3.5" />Отключить</> : <><Check className="h-3.5 w-3.5" />Одобрить</>}
                 </button>
+                <button onClick={() => void removeTeacher(t)} aria-label={`Удалить учителя ${t.name}`} title="Удалить" className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"><Trash2 className="h-3.5 w-3.5" /></button>
                 {t.hireDate && (
                   <span className="text-xs text-slate-400">
                     с {new Date(t.hireDate).toLocaleDateString('ru-RU', { year: 'numeric', month: 'short' })}

@@ -9,7 +9,7 @@ export const LOCALE_TAG: Record<Lang, string> = { ru: 'ru-RU', kg: 'ky-KG', en: 
 const ru = {
   teacher: 'Учитель', cabinet: 'Кабинет учителя',
   navMain: 'Главная', navLearning: 'Учебный процесс', navSchool: 'Школа', navAccount: 'Аккаунт',
-  home: 'Обзор', classes: 'Мои классы', journal: 'Журнал оценок', assignments: 'Задания', schedule: 'Расписание',
+  home: 'Обзор', classes: 'Классы', homeroomClass: 'Мой класс', lessons: 'Уроки и материалы', journal: 'Журнал оценок', assignments: 'Задания', schedule: 'Расписание',
   regulations: 'Регламент', feed: 'Новости школы', settings: 'Настройки', logout: 'Выйти',
   refresh: 'Обновить', retry: 'Повторить', loading: 'Загрузка…', theme: 'Тема', language: 'Язык', menu: 'Меню', close: 'Закрыть',
   hello: 'Здравствуйте', todayIs: 'Сегодня',
@@ -36,7 +36,7 @@ const ru = {
   published: 'Задание опубликовано', submitted: 'Сдано', due: 'Срок', noDue: 'Без срока', noAssignments: 'Вы ещё не создавали заданий',
   submissions: 'Работы учеников', noSubmissions: 'Пока никто не сдал работу', late: 'С опозданием', reviewed: 'Проверено', returned: 'На доработку', waiting: 'Ждёт проверки',
   teacherComment: 'Комментарий учителя', markReviewed: 'Принять', markReturned: 'Вернуть на доработку', deleteAssignment: 'Удалить задание', confirmDeleteAssignment: 'Удалить задание вместе с работами учеников?',
-  noAnswer: 'Ответ без текста', show: 'Показать', hide: 'Скрыть',
+  noAnswer: 'Отмечено выполненным, без текста', gradeForWork: 'Оценка', pointsForWork: 'Баллы', none: 'Нет', gradeHint: 'Оценка попадёт в журнал', show: 'Показать', hide: 'Скрыть',
   // schedule
   scheduleHint: 'Ваши уроки на неделю по расписанию, составленному администрацией.', noLessons: 'Уроков нет', noSchedule: 'Расписание для вас ещё не составлено.', room: 'Каб.', lessonsToday: 'Уроки сегодня',
   days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'],
@@ -53,7 +53,7 @@ type Dict = typeof ru
 const kg: Dict = {
   teacher: 'Мугалим', cabinet: 'Мугалимдин кабинети',
   navMain: 'Башкы', navLearning: 'Окуу процесси', navSchool: 'Мектеп', navAccount: 'Аккаунт',
-  home: 'Сереп', classes: 'Менин класстарым', journal: 'Баа журналы', assignments: 'Тапшырмалар', schedule: 'Сабак жадыбалы',
+  home: 'Сереп', classes: 'Класстар', homeroomClass: 'Менин классым', lessons: 'Сабактар жана материалдар', journal: 'Баа журналы', assignments: 'Тапшырмалар', schedule: 'Сабак жадыбалы',
   regulations: 'Регламент', feed: 'Мектеп жаңылыктары', settings: 'Жөндөөлөр', logout: 'Чыгуу',
   refresh: 'Жаңылоо', retry: 'Кайталоо', loading: 'Жүктөлүүдө…', theme: 'Тема', language: 'Тил', menu: 'Меню', close: 'Жабуу',
   hello: 'Саламатсызбы', todayIs: 'Бүгүн',
@@ -77,7 +77,7 @@ const kg: Dict = {
   published: 'Тапшырма жарыяланды', submitted: 'Тапшырылды', due: 'Мөөнөт', noDue: 'Мөөнөтсүз', noAssignments: 'Сиз азырынча тапшырма түзө элексиз',
   submissions: 'Окуучулардын иштери', noSubmissions: 'Азырынча эч ким иш тапшыра элек', late: 'Кечигип', reviewed: 'Текшерилди', returned: 'Кайра иштетүүгө', waiting: 'Текшерүүнү күтүүдө',
   teacherComment: 'Мугалимдин комментарийи', markReviewed: 'Кабыл алуу', markReturned: 'Кайра иштетүүгө кайтаруу', deleteAssignment: 'Тапшырманы өчүрүү', confirmDeleteAssignment: 'Тапшырманы окуучулардын иштери менен кошо өчүрөсүзбү?',
-  noAnswer: 'Текстсиз жооп', show: 'Көрсөтүү', hide: 'Жашыруу',
+  noAnswer: 'Аткарылды деп белгиленген, текстсиз', gradeForWork: 'Баа', pointsForWork: 'Балл', none: 'Жок', gradeHint: 'Баа журналга түшөт', show: 'Көрсөтүү', hide: 'Жашыруу',
   scheduleHint: 'Администрация түзгөн жадыбал боюнча жумалык сабактарыңыз.', noLessons: 'Сабак жок', noSchedule: 'Сиз үчүн жадыбал азырынча түзүлө элек.', room: 'Каб.', lessonsToday: 'Бүгүнкү сабактар',
   days: ['Дүйшөмбү', 'Шейшемби', 'Шаршемби', 'Бейшемби', 'Жума', 'Ишемби', 'Жекшемби'],
   regulationsHint: 'Мектептин эрежелери жана класстарыңыз үчүн администрациянын талаптары.', fromAdmin: 'Администрациядан', schoolRules: 'Мектептин жалпы эрежелери',
@@ -89,7 +89,7 @@ const kg: Dict = {
 const en: Dict = {
   teacher: 'Teacher', cabinet: 'Teacher cabinet',
   navMain: 'Main', navLearning: 'Teaching', navSchool: 'School', navAccount: 'Account',
-  home: 'Overview', classes: 'My classes', journal: 'Grade book', assignments: 'Assignments', schedule: 'Timetable',
+  home: 'Overview', classes: 'Classes', homeroomClass: 'My class', lessons: 'Lessons & materials', journal: 'Grade book', assignments: 'Assignments', schedule: 'Timetable',
   regulations: 'Regulations', feed: 'School news', settings: 'Settings', logout: 'Sign out',
   refresh: 'Refresh', retry: 'Try again', loading: 'Loading…', theme: 'Theme', language: 'Language', menu: 'Menu', close: 'Close',
   hello: 'Hello', todayIs: 'Today',
@@ -113,7 +113,7 @@ const en: Dict = {
   published: 'Assignment published', submitted: 'Submitted', due: 'Due', noDue: 'No due date', noAssignments: 'You have not created any assignments yet',
   submissions: 'Student work', noSubmissions: 'Nobody has submitted yet', late: 'Late', reviewed: 'Reviewed', returned: 'Returned', waiting: 'Awaiting review',
   teacherComment: 'Teacher comment', markReviewed: 'Accept', markReturned: 'Return for rework', deleteAssignment: 'Delete assignment', confirmDeleteAssignment: 'Delete the assignment together with student work?',
-  noAnswer: 'Answer without text', show: 'Show', hide: 'Hide',
+  noAnswer: 'Marked as done, no text', gradeForWork: 'Grade', pointsForWork: 'Points', none: 'None', gradeHint: 'The grade goes to the grade book', show: 'Show', hide: 'Hide',
   scheduleHint: 'Your weekly lessons from the timetable set by the administration.', noLessons: 'No lessons', noSchedule: 'Your timetable has not been set yet.', room: 'Room', lessonsToday: 'Lessons today',
   days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   regulationsHint: 'School rules and administration requirements for your classes.', fromAdmin: 'From the administration', schoolRules: 'General school rules',

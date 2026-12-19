@@ -13,7 +13,7 @@ export type DashData = {
   classes: { id: string; name: string; gradeLevel: number; studentCount: number; isHomeroom: boolean; homeroomTeacher: string | null }[]
   assignments: { id: string; title: string; dueAt: string | null; className: string; subject: string; submissionCount: number }[]
 }
-export type TabId = 'home' | 'classes' | 'journal' | 'assignments' | 'review' | 'schedule' | 'regulations' | 'feed' | 'settings'
+export type TabId = 'home' | 'homeroom' | 'lessons' | 'classes' | 'journal' | 'assignments' | 'review' | 'schedule' | 'regulations' | 'feed' | 'settings'
 
 export function TeacherOverview({ data, lang, onNav }: { data: DashData; lang: Lang; onNav: (id: TabId) => void }) {
   const t = TEACHER_T[lang]
@@ -92,7 +92,7 @@ export function TeacherOverview({ data, lang, onNav }: { data: DashData; lang: L
                       <div className="truncate font-bold text-bj-ink">{a.title}</div>
                       <div className="text-xs font-semibold text-bj-muted">{a.className} · {a.subject}</div>
                     </div>
-                    <span className="hidden items-center gap-1 text-xs font-semibold text-bj-muted sm:inline-flex"><CalendarDays className="h-3.5 w-3.5" />{a.dueAt ? formatDate(a.dueAt, lang, { day: 'numeric', month: 'short' }) : t.noDue}</span>
+                    <span className="hidden items-center gap-1 text-xs font-semibold text-bj-muted sm:inline-flex"><CalendarDays className="h-3.5 w-3.5" />{a.dueAt ? formatDate(a.dueAt, lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : t.noDue}</span>
                     <Badge tone="good">{t.submitted}: {a.submissionCount}</Badge>
                   </li>
                 ))}

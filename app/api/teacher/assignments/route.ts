@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { pickText } from '@/lib/content'
-import { langParam, requireActiveTeacher } from '@/lib/teacher-access'
+import { MAX_POINTS, awardPoints, currentTerm, langParam, parsePoints, requireActiveTeacher } from '@/lib/teacher-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,7 +63,10 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** PATCH — review a submission: { submissionId, teacherComment, status: 'reviewed' | 'returned' }. */
+/**
+ * PATCH — review a submission: { submissionId, teacherComment, status: 'reviewed' | 'returned', grade?, points? }.
+ * A grade goes to the journal as homework; points add XP. Both only once, when the work is accepted.
+ */
 export async function PATCH(request: NextRequest) {
   try {
     const access = await requireActiveTeacher()
@@ -77,11 +80,37 @@ export async function PATCH(request: NextRequest) {
     const teacherComment = typeof body.teacherComment === 'string' ? body.teacherComment.trim().slice(0, 2000) : ''
     if (!submissionId) return NextResponse.json({ success: false, message: 'Не выбрана работа' }, { status: 400 })
 
-    const updated = await prisma.submission.updateMany({
+    const given = (value: unknown) => value !== undefined && value !== null && value !== ''
+    const grade = given(body.grade) ? Number(body.grade) : null
+    const points = given(body.points) ? parsePoints(body.points) : null
+    if (grade !== null && (!Number.isInteger(grade) || grade < 1 || grade > 5)) return NextResponse.json({ success: false, message: 'Оценка должна быть от 1 до 5' }, { status: 400 })
+    if (given(body.points) && points === null) return NextResponse.json({ success: false, message: `Баллы — от 1 до ${MAX_POINTS}` }, { status: 400 })
+    if ((grade || points) && status !== 'reviewed') return NextResponse.json({ success: false, message: 'Оценка и баллы ставятся только за принятую работу' }, { status: 400 })
+
+    const submission = await prisma.submission.findFirst({
       where: { id: submissionId, assignment: { teacherId: access.employee.id } },
-      data: { status, teacherComment: teacherComment || null, reviewedBy: access.userId, reviewedAt: new Date() },
+      select: { studentId: true, assignment: { select: { title: true, classSubjectId: true, classSubject: { select: { class: { select: { academicYearId: true } } } } } } },
     })
-    if (updated.count !== 1) return NextResponse.json({ success: false, message: 'Работа не найдена' }, { status: 404 })
+    if (!submission) return NextResponse.json({ success: false, message: 'Работа не найдена' }, { status: 404 })
+    const { title, classSubjectId, classSubject } = submission.assignment
+    const academicYearId = classSubject.class.academicYearId
+    const term = grade ? await currentTerm(academicYearId) : null
+    if (grade && !term) return NextResponse.json({ success: false, message: 'Администратор ещё не создал четверть — оценку поставить нельзя' }, { status: 400 })
+
+    const done = await prisma.$transaction(async tx => {
+      const updated = await tx.submission.updateMany({
+        where: { id: submissionId, ...(grade || points ? { status: { not: 'reviewed' } } : {}) },
+        data: { status, teacherComment: teacherComment || null, reviewedBy: access.userId, reviewedAt: new Date() },
+      })
+      if (updated.count !== 1) return false
+      if (grade && term) await tx.grade.create({ data: {
+        studentId: submission.studentId, classSubjectId, academicTermId: term.id, gradeType: 'homework',
+        valueDisplay: String(grade), numericValue: grade, gradedBy: access.userId, comment: title,
+      } })
+      if (points) await awardPoints(tx, { studentId: submission.studentId, academicYearId, authorUserId: access.userId, amount: points, reason: title })
+      return true
+    })
+    if (!done) return NextResponse.json({ success: false, message: 'Эта работа уже принята. Изменить оценку можно в журнале.' }, { status: 409 })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('[teacher/assignments PATCH]', error)

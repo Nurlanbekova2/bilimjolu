@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { ownsEmail } from '@/lib/verified-email'
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 
@@ -15,7 +16,7 @@ export async function getLinkedStudent(userId: string, email?: string | null) {
     select: { id: true, status: true },
   })
 
-  if (!student && email) {
+  if (!student && email && await ownsEmail(userId)) {
     const normalizedEmail = email.trim().toLowerCase()
     const matches = await prisma.student.findMany({
       where: {

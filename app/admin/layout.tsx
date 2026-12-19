@@ -10,7 +10,7 @@ import {
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
   Newspaper, CalendarClock, MessageSquare, PieChart, FileBarChart2,
   ShieldCheck, Settings, ScrollText, LogOut, ChevronDown,
-  ChevronRight, Bell, Menu, X, Search, Library, Trophy,
+  ChevronRight, Bell, Menu, X, Search, Library, Link2, Trophy,
 } from 'lucide-react'
 import { Avatar } from '@/app/components/dashboard/Avatar'
 
@@ -42,6 +42,7 @@ const MENU = [
     items: [
       { icon: Building2,    label: 'Классы',          href: '/admin/classes' },
       { icon: BookMarked,   label: 'Предметы',         href: '/admin/subjects' },
+      { icon: Link2,        label: 'Закрепление учителей', href: '/admin/teaching' },
       { icon: CalendarDays, label: 'Учебные годы',     href: '/admin/academic-years' },
       { icon: Clock,        label: 'Расписание',       href: '/admin/schedule' },
       { icon: ClipboardList,label: 'Посещаемость',     href: '/admin/attendance' },
@@ -206,7 +207,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const TITLES: Record<string, string> = {
     admin: 'Главная', 'student-management': 'Управление учениками', dashboard: 'Главная панель', students: 'Ученики', parents: 'Родители',
     teachers: 'Учителя', employees: 'Сотрудники', classes: 'Классы',
-    subjects: 'Предметы', 'academic-years': 'Учебные годы', schedule: 'Расписание',
+    subjects: 'Предметы', teaching: 'Закрепление учителей', 'academic-years': 'Учебные годы', schedule: 'Расписание',
     attendance: 'Посещаемость', grades: 'Оценки', exams: 'Экзамены',
     assignments: 'Домашние задания', materials: 'Учебные материалы',
     admissions: 'Приём учеников', finance: 'Финансы', payments: 'Платежи',

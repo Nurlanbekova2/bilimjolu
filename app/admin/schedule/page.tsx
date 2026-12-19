@@ -37,7 +37,7 @@ export default function SchedulePage() {
       const cls: ClassItem[] = c.classes ?? []
       setClasses(cls)
       setSubjects((s.subjects ?? []).filter((x: { isActive: boolean }) => x.isActive !== false))
-      setTeachers(t.teachers ?? [])
+      setTeachers((t.teachers ?? []).filter((x: { status: string }) => x.status === 'active'))
       if (cls[0]) setClassId(cur => cur || cls[0].id)
     }).catch(() => setError('Не удалось загрузить справочники'))
   }, [])

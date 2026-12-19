@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { ownsEmail } from '@/lib/verified-email'
 
 /** Link a uniquely matching teacher application to the signed-in account by email. */
 export async function getLinkedTeacher(userId: string, email?: string | null) {
@@ -7,7 +8,7 @@ export async function getLinkedTeacher(userId: string, email?: string | null) {
     select: { id: true, isTeacher: true, status: true },
   })
 
-  if (!employee && email) {
+  if (!employee && email && await ownsEmail(userId)) {
     const normalizedEmail = email.trim().toLowerCase()
     const matches = await prisma.employee.findMany({
       where: {

@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
       if (!student) return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 403 })
 
       const assignmentId = text(input.assignmentId)
-      const answerText = text(input.answerText)
+      const answerText = text(input.answerText).slice(0, 10000)
       if (!assignmentId) return NextResponse.json({ success: false, message: 'Не выбрано домашнее задание' }, { status: 400 })
 
       const assignment = await prisma.assignment.findFirst({
@@ -153,14 +153,16 @@ export async function POST(request: NextRequest) {
             },
           },
         },
-        select: { id: true },
+        select: { id: true, dueAt: true, submissions: { where: { studentId: student.id }, select: { status: true } } },
       })
       if (!assignment) return NextResponse.json({ success: false, message: 'Это задание вам недоступно' }, { status: 403 })
+      if (assignment.submissions[0]?.status === 'reviewed') return NextResponse.json({ success: false, message: 'Учитель уже принял эту работу' }, { status: 409 })
+      const isLate = !!assignment.dueAt && assignment.dueAt < new Date()
 
       await prisma.submission.upsert({
         where: { assignmentId_studentId: { assignmentId, studentId: student.id } },
-        update: { answerText: answerText || null, submittedAt: new Date(), status: 'submitted' },
-        create: { assignmentId, studentId: student.id, answerText: answerText || null, status: 'submitted' },
+        update: { answerText: answerText || null, submittedAt: new Date(), isLate, status: 'submitted' },
+        create: { assignmentId, studentId: student.id, answerText: answerText || null, isLate, status: 'submitted' },
       })
       return NextResponse.json({ success: true })
     }

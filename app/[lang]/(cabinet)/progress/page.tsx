@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { Award, BarChart3, BookOpen, Star, Calendar, ChevronDown, Loader2, TrendingUp, TrendingDown, Minus, Target } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { pickText } from '@/lib/content'
+import PointsHistory from '@/app/components/PointsHistory'
 import { StudentNotice, fetchStudentData, type StudentDataReason } from '../StudentNotice'
 
 interface GradeEntry { id: string; value: string; numeric: number | null; type: string; date: string; comment: string | null }
@@ -235,6 +236,7 @@ export default function ProgressPage() {
                 )
               })}
             </div>
+            <PointsHistory lang={lang} />
           </>
         )}
       </div>

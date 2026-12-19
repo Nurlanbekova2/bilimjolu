@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BookOpen, Search, Star, Users } from 'lucide-react'
+import AwardPoints from './AwardPoints'
 import { Badge, Card, CardTitle, Empty, ErrorBox, PageHeader, Spinner, inputCls } from './ui'
 import { TEACHER_T, type Lang } from './i18n'
 
@@ -78,13 +79,14 @@ export default function MyClassesView({ lang }: { lang: Lang }) {
                 {students.length === 0 ? <Empty icon={Users} text={t.noStudents} /> : (
                   <ol className="divide-y divide-bj-line">
                     {students.map((s, i) => (
-                      <li key={s.id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
+                      <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
                         <span className="w-6 text-right text-xs font-bold text-bj-muted">{i + 1}</span>
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-bj-brass-soft text-xs font-black text-bj-brass">
                           {s.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                         </span>
                         <span className="min-w-0 flex-1 font-semibold text-bj-ink">{s.name}</span>
                         {s.studentCode && <span className="hidden font-mono text-xs text-bj-muted sm:inline">{s.studentCode}</span>}
+                        <AwardPoints studentId={s.id} studentName={s.name} lang={lang} />
                       </li>
                     ))}
                   </ol>

@@ -3,6 +3,7 @@ import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 import { hasStudentRole } from '@/lib/student'
+import { pickCurrentTerm } from '@/lib/teacher-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -96,7 +97,7 @@ export async function GET(request: NextRequest) {
     
     console.log('[student/grades] Terms found:', terms.length)
 
-    const currentTermId = terms[0]?.id ?? null
+    const currentTermId = (pickCurrentTerm(terms) ?? terms[0])?.id ?? null
     console.log('[student/grades] Current term ID:', currentTermId)
 
     // Определяем, какие оценки загружать

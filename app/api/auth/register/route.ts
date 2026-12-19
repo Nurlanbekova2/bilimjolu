@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { isSchoolEmail } from '@/lib/verified-email'
 import bcrypt from 'bcryptjs'
 
 export const dynamic = 'force-dynamic'
@@ -48,6 +49,13 @@ export async function POST(req: NextRequest) {
     if (existingUser) {
       return NextResponse.json(
         { success: false, message: 'Пользователь с таким email уже существует' },
+        { status: 409 }
+      )
+    }
+
+    if (await isSchoolEmail(normalizedEmail)) {
+      return NextResponse.json(
+        { success: false, message: 'Этот адрес указан в школьном профиле. Войдите через Google с этим адресом.' },
         { status: 409 }
       )
     }

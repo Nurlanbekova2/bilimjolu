@@ -21,7 +21,7 @@ import { LogoutButton } from '@/components/LogoutButton'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 
 type Locale = 'ru' | 'kg' | 'en'
-type NavId  = 'home' | 'subjects' | 'progress' | 'schedule' | 'library' |
+type NavId  = 'home' | 'lessons' | 'assignments' | 'subjects' | 'progress' | 'schedule' | 'library' |
               'news' | 'achievements' | 'about' | 'map' | 'profile' | 'settings'
 type Theme  = 'dark' | 'light'
 
@@ -75,7 +75,7 @@ const T = {
     appSub: 'Частная школа',
     student: 'Ученик',
     nav: {
-      news:'Новости', home:'Главная', subjects:'Предметы', progress:'Успеваемость', schedule:'Расписание',
+      lessons:'Уроки и материалы', assignments:'Задания', news:'Новости', home:'Главная', subjects:'Предметы', progress:'Успеваемость', schedule:'Расписание',
       library:'Библиотека', achievements:'Достижения', about:'О школе',
       map:'Карта школы', profile:'Профиль', settings:'Настройки',
     },
@@ -132,7 +132,7 @@ const T = {
     appSub: 'Жеке мектеп',
     student: 'Окуучу',
     nav: {
-      news:'Жаңылыктар', home:'Башкы', subjects:'Сабактар', progress:'Жетишүүлөр', schedule:'График',
+      lessons:'Сабактар жана материалдар', assignments:'Тапшырмалар', news:'Жаңылыктар', home:'Башкы', subjects:'Сабактар', progress:'Жетишүүлөр', schedule:'График',
       library:'Китепкана', achievements:'Жетишкендиктер', about:'Мектеп жөнүндө',
       map:'Мектеп картасы', profile:'Профиль', settings:'Жөндөөлөр',
     },
@@ -189,7 +189,7 @@ const T = {
     appSub: 'Private School',
     student: 'Student',
     nav: {
-      news:'News', home:'Home', subjects:'Subjects', progress:'Progress', schedule:'Schedule',
+      lessons:'Lessons & materials', assignments:'Homework', news:'News', home:'Home', subjects:'Subjects', progress:'Progress', schedule:'Schedule',
       library:'Library', achievements:'Achievements', about:'About',
       map:'School Map', profile:'Profile', settings:'Settings',
     },
@@ -793,7 +793,7 @@ export function useCabinet(): CabinetCtx {
 /** Which sidebar item is active for the current URL */
 function navIdFromPath(pathname: string, lang: string): NavId {
   const rest = pathname.replace(new RegExp(`^/${lang}`), '').split('/')[1] ?? ''
-  const ids: NavId[] = ['subjects', 'progress', 'schedule', 'library', 'news', 'achievements', 'about', 'map', 'profile']
+  const ids: NavId[] = ['lessons', 'assignments', 'subjects', 'progress', 'schedule', 'library', 'news', 'achievements', 'about', 'map', 'profile']
   return (ids as string[]).includes(rest) ? (rest as NavId) : 'home'
 }
 
@@ -958,6 +958,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const NAV: { id: NavId; icon: React.ElementType; label: string }[] = [
     { id:'home',         icon:Home,        label:t.nav.home         },
     { id:'subjects',     icon:BookOpen,    label:t.nav.subjects     },
+    { id:'lessons',      icon:BookMarked,  label:t.nav.lessons      },
+    { id:'assignments',  icon:CheckCircle2,label:t.nav.assignments  },
     { id:'progress',     icon:BarChart3,   label:t.nav.progress     },
     { id:'schedule',     icon:Calendar,    label:t.nav.schedule     },
     { id:'library',      icon:BookMarked,  label:t.nav.library      },

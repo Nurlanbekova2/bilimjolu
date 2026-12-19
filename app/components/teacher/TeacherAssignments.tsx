@@ -73,11 +73,11 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
     } catch (e) { setError(e instanceof Error ? e.message : t.network) }
   }
 
-  async function review(submissionId: string, status: 'reviewed' | 'returned', teacherComment: string) {
+  async function review(submissionId: string, status: 'reviewed' | 'returned', teacherComment: string, grade: string, points: string) {
     setError('')
     const response = await fetch('/api/teacher/assignments', {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ submissionId, status, teacherComment }),
+      body: JSON.stringify({ submissionId, status, teacherComment, ...(status === 'reviewed' ? { grade, points } : {}) }),
     })
     const data = await response.json().catch(() => ({}))
     if (!response.ok || !data.success) { setError(data.message || t.network); return false }
@@ -135,7 +135,7 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-bj-muted">
                       <span>{a.className} · {a.subject}</span>
-                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{a.dueAt ? `${t.due}: ${formatDate(a.dueAt, lang)}` : t.noDue}</span>
+                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{a.dueAt ? `${t.due}: ${formatDate(a.dueAt, lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}` : t.noDue}</span>
                       <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{t.submitted}: {a.submissions.length}{a.classSize ? ` / ${a.classSize}` : ''}</span>
                     </div>
                   </div>
@@ -164,9 +164,11 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
   )
 }
 
-function SubmissionRow({ submission: s, lang, onReview }: { submission: Submission; lang: Lang; onReview: (id: string, status: 'reviewed' | 'returned', comment: string) => Promise<boolean> }) {
+function SubmissionRow({ submission: s, lang, onReview }: { submission: Submission; lang: Lang; onReview: (id: string, status: 'reviewed' | 'returned', comment: string, grade: string, points: string) => Promise<boolean> }) {
   const t = TEACHER_T[lang]
   const [comment, setComment] = useState(s.teacherComment ?? '')
+  const [grade, setGrade] = useState('')
+  const [points, setPoints] = useState('')
   const [saving, setSaving] = useState<'reviewed' | 'returned' | null>(null)
   const statusBadge = s.status === 'reviewed' ? <Badge tone="good">{t.reviewed}</Badge>
     : s.status === 'returned' ? <Badge tone="bad">{t.returned}</Badge>
@@ -174,7 +176,7 @@ function SubmissionRow({ submission: s, lang, onReview }: { submission: Submissi
 
   async function act(status: 'reviewed' | 'returned') {
     setSaving(status)
-    await onReview(s.id, status, comment)
+    if (await onReview(s.id, status, comment, grade, points)) { setGrade(''); setPoints('') }
     setSaving(null)
   }
 
@@ -187,6 +189,23 @@ function SubmissionRow({ submission: s, lang, onReview }: { submission: Submissi
         <span className="ml-auto text-xs font-semibold text-bj-muted">{formatDate(s.submittedAt, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
       </div>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{s.answerText || <span className="italic text-bj-muted">{t.noAnswer}</span>}</p>
+      {/* A grade and points are given once, while the work is being accepted */}
+      {s.status !== 'reviewed' && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div role="group" aria-label={t.gradeForWork} className="flex items-center gap-1" title={t.gradeHint}>
+            <span className="mr-1 text-xs font-bold text-bj-muted">{t.gradeForWork}</span>
+            {['1', '2', '3', '4', '5'].map(v => (
+              <button key={v} type="button" onClick={() => setGrade(g => g === v ? '' : v)} aria-pressed={grade === v}
+                className={`h-9 w-9 rounded-xl border text-sm font-black ${grade === v ? 'bj-active border-transparent bg-bj-navy text-white' : 'border-bj-line bg-bj-surface-2 text-bj-ink'}`}>{v}</button>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 text-xs font-bold text-bj-muted">{t.pointsForWork}
+            <select value={points} onChange={e => setPoints(e.target.value)} className="h-9 rounded-xl border border-bj-line bg-bj-surface-2 px-2 text-sm text-bj-ink">
+              <option value="">{t.none}</option>{[5, 10, 15, 20].map(n => <option key={n} value={n}>+{n}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input value={comment} maxLength={2000} onChange={e => setComment(e.target.value)} placeholder={t.teacherComment} className={inputCls} />
         <div className="flex shrink-0 gap-2">

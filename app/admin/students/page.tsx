@@ -7,6 +7,8 @@ import {
   Filter, UserX, ChevronDown, Edit, Check,
 } from 'lucide-react'
 
+import AddPersonForm from '@/app/components/admin/AddPersonForm'
+
 interface Student {
   id: string
   name: string
@@ -83,7 +85,7 @@ export default function StudentsPage() {
   })
 
   async function deactivate(id: string) {
-    if (!confirm('Деактивировать ученика?')) return
+    if (!confirm('Удалить ученика из школы? Он выйдет из класса и потеряет доступ к кабинету. Его оценки сохранятся.')) return
     await fetch(`/api/admin/students?id=${id}`, { method: 'DELETE' })
     fetchStudents()
   }
@@ -100,7 +102,7 @@ export default function StudentsPage() {
         alert(result.message ?? 'Не удалось одобрить заявку')
         return
       }
-      alert(`Заявка одобрена. Код ученика: ${result.studentCode}`)
+      alert(`Готово. Код ученика: ${result.studentCode}`)
       await fetchStudents()
     } finally {
       setSavingId(null)
@@ -134,6 +136,8 @@ export default function StudentsPage() {
           </button>
         </div>
       </div>
+
+      <div><AddPersonForm kind="student" classes={classes} onAdded={() => void fetchStudents()} /></div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
@@ -232,6 +236,7 @@ export default function StudentsPage() {
                 <div className="text-sm font-bold text-[#17172F] truncate">{s.name}</div>
                 <div className="text-xs text-slate-400 truncate">{s.studentEmail || `Зарег. ${new Date(s.createdAt).toLocaleDateString('ru-RU')}`}</div>
                 {s.status === 'pending' && <span className="mt-1 inline-flex w-fit rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">Ожидает проверки</span>}
+                {s.status === 'inactive' && <span className="mt-1 inline-flex w-fit rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">Удалён</span>}
               </div>
             </div>
             <div className="flex flex-col justify-center gap-0.5 min-w-0">
@@ -268,8 +273,8 @@ export default function StudentsPage() {
               {s.gender === 'male' ? '👦 Мальчик' : s.gender === 'female' ? '👧 Девочка' : '—'}
             </div>
             <div className="flex items-center gap-2">
-              {s.status === 'pending' && <button onClick={() => void approveStudent(s.id)} disabled={savingId === s.id} title="Одобрить заявку и выдать код"
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"><Check className="h-3.5 w-3.5" />Одобрить</button>}
+              {s.status !== 'active' && <button onClick={() => void approveStudent(s.id)} disabled={savingId === s.id} title={s.status === 'inactive' ? 'Вернуть ученика' : 'Одобрить заявку и выдать код'}
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"><Check className="h-3.5 w-3.5" />{s.status === 'inactive' ? 'Вернуть' : 'Одобрить'}</button>}
               <Link
                 href={`/admin/students/${s.id}`}
                 className="p-1.5 rounded-lg text-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
@@ -277,10 +282,10 @@ export default function StudentsPage() {
               >
                 <Edit className="w-4 h-4" />
               </Link>
-              <button onClick={() => deactivate(s.id)} title="Деактивировать"
+              {s.status !== 'inactive' && <button onClick={() => deactivate(s.id)} title="Удалить ученика" aria-label={`Удалить ученика ${s.name}`}
                 className="p-1.5 rounded-lg text-slate-300 hover:text-red-400 hover:bg-red-50 transition-colors">
                 <UserX className="w-4 h-4" />
-              </button>
+              </button>}
             </div>
           </div>
         ))}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { ownsEmail } from '@/lib/verified-email'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,6 +55,8 @@ export async function POST() {
         }
       })
     }
+
+    if (!await ownsEmail(userId)) return NextResponse.json({ success: false, message: 'Войдите через Google с адресом из заявки — тогда профиль привяжется автоматически.' }, { status: 403 })
 
     // Link only an unclaimed school profile registered for this exact account email.
     const matches = await prisma.student.findMany({
