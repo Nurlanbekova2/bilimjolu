@@ -90,7 +90,9 @@ export async function middleware(request: NextRequest) {
   const localizedRoleChoice = /^\/(ru|kg|en)\/register\/?$/.test(pathname)
   if (
     userSession &&
-    (pathname === '/register' || pathname === '/auth/register' || pathname === '/auth/login' || localizedRoleChoice)
+    // /register is also the public landing page, so a signed-in user who opens it
+    // on purpose sees the site (with a "My cabinet" button) instead of a redirect.
+    (pathname === '/auth/register' || pathname === '/auth/login' || localizedRoleChoice)
   ) {
     const requestedCallback = pathname === '/auth/login'
       ? request.nextUrl.searchParams.get('callbackUrl')

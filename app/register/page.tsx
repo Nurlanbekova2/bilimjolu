@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { signIn } from 'next-auth/react'
+import { signIn, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import {
   AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform,
@@ -29,7 +29,7 @@ const SCHOOL = {
 const T = {
   ru: {
     nav: { features: 'Возможности', subjects: 'Предметы', how: 'Как начать', contacts: 'Контакты' },
-    login: 'Войти', start: 'Начать',
+    login: 'Войти', start: 'Начать', cabinet: 'Мой кабинет', signedIn: 'Вы уже вошли в аккаунт.',
     badge: 'Частная школа · Бишкек · 1–11 классы',
     h1a: 'Большие знания.', h1b: 'Уверенный старт.',
     lead: 'Bilimjolu — школа с собственной цифровой платформой: электронный дневник, задания, расписание, тесты по предметам и ИИ-помощник. На русском, кыргызском и английском.',
@@ -72,7 +72,7 @@ const T = {
   },
   kg: {
     nav: { features: 'Мүмкүнчүлүктөр', subjects: 'Предметтер', how: 'Кантип баштоо', contacts: 'Байланыш' },
-    login: 'Кирүү', start: 'Баштоо',
+    login: 'Кирүү', start: 'Баштоо', cabinet: 'Менин кабинетим', signedIn: 'Сиз аккаунтка кирдиңиз.',
     badge: 'Жеке мектеп · Бишкек · 1–11-класстар',
     h1a: 'Терең билим.', h1b: 'Ишенимдүү старт.',
     lead: 'Bilimjolu — өзүнүн санариптик платформасы бар мектеп: электрондук күндөлүк, тапшырмалар, сабак жадыбалы, предметтер боюнча тесттер жана ИИ-жардамчы. Орус, кыргыз жана англис тилдеринде.',
@@ -115,7 +115,7 @@ const T = {
   },
   en: {
     nav: { features: 'Features', subjects: 'Subjects', how: 'How it works', contacts: 'Contacts' },
-    login: 'Sign in', start: 'Get started',
+    login: 'Sign in', start: 'Get started', cabinet: 'My cabinet', signedIn: 'You are already signed in.',
     badge: 'Private school · Bishkek · Grades 1–11',
     h1a: 'Deep knowledge.', h1b: 'A confident start.',
     lead: 'Bilimjolu is a school with its own digital platform: an online gradebook, assignments, timetable, subject quizzes and an AI assistant — in Russian, Kyrgyz and English.',
@@ -400,6 +400,9 @@ function RegisterContent() {
   const [formData, setFormData] = useState({ email: '', password: '', confirmPassword: '', name: '' })
   const panelRef = useRef<HTMLDivElement>(null)
   const t = T[lang]
+  const { status } = useSession()
+  const signedIn = status === 'authenticated'
+  const cabinetHref = `/${lang}/dashboard`
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -513,7 +516,9 @@ function RegisterContent() {
                   className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase transition sm:px-3 ${lang === code ? 'bg-[#D4B78E] text-[#1A2744]' : 'text-white/60 hover:text-white'}`}>{code}</button>
               ))}
             </div>
-            <Link href="/auth/login" className="rounded-full px-2 py-2 text-sm font-bold text-white/80 transition hover:text-white sm:px-4">{t.login}</Link>
+            {signedIn
+              ? <Link href={cabinetHref} className="rounded-full bg-gradient-to-r from-[#D4B78E] to-[#C4A882] px-4 py-2 text-sm font-black text-[#1A2744] transition hover:brightness-105">{t.cabinet}</Link>
+              : <Link href="/auth/login" className="rounded-full px-2 py-2 text-sm font-bold text-white/80 transition hover:text-white sm:px-4">{t.login}</Link>}
             <a href="#start" className="hidden rounded-full bg-white px-4 py-2 text-sm font-black text-[#1A2744] transition hover:bg-[#f4ecdf] sm:block">{t.start}</a>
           </div>
         </nav>
@@ -749,7 +754,9 @@ function RegisterContent() {
                 )}
               </AnimatePresence>
               <p className="mt-6 text-center text-sm text-white/55">
-                {t.already}{' '}<Link href="/auth/login" className="font-black text-[#D4B78E] hover:underline">{t.login}</Link>
+                {signedIn
+                  ? <>{t.signedIn}{' '}<Link href={cabinetHref} className="font-black text-[#D4B78E] hover:underline">{t.cabinet}</Link></>
+                  : <>{t.already}{' '}<Link href="/auth/login" className="font-black text-[#D4B78E] hover:underline">{t.login}</Link></>}
               </p>
             </div>
           </div>
