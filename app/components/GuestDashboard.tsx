@@ -1,17 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   ArrowLeft, ArrowRight, BookOpen, Building2, CalendarDays, Clock, GraduationCap, HeartHandshake, Home,
-  Loader2, LogOut, MapPin, Menu, Moon, Newspaper, School, Sun, UserRound, UsersRound, X,
+  Languages, Loader2, LogOut, MapPin, Menu, Moon, Newspaper, School, Search, Sun, UserRound, UsersRound, X,
 } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import SchoolMap from '@/app/components/SchoolMap'
-import { SubjectCard } from '@/app/components/dashboard/SubjectCard'
-import { getSubjectConfig, guessSubjectCode, SUBJECT_BY_CODE, SUBJECT_ORDER } from '@/lib/subject-config'
+import { AnimatedSubjectCard } from '@/app/components/subjects/AnimatedSubjectCard'
+import { GenericSubjectIllustration, SubjectIllustration } from '@/app/components/subjects/SubjectIllustration'
+import { resolveSubjects } from '@/lib/subject-catalog'
 
 type Locale = 'ru' | 'kg' | 'en'
 type Role = 'student' | 'teacher' | 'guest'
@@ -22,9 +24,9 @@ type Post = { id: string; title: unknown; body: unknown; publishedAt: string | n
 const THEME_KEY = 'bilimjolu-theme'
 
 const copy = {
-  ru: { guest: 'Гость', home: 'Главная', school: 'О школе', subjects: 'Предметы', news: 'Новости', map: 'Карта школы', welcome: 'Большие знания. Уверенный старт.', welcomeSub: 'В Bilimjolu дети раскрывают способности, учатся мыслить самостоятельно и с интересом открывают новое.', heroTag: 'Частная школа · Бишкек', heroNote: 'Образование с вниманием к каждому', gradeRange: '1–11 классы', homeAboutTitle: 'Наша школа', homeAboutText: 'Bilimjolu — школа, где дети получают качественное образование, развивают самостоятельное мышление и знакомятся с национальными ценностями.', homeExploreTitle: 'Узнайте больше о школе', schoolDescription: 'Мы помогаем ученикам раскрывать способности, уверенно осваивать знания и уважать культуру и традиции Кыргызстана.', schoolApproach: 'Обучение с вниманием к каждому ученику', subjectsIntro: 'Выберите направление и познакомьтесь с программами обучения.', newsIntro: 'Актуальные события и новости школы.', mapIntro: 'Мы находимся в Бишкеке. Будем рады видеть вас в Bilimjolu.', director: 'Директор', directorName: 'Касымбекова Гулай Толобаевна', founded: 'Год основания', address: 'ул. Ауэзова, 23, Бишкек', emptyNews: 'Опубликованных новостей пока нет', loadError: 'Не удалось загрузить информацию', logout: 'Выйти', theme: 'Тема', menu: 'Меню', close: 'Закрыть', back: 'Назад к предметам', aboutSubject: 'О предмете', subjectsHint: 'Нажмите на предмет, чтобы открыть информацию о нём', joinTitle: 'Хотите учиться или работать у нас?', joinText: 'Подайте заявку — после одобрения администрацией ваш кабинет откроется автоматически, повторно регистрироваться не нужно.', joinStudent: 'Заявка ученика', joinTeacher: 'Заявка учителя', approach: 'Наш подход', approachItems: ['Опытные педагоги', 'Обучение на кыргызском языке', 'Методика АЭМ', 'Индивидуальный подход'] },
-  kg: { guest: 'Конок', home: 'Башкы', school: 'Мектеп жөнүндө', subjects: 'Предметтер', news: 'Жаңылыктар', map: 'Мектеп картасы', welcome: 'Билимге ишенимдүү кадам.', welcomeSub: 'Bilimjolu балдардын жөндөмүн ачып, өз алдынча ой жүгүртүүгө жана жаңы нерселерди кызыгуу менен үйрөнүүгө жардам берет.', heroTag: 'Жеке мектеп · Бишкек', heroNote: 'Ар бир окуучуга көңүл буруу менен билим берүү', gradeRange: '1–11-класстар', homeAboutTitle: 'Биздин мектеп', homeAboutText: 'Bilimjolu — балдар сапаттуу билим алып, өз алдынча ой жүгүртүүнү жана улуттук баалуулуктарды үйрөнгөн мектеп.', homeExploreTitle: 'Мектеп жөнүндө көбүрөөк билиңиз', schoolDescription: 'Биз окуучуларга жөндөмдөрүн ачууга, билимди ишенимдүү өздөштүрүүгө жана Кыргызстандын маданиятын урматтоого жардам беребиз.', schoolApproach: 'Ар бир окуучуга көңүл буруу менен окутуу', subjectsIntro: 'Багытты тандап, окуу программалары менен таанышыңыз.', newsIntro: 'Мектептин акыркы жаңылыктары жана окуялары.', mapIntro: 'Биз Бишкек шаарында жайгашканбыз. Bilimjolu мектебинде күтөбүз.', director: 'Директор', directorName: 'Касымбекова Гулай', founded: 'Негизделген жылы', address: 'Ауэзов көчөсү, 23, Бишкек', emptyNews: 'Жарыяланган жаңылыктар азырынча жок', loadError: 'Маалыматты жүктөө мүмкүн болгон жок', logout: 'Чыгуу', theme: 'Тема', menu: 'Меню', close: 'Жабуу', back: 'Предметтерге кайтуу', aboutSubject: 'Окуу багыты', subjectsHint: 'Предмет тууралуу маалыматты ачуу үчүн басыңыз', joinTitle: 'Бизде окугуңуз же иштегиңиз келеби?', joinText: 'Арыз тапшырыңыз — администрация жактыргандан кийин кабинетиңиз автоматтык түрдө ачылат, кайра катталуунун кереги жок.', joinStudent: 'Окуучунун арызы', joinTeacher: 'Мугалимдин арызы', approach: 'Биздин мамиле', approachItems: ['Тажрыйбалуу мугалимдер', 'Кыргыз тилинде окутуу', 'АЭМ методикасы', 'Жеке мамиле'] },
-  en: { guest: 'Guest', home: 'Home', school: 'About the school', subjects: 'Subjects', news: 'News', map: 'School map', welcome: 'A bright future starts with learning.', welcomeSub: 'At Bilimjolu, students discover their strengths, think independently, and stay curious about the world.', heroTag: 'Private school · Bishkek', heroNote: 'Learning with care for every student', gradeRange: 'Grades 1–11', homeAboutTitle: 'Our school', homeAboutText: 'Bilimjolu is a school where students receive a strong education, develop independent thinking, and learn about national values.', homeExploreTitle: 'Explore Bilimjolu', schoolDescription: 'We help students develop their strengths, build knowledge with confidence, and value the culture and traditions of Kyrgyzstan.', schoolApproach: 'Learning with attention to every student', subjectsIntro: 'Explore our learning areas and discover the subjects we offer.', newsIntro: 'Updates and stories from the Bilimjolu community.', mapIntro: 'Find us in Bishkek. We look forward to welcoming you to Bilimjolu.', director: 'Director', directorName: 'Gulay Kasymbekova', founded: 'Founded', address: '23 Auezov Street, Bishkek', emptyNews: 'There are no published news yet', loadError: 'Unable to load information', logout: 'Sign out', theme: 'Theme', menu: 'Menu', close: 'Close', back: 'Back to subjects', aboutSubject: 'About this subject', subjectsHint: 'Select a subject to view its information', joinTitle: 'Want to study or work with us?', joinText: 'Send an application — once the administration approves it, your cabinet opens automatically. No need to register again.', joinStudent: 'Student application', joinTeacher: 'Teacher application', approach: 'Our approach', approachItems: ['Experienced teachers', 'Kyrgyz-language education', 'AEM methodology', 'Individual approach'] },
+  ru: { guest: 'Гость', home: 'Главная', school: 'О школе', subjects: 'Предметы', news: 'Новости', map: 'Карта школы', welcome: 'Большие знания. Уверенный старт.', welcomeSub: 'В Bilimjolu дети раскрывают способности, учатся мыслить самостоятельно и с интересом открывают новое.', heroTag: 'Частная школа · Бишкек', heroNote: 'Образование с вниманием к каждому', gradeRange: '1–11 классы', homeAboutTitle: 'Наша школа', homeAboutText: 'Bilimjolu — школа, где дети получают качественное образование, развивают самостоятельное мышление и знакомятся с национальными ценностями.', homeExploreTitle: 'Узнайте больше о школе', schoolDescription: 'Мы помогаем ученикам раскрывать способности, уверенно осваивать знания и уважать культуру и традиции Кыргызстана.', schoolApproach: 'Обучение с вниманием к каждому ученику', subjectsIntro: 'Выберите направление и познакомьтесь с программами обучения.', newsIntro: 'Актуальные события и новости школы.', mapIntro: 'Мы находимся в Бишкеке. Будем рады видеть вас в Bilimjolu.', director: 'Директор', directorName: 'Касымбекова Гулай Толобаевна', founded: 'Год основания', address: 'ул. Ауэзова, 23, Бишкек', emptyNews: 'Опубликованных новостей пока нет', loadError: 'Не удалось загрузить информацию', logout: 'Выйти', theme: 'Тема', menu: 'Меню', close: 'Закрыть', back: 'Назад к предметам', aboutSubject: 'О предмете', subjectsHint: 'Нажмите на предмет, чтобы открыть информацию о нём', joinTitle: 'Хотите учиться или работать у нас?', joinText: 'Подайте заявку — после одобрения администрацией ваш кабинет откроется автоматически, повторно регистрироваться не нужно.', joinStudent: 'Заявка ученика', joinTeacher: 'Заявка учителя', approach: 'Наш подход', searchSubject: 'Поиск предмета', noSubjectsFound: 'Предметы не найдены', language: 'Язык', approachItems: ['Опытные педагоги', 'Обучение на кыргызском языке', 'Методика АЭМ', 'Индивидуальный подход'] },
+  kg: { guest: 'Конок', home: 'Башкы', school: 'Мектеп жөнүндө', subjects: 'Предметтер', news: 'Жаңылыктар', map: 'Мектеп картасы', welcome: 'Билимге ишенимдүү кадам.', welcomeSub: 'Bilimjolu балдардын жөндөмүн ачып, өз алдынча ой жүгүртүүгө жана жаңы нерселерди кызыгуу менен үйрөнүүгө жардам берет.', heroTag: 'Жеке мектеп · Бишкек', heroNote: 'Ар бир окуучуга көңүл буруу менен билим берүү', gradeRange: '1–11-класстар', homeAboutTitle: 'Биздин мектеп', homeAboutText: 'Bilimjolu — балдар сапаттуу билим алып, өз алдынча ой жүгүртүүнү жана улуттук баалуулуктарды үйрөнгөн мектеп.', homeExploreTitle: 'Мектеп жөнүндө көбүрөөк билиңиз', schoolDescription: 'Биз окуучуларга жөндөмдөрүн ачууга, билимди ишенимдүү өздөштүрүүгө жана Кыргызстандын маданиятын урматтоого жардам беребиз.', schoolApproach: 'Ар бир окуучуга көңүл буруу менен окутуу', subjectsIntro: 'Багытты тандап, окуу программалары менен таанышыңыз.', newsIntro: 'Мектептин акыркы жаңылыктары жана окуялары.', mapIntro: 'Биз Бишкек шаарында жайгашканбыз. Bilimjolu мектебинде күтөбүз.', director: 'Директор', directorName: 'Касымбекова Гулай', founded: 'Негизделген жылы', address: 'Ауэзов көчөсү, 23, Бишкек', emptyNews: 'Жарыяланган жаңылыктар азырынча жок', loadError: 'Маалыматты жүктөө мүмкүн болгон жок', logout: 'Чыгуу', theme: 'Тема', menu: 'Меню', close: 'Жабуу', back: 'Предметтерге кайтуу', aboutSubject: 'Окуу багыты', subjectsHint: 'Предмет тууралуу маалыматты ачуу үчүн басыңыз', joinTitle: 'Бизде окугуңуз же иштегиңиз келеби?', joinText: 'Арыз тапшырыңыз — администрация жактыргандан кийин кабинетиңиз автоматтык түрдө ачылат, кайра катталуунун кереги жок.', joinStudent: 'Окуучунун арызы', joinTeacher: 'Мугалимдин арызы', approach: 'Биздин мамиле', searchSubject: 'Предмет издөө', noSubjectsFound: 'Предметтер табылган жок', language: 'Тил', approachItems: ['Тажрыйбалуу мугалимдер', 'Кыргыз тилинде окутуу', 'АЭМ методикасы', 'Жеке мамиле'] },
+  en: { guest: 'Guest', home: 'Home', school: 'About the school', subjects: 'Subjects', news: 'News', map: 'School map', welcome: 'A bright future starts with learning.', welcomeSub: 'At Bilimjolu, students discover their strengths, think independently, and stay curious about the world.', heroTag: 'Private school · Bishkek', heroNote: 'Learning with care for every student', gradeRange: 'Grades 1–11', homeAboutTitle: 'Our school', homeAboutText: 'Bilimjolu is a school where students receive a strong education, develop independent thinking, and learn about national values.', homeExploreTitle: 'Explore Bilimjolu', schoolDescription: 'We help students develop their strengths, build knowledge with confidence, and value the culture and traditions of Kyrgyzstan.', schoolApproach: 'Learning with attention to every student', subjectsIntro: 'Explore our learning areas and discover the subjects we offer.', newsIntro: 'Updates and stories from the Bilimjolu community.', mapIntro: 'Find us in Bishkek. We look forward to welcoming you to Bilimjolu.', director: 'Director', directorName: 'Gulay Kasymbekova', founded: 'Founded', address: '23 Auezov Street, Bishkek', emptyNews: 'There are no published news yet', loadError: 'Unable to load information', logout: 'Sign out', theme: 'Theme', menu: 'Menu', close: 'Close', back: 'Back to subjects', aboutSubject: 'About this subject', subjectsHint: 'Select a subject to view its information', joinTitle: 'Want to study or work with us?', joinText: 'Send an application — once the administration approves it, your cabinet opens automatically. No need to register again.', joinStudent: 'Student application', joinTeacher: 'Teacher application', approach: 'Our approach', searchSubject: 'Search subjects', noSubjectsFound: 'No subjects found', language: 'Language', approachItems: ['Experienced teachers', 'Kyrgyz-language education', 'AEM methodology', 'Individual approach'] },
 }
 
 const pendingCopy: Record<Locale, string> = {
@@ -60,11 +62,12 @@ function SectionTitle({ eyebrow, title, intro, icon: Icon }: { eyebrow?: string;
 
 export default function GuestDashboard({ lang, availableRoles = ['guest'], currentRole = 'guest', pendingStudent = false }: { lang: Locale; availableRoles?: Role[]; currentRole?: Role; pendingStudent?: boolean }) {
   const t = copy[lang] ?? copy.ru
+  const router = useRouter()
   const [active, setActive] = useState<Tab>('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const [dark, setDark] = useState(false)
-  const subjectsGridRef = useRef<HTMLDivElement>(null)
-  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [subjectQuery, setSubjectQuery] = useState('')
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [news, setNews] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
@@ -74,9 +77,24 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
     { id: 'subjects', label: t.subjects, icon: BookOpen }, { id: 'news', label: t.news, icon: Newspaper }, { id: 'map', label: t.map, icon: MapPin },
   ]
 
+  // Every school subject with trilingual names, merged duplicates and its visual style.
+  const catalog = useMemo(() => resolveSubjects(subjects), [subjects])
+  const visibleSubjects = useMemo(() => {
+    const q = subjectQuery.trim().toLowerCase()
+    if (!q) return catalog
+    return catalog.filter(s => [s.names.ru, s.names.kg, s.names.en, s.tagline[lang]].some(v => v.toLowerCase().includes(q)))
+  }, [catalog, subjectQuery, lang])
+  const selected = catalog.find(s => s.key === selectedKey) ?? null
+
+  // Restore the saved theme and the tab from ?tab= (kept when switching language).
   useEffect(() => {
-    const timer = window.setTimeout(() => setDark(window.localStorage.getItem(THEME_KEY) === 'dark'), 0)
+    const timer = window.setTimeout(() => {
+      setDark(window.localStorage.getItem(THEME_KEY) === 'dark')
+      const tab = new URLSearchParams(window.location.search).get('tab') as Tab | null
+      if (tab && ['school', 'subjects', 'news', 'map'].includes(tab)) selectTab(tab)
+    }, 0)
     return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function toggleTheme() {
@@ -87,12 +105,20 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
     })
   }
 
+  function changeLang(next: string) {
+    const params = new URLSearchParams(window.location.search)
+    if (active === 'home') params.delete('tab')
+    else params.set('tab', active)
+    const query = params.toString()
+    router.push(`/${next}/dashboard${query ? `?${query}` : ''}`)
+  }
+
   function selectTab(tab: Tab) {
     setLoadError('')
     setLoading(tab !== active && (tab === 'subjects' || tab === 'news'))
     setActive(tab)
     setMenuOpen(false)
-    if (tab !== 'subjects') setSelectedSubject(null)
+    if (tab !== 'subjects') { setSelectedKey(null); setSubjectQuery('') }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -110,22 +136,6 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
     return () => { cancelled = true }
   }, [active, t.loadError])
 
-  useEffect(() => {
-    if (active !== 'subjects' || selectedSubject) return
-    const cards = subjectsGridRef.current?.querySelectorAll<HTMLElement>('.sc-card')
-    if (!cards) return
-    const timers = Array.from(cards, (card, index) => {
-      card.style.opacity = '0'
-      card.style.transform = 'translateY(32px) scale(0.96)'
-      card.style.transition = 'opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1)'
-      return window.setTimeout(() => {
-        card.style.opacity = '1'
-        card.style.transform = 'translateY(0) scale(1)'
-      }, 60 + index * 65)
-    })
-    return () => timers.forEach(window.clearTimeout)
-  }, [active, selectedSubject, subjects.length])
-
   const loader = <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-bj-brass" /></div>
   const errorBox = <p role="alert" className="rounded-2xl border border-bj-bad/30 bg-bj-bad-soft p-4 font-semibold text-bj-bad">{loadError}</p>
 
@@ -140,7 +150,13 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
         <nav aria-label={t.menu} className="ml-2 hidden items-center gap-1 lg:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${active === id ? 'bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}><Icon className={`h-[17px] w-[17px] ${active === id ? 'text-[#D4B78E]' : ''}`} />{label}</button>)}</nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <RoleSwitcher currentRole={currentRole} availableRoles={availableRoles} lang={lang} />
-          <span className="hidden items-center gap-2 rounded-full border border-bj-line bg-bj-surface-2 px-3 py-2 text-sm font-bold text-bj-ink-2 sm:inline-flex"><UserRound className="h-4 w-4 text-bj-brass" />{t.guest}</span>
+          <span className="hidden items-center gap-2 rounded-full border border-bj-line bg-bj-surface-2 px-3 py-2 text-sm font-bold text-bj-ink-2 xl:inline-flex"><UserRound className="h-4 w-4 text-bj-brass" />{t.guest}</span>
+          <div role="group" aria-label={t.language} className="flex items-center gap-0.5 rounded-xl border border-bj-line bg-bj-surface-2 p-1">
+            <Languages className="mx-1 hidden h-4 w-4 text-bj-brass sm:block" aria-hidden="true" />
+            {(['ru', 'kg', 'en'] as const).map(code => (
+              <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang} className={`rounded-lg px-2 py-1.5 text-xs font-black uppercase transition ${code === lang ? 'bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface hover:text-bj-ink'}`}>{code}</button>
+            ))}
+          </div>
           <button type="button" onClick={toggleTheme} className="rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink" aria-label={t.theme} title={t.theme}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
           <button type="button" onClick={() => void signOut({ callbackUrl: '/register' })} className="inline-flex items-center gap-2 rounded-xl border border-bj-line bg-bj-surface px-3 py-2.5 text-sm font-bold text-bj-ink-2 hover:border-bj-bad/40 hover:text-bj-bad" title={t.logout}><LogOut className="h-4 w-4" /><span className="hidden md:inline">{t.logout}</span></button>
         </div>
@@ -222,46 +238,55 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
       </section>}
 
       {active === 'subjects' && <section className="page-enter">
-        <SectionTitle eyebrow="Bilimjolu" title={t.subjects} intro={t.subjectsIntro} />
-        {loading ? loader : loadError ? errorBox : selectedSubject ? (() => {
-          const name = localized(selectedSubject.name, lang) || getSubjectConfig(selectedSubject.code).names[lang]
-          const config = getSubjectConfig(SUBJECT_BY_CODE[selectedSubject.code] ? selectedSubject.code : guessSubjectCode(name))
-          const Icon = config.icon
-          return <section className="overflow-hidden rounded-3xl border border-bj-line bg-bj-surface">
-            <div className="relative overflow-hidden p-6 text-white sm:p-9" style={{ background: config.cardGradient }}>
+        {loading ? <><SectionTitle eyebrow="Bilimjolu" title={t.subjects} intro={t.subjectsIntro} />{loader}</> : loadError ? <><SectionTitle eyebrow="Bilimjolu" title={t.subjects} intro={t.subjectsIntro} />{errorBox}</> : selected ? (
+          <motion.section key={selected.key} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="overflow-hidden rounded-3xl border border-bj-line bg-bj-surface">
+            <div className="relative overflow-hidden p-6 text-white sm:p-10" style={{ background: selected.cardGradient }}>
               <div aria-hidden="true" className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/10" />
-              <div className="relative">
-                <button type="button" onClick={() => setSelectedSubject(null)} className="mb-7 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4" />{t.back}</button>
-                <div className="flex items-center gap-4"><span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/15"><Icon className="h-8 w-8" /></span><div><p className="text-sm font-semibold text-white/70">Bilimjolu · {t.subjects}</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">{name}</h2></div></div>
-                <p className="mt-5 max-w-2xl text-base leading-7 text-white/85">{localized(selectedSubject.description, lang) || config.tagline[lang]}</p>
+              <div aria-hidden="true" className="pointer-events-none absolute right-10 top-10 h-48 w-48 rounded-full opacity-40 blur-3xl" style={{ background: selected.glow }} />
+              <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
+                <div>
+                  <button type="button" onClick={() => setSelectedKey(null)} className="mb-7 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4" />{t.back}</button>
+                  <p className="text-sm font-semibold text-white/70">Bilimjolu · {t.subjects}</p>
+                  <h2 className="mt-1 text-3xl font-black sm:text-4xl">{selected.names[lang]}</h2>
+                  <p className="mt-4 max-w-2xl text-base leading-7 text-white/85">{selected.tagline[lang]}</p>
+                </div>
+                <div className="mx-auto h-40 w-40 drop-shadow-2xl sm:h-48 sm:w-48">
+                  {selected.illustration ? <SubjectIllustration code={selected.illustration} /> : <GenericSubjectIllustration icon={selected.icon} accent={selected.accent} />}
+                </div>
               </div>
             </div>
-            <div className="flex items-start gap-3 p-6 sm:p-8"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bj-brass-soft text-bj-brass"><BookOpen className="h-5 w-5" /></span><div><h3 className="font-bold text-bj-ink">{t.aboutSubject}</h3><p className="mt-1 text-sm leading-6 text-bj-ink-2">{localized(selectedSubject.description, lang) || config.tagline[lang]}</p></div></div>
-          </section>
-        })() : (() => {
-          const ordered = [...subjects].sort((a, b) => {
-            const aCode = SUBJECT_BY_CODE[a.code] ? a.code : guessSubjectCode(localized(a.name, lang))
-            const bCode = SUBJECT_BY_CODE[b.code] ? b.code : guessSubjectCode(localized(b.name, lang))
-            const aIndex = SUBJECT_ORDER.indexOf(aCode)
-            const bIndex = SUBJECT_ORDER.indexOf(bCode)
-            if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex
-            if (aIndex !== -1) return -1
-            if (bIndex !== -1) return 1
-            return localized(a.name, lang).localeCompare(localized(b.name, lang))
-          })
-          const items = ordered.length ? ordered : SUBJECT_ORDER.map(code => ({ id: code, code, name: getSubjectConfig(code).names[lang], description: '' }))
-          return <>
-            <div className="mb-5 flex items-center justify-between gap-4"><p className="text-sm text-bj-muted">{t.subjectsHint}</p><span className="rounded-full bg-bj-brass-soft px-3 py-1 text-xs font-bold text-bj-brass">{items.length}</span></div>
-            <div ref={subjectsGridRef} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{items.map((item, index) => {
-              const name = localized(item.name, lang)
-              const code = SUBJECT_BY_CODE[item.code] ? item.code : guessSubjectCode(name)
-              const config = getSubjectConfig(code)
-              return <div key={item.id} className="subjects-card-wrapper h-full" style={{ animationDelay: `${index * 55}ms` }}>
-                <SubjectCard config={config} href="#subject" locale={lang} animationDelay={index * 55} onOpen={() => setSelectedSubject(item)} />
+            <div className="flex items-start gap-3 p-6 sm:p-8"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bj-brass-soft text-bj-brass"><selected.icon className="h-5 w-5" /></span><div><h3 className="font-bold text-bj-ink">{t.aboutSubject}</h3><p className="mt-1 text-sm leading-6 text-bj-ink-2">{localized(selected.source.description, lang) || selected.tagline[lang]}</p></div></div>
+          </motion.section>
+        ) : (
+          <div className="relative isolate overflow-hidden rounded-[2rem] bg-[#141d33] px-5 py-7 sm:px-8 sm:py-9">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+              {Array.from({ length: 46 }).map((_, i) => (
+                <span key={i} className="subjects-star absolute rounded-full bg-white" style={{ width: i % 7 === 0 ? 3 : i % 4 === 0 ? 2 : 1, height: i % 7 === 0 ? 3 : i % 4 === 0 ? 2 : 1, top: `${(i * 17 + 11) % 100}%`, left: `${(i * 23 + 7) % 100}%`, opacity: 0.08 + (i % 6) * 0.07, animationDelay: `${i * 0.14}s` }} />
+              ))}
+              <div className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[#5b7bc4]/25 blur-3xl" />
+              <div className="absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#C4A882]/20 blur-3xl" />
+            </div>
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4B78E]">Bilimjolu</p>
+                <h1 className="mt-1.5 text-3xl font-black tracking-tight text-white sm:text-4xl">{t.subjects}</h1>
+                <p className="mt-2 max-w-xl text-white/60">{t.subjectsIntro}</p>
               </div>
-            })}</div>
-          </>
-        })()}
+              <div className="flex items-center gap-3">
+                <label className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+                  <input value={subjectQuery} onChange={e => setSubjectQuery(e.target.value)} placeholder={t.searchSubject} className="w-48 rounded-full border border-white/15 bg-white/[0.08] py-2.5 pl-9 pr-4 text-sm text-white outline-none backdrop-blur transition-all placeholder:text-white/40 focus:w-60 focus:border-[#C4A882]/60 sm:w-56" />
+                </label>
+                <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-[#E8D9C1]">{visibleSubjects.length}</span>
+              </div>
+            </div>
+            {visibleSubjects.length === 0 ? <p className="py-16 text-center font-semibold text-white/50">{t.noSubjectsFound}</p> : (
+              <div key={`${lang}-${subjectQuery}`} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {visibleSubjects.map((subject, index) => <AnimatedSubjectCard key={subject.key} subject={subject} lang={lang} index={index} onOpen={() => setSelectedKey(subject.key)} />)}
+              </div>
+            )}
+          </div>
+        )}
       </section>}
 
       {active === 'news' && <section>
