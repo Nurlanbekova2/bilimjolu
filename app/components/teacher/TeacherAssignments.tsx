@@ -1,62 +1,199 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ClipboardList, Loader2, Plus, RefreshCw } from 'lucide-react'
+import { CalendarDays, ChevronDown, ClipboardList, Plus, Trash2, Users } from 'lucide-react'
+import { Badge, Button, Card, CardTitle, Empty, ErrorBox, Field, PageHeader, Spinner, SuccessBox, inputCls } from './ui'
+import { TEACHER_T, formatDate, type Lang } from './i18n'
 
 type Subject = { id: string; className: string; subjectName: string }
-type Assignment = { id: string; title: string; dueAt: string | null; className: string; subject: string; submissionCount: number }
+type Submission = { id: string; studentName: string; answerText: string | null; submittedAt: string; isLate: boolean; status: string; teacherComment: string | null; reviewedAt: string | null }
+type Assignment = { id: string; title: string; description: string | null; dueAt: string | null; createdAt: string; className: string; subject: string; classSize: number; submissions: Submission[] }
 
-export default function TeacherAssignments() {
+export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; focusReview?: boolean }) {
+  const t = TEACHER_T[lang]
   const [subjects, setSubjects] = useState<Subject[]>([])
-  const [assignments, setAssignments] = useState<Assignment[]>([])
-  const [classSubjectId, setClassSubjectId] = useState('')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [assignments, setAssignments] = useState<Assignment[] | null>(null)
+  const [form, setForm] = useState({ classSubjectId: '', title: '', description: '', dueDate: '' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [open, setOpen] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [classResponse, assignmentResponse] = await Promise.all([fetch('/api/teacher/grades', { cache: 'no-store' }), fetch('/api/teacher/dashboard', { cache: 'no-store' })])
-      const [classData, assignmentData] = await Promise.all([classResponse.json(), assignmentResponse.json()])
-      if (!classResponse.ok || !classData.success) throw new Error(classData.message || 'Не удалось загрузить предметы')
-      if (!assignmentResponse.ok || !assignmentData.success) throw new Error(assignmentData.message || 'Не удалось загрузить задания')
-      setSubjects(classData.classSubjects)
-      setClassSubjectId(current => classData.classSubjects.some((item: Subject) => item.id === current) ? current : classData.classSubjects[0]?.id ?? '')
-      setAssignments(assignmentData.assignments ?? [])
-    } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось загрузить задания') }
-    finally { setLoading(false) }
-  }, [])
+      const [subjectRes, listRes] = await Promise.all([
+        fetch(`/api/teacher/grades?lang=${lang}`, { cache: 'no-store' }),
+        fetch(`/api/teacher/assignments?lang=${lang}`, { cache: 'no-store' }),
+      ])
+      const [subjectData, listData] = await Promise.all([subjectRes.json(), listRes.json()])
+      if (!subjectRes.ok || !subjectData.success) throw new Error(subjectData.message || t.loadFailed)
+      if (!listRes.ok || !listData.success) throw new Error(listData.message || t.loadFailed)
+      setSubjects(subjectData.classSubjects)
+      setForm(f => ({ ...f, classSubjectId: subjectData.classSubjects.some((s: Subject) => s.id === f.classSubjectId) ? f.classSubjectId : subjectData.classSubjects[0]?.id ?? '' }))
+      const list = listData.assignments as Assignment[]
+      setAssignments(list)
+      if (focusReview) {
+        const firstWaiting = list.find(a => a.submissions.some(s => s.status === 'submitted'))
+        if (firstWaiting) setOpen(current => current ?? firstWaiting.id)
+      }
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t.loadFailed)
+      setAssignments(current => current ?? [])
+    }
+  }, [lang, t.loadFailed, focusReview])
 
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   async function create(event: React.FormEvent) {
-    event.preventDefault(); setSaving(true); setError(''); setSaved(false)
+    event.preventDefault()
+    setSaving(true); setError(''); setNotice('')
     try {
-      const response = await fetch('/api/dashboard/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'createAssignment', classSubjectId, title, description, dueDate }) })
+      const response = await fetch('/api/dashboard/workspace', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'createAssignment', ...form }),
+      })
       const data = await response.json()
-      if (!response.ok || !data.success) throw new Error(data.message || 'Не удалось создать задание')
-      setTitle(''); setDescription(''); setSaved(true); await load()
-    } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось создать задание') }
+      if (!response.ok || !data.success) throw new Error(data.message || t.loadFailed)
+      setForm(f => ({ ...f, title: '', description: '', dueDate: '' }))
+      setNotice(t.published)
+      await load()
+    } catch (e) { setError(e instanceof Error ? e.message : t.network) }
     finally { setSaving(false) }
   }
 
-  return <div className="space-y-6">
-    <div className="flex items-center gap-3"><ClipboardList className="h-8 w-8 text-slate-700" /><div><h1 className="text-2xl font-black">Домашние задания</h1><p className="text-sm text-slate-500">Публикуйте задания только для своих классов и предметов</p></div></div>
-    {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><span>{error}</span><button type="button" onClick={() => { setLoading(true); void load() }} className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 font-bold text-slate-800 shadow-sm"><RefreshCw className="h-4 w-4"/>Повторить</button></div>}
-    {saved && <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">Задание опубликовано</p>}
-    {loading ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div> : <>
-      <form onSubmit={create} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2">
-        <label className="space-y-1 text-sm font-semibold">Класс и предмет<select required value={classSubjectId} onChange={e => setClassSubjectId(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3"><option value="">Выберите предмет</option>{subjects.map(item => <option key={item.id} value={item.id}>{item.className} — {item.subjectName}</option>)}</select></label>
-        <label className="space-y-1 text-sm font-semibold">Название<input required maxLength={255} value={title} onChange={e => setTitle(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" /></label>
-        <label className="space-y-1 text-sm font-semibold">Описание<textarea maxLength={5000} value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" /></label>
-        <label className="space-y-1 text-sm font-semibold">Срок сдачи<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" /></label>
-        <button disabled={saving || !classSubjectId} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 p-3 font-bold text-white disabled:opacity-50 md:col-span-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Опубликовать задание</button>
-      </form>
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><h2 className="border-b border-slate-200 p-4 font-bold">Ваши опубликованные задания</h2>{assignments.length ? <div className="divide-y divide-slate-100">{assignments.map(item => <article key={item.id} className="p-4"><div className="font-bold">{item.title}</div><div className="mt-1 text-sm text-slate-500">{item.className} · {item.subject} · работ сдано: {item.submissionCount}{item.dueAt ? ` · срок ${new Date(item.dueAt).toLocaleDateString('ru-RU')}` : ''}</div></article>)}</div> : <p className="p-5 text-sm text-slate-500">Заданий пока нет</p>}</section>
-    </>}
-  </div>
+  async function removeAssignment(id: string) {
+    if (!window.confirm(t.confirmDeleteAssignment)) return
+    setError('')
+    try {
+      const response = await fetch(`/api/teacher/assignments?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || t.loadFailed)
+      setAssignments(list => list?.filter(a => a.id !== id) ?? null)
+    } catch (e) { setError(e instanceof Error ? e.message : t.network) }
+  }
+
+  async function review(submissionId: string, status: 'reviewed' | 'returned', teacherComment: string) {
+    setError('')
+    const response = await fetch('/api/teacher/assignments', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ submissionId, status, teacherComment }),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !data.success) { setError(data.message || t.network); return false }
+    setAssignments(list => list?.map(a => ({
+      ...a,
+      submissions: a.submissions.map(s => s.id === submissionId ? { ...s, status, teacherComment: teacherComment || null, reviewedAt: new Date().toISOString() } : s),
+    })) ?? null)
+    return true
+  }
+
+  if (assignments === null) return <Spinner label={t.loading} />
+
+  return (
+    <div>
+      <PageHeader icon={ClipboardList} title={t.assignments} />
+      {error && <ErrorBox message={error} onRetry={() => void load()} retryLabel={t.retry} />}
+      {notice && <SuccessBox message={notice} />}
+
+      <div className="grid gap-5 xl:grid-cols-[380px_1fr]">
+        <Card className="h-fit xl:sticky xl:top-24">
+          <CardTitle>{t.newAssignment}</CardTitle>
+          {subjects.length === 0 ? <Empty icon={ClipboardList} text={t.noClassesYet} /> : (
+            <form onSubmit={create} className="space-y-4 p-5">
+              <Field label={t.classAndSubject}>
+                <select required value={form.classSubjectId} onChange={e => setForm(f => ({ ...f, classSubjectId: e.target.value }))} className={inputCls}>
+                  {subjects.map(s => <option key={s.id} value={s.id}>{s.className} — {s.subjectName}</option>)}
+                </select>
+              </Field>
+              <Field label={t.title}>
+                <input required maxLength={255} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputCls} />
+              </Field>
+              <Field label={t.description}>
+                <textarea rows={4} maxLength={5000} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={inputCls} />
+              </Field>
+              <Field label={t.dueDate}>
+                <input type="date" value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} className={inputCls} />
+              </Field>
+              <Button type="submit" icon={Plus} loading={saving} disabled={!form.classSubjectId || !form.title.trim()} className="w-full">{t.publish}</Button>
+            </form>
+          )}
+        </Card>
+
+        <div className="space-y-3">
+          {assignments.length === 0 && <Card><Empty icon={ClipboardList} text={t.noAssignments} /></Card>}
+          {assignments.map(a => {
+            const waiting = a.submissions.filter(s => s.status === 'submitted').length
+            const isOpen = open === a.id
+            return (
+              <Card key={a.id} as="article" className="overflow-hidden">
+                <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} aria-expanded={isOpen} className="flex w-full items-start gap-4 px-5 py-4 text-left transition hover:bg-bj-surface-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-black text-bj-ink">{a.title}</h3>
+                      {waiting > 0 && <Badge tone="warn">{t.waiting}: {waiting}</Badge>}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-bj-muted">
+                      <span>{a.className} · {a.subject}</span>
+                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{a.dueAt ? `${t.due}: ${formatDate(a.dueAt, lang)}` : t.noDue}</span>
+                      <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{t.submitted}: {a.submissions.length}{a.classSize ? ` / ${a.classSize}` : ''}</span>
+                    </div>
+                  </div>
+                  <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-bj-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-bj-line bg-bj-surface-2/60 px-5 py-4">
+                    {a.description && <p className="mb-4 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{a.description}</p>}
+                    <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-bj-muted">{t.submissions}</h4>
+                    {a.submissions.length === 0 ? <p className="py-3 text-sm text-bj-muted">{t.noSubmissions}</p> : (
+                      <div className="space-y-2">
+                        {a.submissions.map(s => <SubmissionRow key={s.id} submission={s} lang={lang} onReview={review} />)}
+                      </div>
+                    )}
+                    <div className="mt-4 flex justify-end">
+                      <Button tone="danger" icon={Trash2} onClick={() => void removeAssignment(a.id)}>{t.deleteAssignment}</Button>
+                    </div>
+                  </div>
+                )}
+              </Card>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SubmissionRow({ submission: s, lang, onReview }: { submission: Submission; lang: Lang; onReview: (id: string, status: 'reviewed' | 'returned', comment: string) => Promise<boolean> }) {
+  const t = TEACHER_T[lang]
+  const [comment, setComment] = useState(s.teacherComment ?? '')
+  const [saving, setSaving] = useState<'reviewed' | 'returned' | null>(null)
+  const statusBadge = s.status === 'reviewed' ? <Badge tone="good">{t.reviewed}</Badge>
+    : s.status === 'returned' ? <Badge tone="bad">{t.returned}</Badge>
+    : <Badge tone="warn">{t.waiting}</Badge>
+
+  async function act(status: 'reviewed' | 'returned') {
+    setSaving(status)
+    await onReview(s.id, status, comment)
+    setSaving(null)
+  }
+
+  return (
+    <div className="rounded-xl border border-bj-line bg-bj-surface p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-bold text-bj-ink">{s.studentName}</span>
+        {statusBadge}
+        {s.isLate && <Badge tone="bad">{t.late}</Badge>}
+        <span className="ml-auto text-xs font-semibold text-bj-muted">{formatDate(s.submittedAt, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+      </div>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{s.answerText || <span className="italic text-bj-muted">{t.noAnswer}</span>}</p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input value={comment} maxLength={2000} onChange={e => setComment(e.target.value)} placeholder={t.teacherComment} className={inputCls} />
+        <div className="flex shrink-0 gap-2">
+          <Button tone="primary" loading={saving === 'reviewed'} disabled={saving !== null} onClick={() => void act('reviewed')}>{t.markReviewed}</Button>
+          <Button tone="secondary" loading={saving === 'returned'} disabled={saving !== null} onClick={() => void act('returned')}>{t.markReturned}</Button>
+        </div>
+      </div>
+    </div>
+  )
 }

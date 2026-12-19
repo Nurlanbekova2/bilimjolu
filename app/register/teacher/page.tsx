@@ -84,6 +84,14 @@ export default function TeacherRegisterPage() {
         setSuccess(true)
         setAlreadyRegistered(Boolean(data.alreadyRegistered))
         setRegisteredEmail(emailValue)
+        // Not signed in yet: sign in with the application's Google account now so
+        // the session is remembered and later visits skip registration.
+        if (!session?.user) {
+          await signIn('google', { callbackUrl: '/ru/dashboard/teacher' }, {
+            prompt: 'select_account',
+            login_hint: emailValue,
+          }).catch(() => setError('Заявка отправлена, но не удалось открыть вход Google. Нажмите «Войти через Google».'))
+        }
       } else {
         setError(data.message || 'Ошибка при регистрации')
       }

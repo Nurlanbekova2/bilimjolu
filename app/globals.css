@@ -1885,37 +1885,75 @@ select::-ms-expand {
   }
 }
 
-/* Teacher dashboard theme. Scoped so the saved preference does not affect other roles. */
-.teacher-dashboard-dark {
-  color: #e2e8f0;
-  background: linear-gradient(135deg, #0b1220 0%, #111827 55%, #172554 100%) !important;
+/* ── Bilimjolu cabinet theme (teacher + guest) ──────────────────────────────
+   Colours are CSS variables so the saved dark theme switches every surface
+   at once. Utilities: bg-bj-surface, text-bj-ink, border-bj-line, …        */
+.bj-theme {
+  --bj-bg: #F6F3EE;
+  --bj-surface: #FFFFFF;
+  --bj-surface-2: #FAF8F5;
+  --bj-line: #E7DFD2;
+  --bj-ink: #1A2744;
+  --bj-ink-2: #4B5163;
+  --bj-muted: #8A8478;
+  --bj-navy: #1A2744;
+  --bj-navy-2: #243358;
+  --bj-brass: #8B6F47;
+  --bj-brass-soft: #F4ECDF;
+  --bj-good: #2F7D5B;
+  --bj-good-soft: #E6F2EC;
+  --bj-warn: #A6671B;
+  --bj-warn-soft: #FBF0DF;
+  --bj-bad: #B3412E;
+  --bj-bad-soft: #FBE9E5;
+  --bj-info: #2E5AAC;
+  --bj-info-soft: #E8EEF9;
+  color-scheme: light;
+  background: var(--bj-bg);
+  color: var(--bj-ink);
 }
-.teacher-dashboard-dark .bg-white,
-.teacher-dashboard-dark .teacher-dashboard-control {
-  background-color: #172033 !important;
+.bj-theme.bj-dark {
+  --bj-bg: #0E1422;
+  --bj-surface: #151D30;
+  --bj-surface-2: #1A2339;
+  --bj-line: #2A3551;
+  --bj-ink: #EEF1F7;
+  --bj-ink-2: #C2C8D5;
+  --bj-muted: #8D95A8;
+  --bj-navy: #0A0F1C;
+  --bj-navy-2: #141C2F;
+  --bj-brass: #D4B78E;
+  --bj-brass-soft: #2C2619;
+  --bj-good: #6CC49C;
+  --bj-good-soft: #15302A;
+  --bj-warn: #E6B06A;
+  --bj-warn-soft: #33281A;
+  --bj-bad: #F08A78;
+  --bj-bad-soft: #3A1E1C;
+  --bj-info: #8EB0F0;
+  --bj-info-soft: #1B2744;
+  color-scheme: dark;
 }
-.teacher-dashboard-dark .teacher-dashboard-header,
-.teacher-dashboard-dark aside {
-  background-color: #111827 !important;
-  border-color: #263247 !important;
-}
-.teacher-dashboard-dark [class*="border-[#EEF0F8]"] {
-  border-color: #263247 !important;
-}
-.teacher-dashboard-dark [class*="text-[#17172F]"] {
-  color: #f1f5f9 !important;
-}
-.teacher-dashboard-dark .text-slate-600,
-.teacher-dashboard-dark .text-slate-500,
-.teacher-dashboard-dark .text-slate-400 {
-  color: #a8b4c8 !important;
-}
-.teacher-dashboard-dark .hover\:bg-slate-50:hover,
-.teacher-dashboard-dark .hover\:bg-slate-100:hover {
-  background-color: #263247 !important;
-}
-.teacher-dashboard-dark select,
-.teacher-dashboard-dark option {
-  color: #e2e8f0;
-  background-color: #172033;
+.bj-theme select option { background: var(--bj-surface); color: var(--bj-ink); }
+
+@theme inline {
+  --color-bj-bg: var(--bj-bg);
+  --color-bj-surface: var(--bj-surface);
+  --color-bj-surface-2: var(--bj-surface-2);
+  --color-bj-line: var(--bj-line);
+  --color-bj-ink: var(--bj-ink);
+  --color-bj-ink-2: var(--bj-ink-2);
+  --color-bj-muted: var(--bj-muted);
+  --color-bj-navy: var(--bj-navy);
+  --color-bj-navy-2: var(--bj-navy-2);
+  --color-bj-brass: var(--bj-brass);
+  --color-bj-brass-soft: var(--bj-brass-soft);
+  --color-bj-good: var(--bj-good);
+  --color-bj-good-soft: var(--bj-good-soft);
+  --color-bj-warn: var(--bj-warn);
+  --color-bj-warn-soft: var(--bj-warn-soft);
+  --color-bj-bad: var(--bj-bad);
+  --color-bj-bad-soft: var(--bj-bad-soft);
+  --color-bj-info: var(--bj-info);
+  --color-bj-info-soft: var(--bj-info-soft);
 }

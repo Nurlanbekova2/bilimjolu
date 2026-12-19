@@ -1,179 +1,118 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { pickText } from '@/lib/content'
 import { getLinkedTeacher } from '@/lib/teacher-profile'
+import { langParam, teacherClassIds } from '@/lib/teacher-access'
+
+export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/teacher/dashboard
- * Returns aggregated stats + recent data for the teacher dashboard.
- * Requires teacher role and approved status.
+ * Teacher-specific stats + school announcements, news and events.
+ * Pending (not yet approved) teachers get `error: 'pending_approval'`.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    // Check authentication
     const session = await auth()
-    
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ success: false, message: 'Требуется вход' }, { status: 401 })
     }
-
+    const lang = langParam(request.url)
     const employee = await getLinkedTeacher(session.user.id, session.user.email)
-
-    // Check if user has teacher role after repairing the approved profile link.
-    const userRoles = await prisma.userRole.findMany({
-      where: { userId: session.user.id },
-      include: { role: true }
-    })
-
-    // Check if teacher profile exists and is approved
-    if (!employee || !employee.isTeacher) {
-      return NextResponse.json(
-        { success: false, error: 'Teacher profile not found.' },
-        { status: 404 }
-      )
+    if (!employee?.isTeacher) {
+      return NextResponse.json({ success: false, message: 'Профиль учителя не найден' }, { status: 404 })
     }
-
-    // Check approval status
-    const isApproved = employee.status === 'active'
-    
-    if (!isApproved) {
+    if (employee.status !== 'active') {
       return NextResponse.json({
         success: false,
         error: 'pending_approval',
         message: 'Ваш профиль учителя ожидает одобрения администратора.',
-        teacher: {
-          name: 'Профиль учителя',
-          status: employee.status
-        }
       }, { status: 403 })
     }
+    const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
+    if (!role) return NextResponse.json({ success: false, message: 'Нет роли учителя' }, { status: 403 })
 
-    const isTeacher = userRoles.some(ur => ur.role.code === 'teacher')
-    if (!isTeacher) {
-      return NextResponse.json(
-        { success: false, error: 'Access denied. Teacher role required.' },
-        { status: 403 }
-      )
-    }
-    // ── Counts ────────────────────────────────────────────────
+    const classIds = await teacherClassIds(employee.id)
+    const weekAgo = new Date(Date.now() - 7 * 86_400_000)
+    const postSelect = { id: true, title: true, body: true, isFeatured: true, publishedAt: true } as const
+    const published = { not: null, lte: new Date() }
+
     const [
-      teacherCount,
-      studentCount,
-      classCount,
-      assignmentCount,
-      announcementPosts,
-      newsPosts,
-      eventPosts,
-      recentClasses,
-      recentAssignments,
+      profile, studentRows, assignmentCount, gradesThisWeek, toReview,
+      announcements, news, events, classes, recentAssignments,
     ] = await Promise.all([
-      prisma.employee.count({ where: { isTeacher: true, status: 'active' } }),
-      prisma.student.count({ where: { status: 'active' } }),
-      prisma.classSubject.findMany({ where: { teacherId: employee.id }, distinct: ['classId'], select: { classId: true } }),
+      prisma.employee.findUnique({ where: { id: employee.id }, select: { firstName: true, lastName: true, middleName: true, positionTitle: true } }),
+      prisma.classEnrollment.findMany({ where: { classId: { in: classIds }, status: 'active' }, distinct: ['studentId'], select: { studentId: true } }),
       prisma.assignment.count({ where: { teacherId: employee.id, isPublished: true } }),
-      // announcements
-      prisma.cmsPost.findMany({
-        where: { postType: 'announcement', publishedAt: { not: null } },
-        orderBy: [{ isFeatured: 'desc' }, { publishedAt: 'desc' }],
-        take: 4,
-        select: { id: true, title: true, body: true, isFeatured: true, publishedAt: true },
-      }),
-      // news
-      prisma.cmsPost.findMany({
-        where: { postType: 'news', publishedAt: { not: null } },
-        orderBy: [{ isFeatured: 'desc' }, { publishedAt: 'desc' }],
-        take: 3,
-        select: { id: true, title: true, body: true, isFeatured: true, publishedAt: true },
-      }),
-      // events
-      prisma.cmsPost.findMany({
-        where: { postType: 'event', publishedAt: { not: null } },
-        orderBy: [{ publishedAt: 'desc' }],
-        take: 3,
-        select: { id: true, title: true, body: true, isFeatured: true, publishedAt: true },
-      }),
-      // recent classes
+      prisma.grade.count({ where: { classSubject: { teacherId: employee.id }, gradedAt: { gte: weekAgo } } }),
+      prisma.submission.count({ where: { assignment: { teacherId: employee.id }, status: 'submitted' } }),
+      prisma.cmsPost.findMany({ where: { postType: 'announcement', publishedAt: published }, orderBy: [{ isFeatured: 'desc' }, { publishedAt: 'desc' }], take: 20, select: postSelect }),
+      prisma.cmsPost.findMany({ where: { postType: 'news', publishedAt: published }, orderBy: [{ isFeatured: 'desc' }, { publishedAt: 'desc' }], take: 20, select: postSelect }),
+      prisma.cmsPost.findMany({ where: { postType: 'event', publishedAt: published }, orderBy: [{ publishedAt: 'desc' }], take: 20, select: postSelect }),
       prisma.class.findMany({
-        where: { OR: [{ homeroomTeacherId: employee.id }, { classSubjects: { some: { teacherId: employee.id } } }] },
+        where: { id: { in: classIds } },
         orderBy: [{ gradeLevel: 'asc' }, { name: 'asc' }],
-        take: 6,
         include: {
           homeroomTeacher: { select: { firstName: true, lastName: true } },
-          _count: { select: { classEnrollments: true } },
+          _count: { select: { classEnrollments: { where: { status: 'active' } } } },
         },
       }),
-      // recent published assignments
       prisma.assignment.findMany({
         where: { teacherId: employee.id, isPublished: true },
-        orderBy: { dueAt: 'desc' },
+        orderBy: { createdAt: 'desc' },
         take: 5,
         include: {
-          classSubject: {
-            include: {
-              subject: { select: { name: true } },
-              class:   { select: { name: true } },
-            },
-          },
-          teacher: { select: { firstName: true, lastName: true } },
-          _count:  { select: { submissions: true } },
+          classSubject: { include: { subject: { select: { name: true } }, class: { select: { name: true } } } },
+          _count: { select: { submissions: true } },
         },
       }),
     ])
 
-    const localTitle = (v: unknown): string => {
-      if (!v) return ''
-      if (typeof v === 'string') return v
-      return (v as Record<string, string>).ru ?? ''
-    }
+    const mapPost = (p: { id: string; title: unknown; body: unknown; isFeatured: boolean; publishedAt: Date | null }) => ({
+      id: p.id,
+      title: pickText(p.title, lang),
+      body: pickText(p.body, lang),
+      isFeatured: p.isFeatured,
+      publishedAt: p.publishedAt?.toISOString() ?? null,
+    })
 
     return NextResponse.json({
       success: true,
-      stats: { teacherCount, studentCount, classCount: classCount.length, assignmentCount },
-      announcements: announcementPosts.map(p => ({
-        id: p.id,
-        title: localTitle(p.title),
-        body: localTitle(p.body),
-        isFeatured: p.isFeatured,
-        publishedAt: p.publishedAt,
-      })),
-      news: newsPosts.map(p => ({
-        id: p.id,
-        title: localTitle(p.title),
-        body: localTitle(p.body),
-        isFeatured: p.isFeatured,
-        publishedAt: p.publishedAt,
-      })),
-      events: eventPosts.map(p => ({
-        id: p.id,
-        title: localTitle(p.title),
-        body: localTitle(p.body),
-        publishedAt: p.publishedAt,
-      })),
-      classes: recentClasses.map(c => ({
+      teacher: {
+        name: profile ? [profile.lastName, profile.firstName, profile.middleName].filter(Boolean).join(' ') : '',
+        firstName: profile?.firstName ?? '',
+        position: profile?.positionTitle ?? '',
+      },
+      stats: {
+        studentCount: studentRows.length,
+        classCount: classIds.length,
+        assignmentCount,
+        gradesThisWeek,
+        toReview,
+      },
+      announcements: announcements.map(mapPost),
+      news: news.map(mapPost),
+      events: events.map(mapPost),
+      classes: classes.map(c => ({
         id: c.id,
         name: c.name,
         gradeLevel: c.gradeLevel,
         studentCount: c._count.classEnrollments,
-        homeroomTeacher: c.homeroomTeacher
-          ? `${c.homeroomTeacher.lastName} ${c.homeroomTeacher.firstName}`
-          : null,
+        isHomeroom: c.homeroomTeacherId === employee.id,
+        homeroomTeacher: c.homeroomTeacher ? `${c.homeroomTeacher.lastName} ${c.homeroomTeacher.firstName}` : null,
       })),
       assignments: recentAssignments.map(a => ({
         id: a.id,
         title: a.title,
-        dueAt: a.dueAt,
+        dueAt: a.dueAt?.toISOString() ?? null,
         className: a.classSubject.class.name,
-        subject: localTitle(a.classSubject.subject.name),
-        teacher: `${a.teacher.lastName} ${a.teacher.firstName}`,
+        subject: pickText(a.classSubject.subject.name, lang),
         submissionCount: a._count.submissions,
-        maxScore: a.maxScore ? Number(a.maxScore) : null,
       })),
     })
   } catch (err) {
     console.error('[api/teacher/dashboard]', err)
-    return NextResponse.json({ success: false }, { status: 500 })
+    return NextResponse.json({ success: false, message: 'Не удалось загрузить кабинет' }, { status: 500 })
   }
 }

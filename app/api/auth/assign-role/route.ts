@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
     // Roles are granted only after the matching school profile exists. A role
     // selection in the browser must never grant administrative permissions.
     if (role === 'student') {
-      const profile = await prisma.student.findUnique({ where: { userId }, select: { id: true } })
-      if (!profile) return NextResponse.json({ success: false, message: 'Профиль ученика не подтверждён' }, { status: 403 })
+      const profile = await prisma.student.findUnique({ where: { userId }, select: { id: true, status: true } })
+      if (!profile || profile.status !== 'active') return NextResponse.json({ success: false, message: 'Профиль ученика не подтверждён' }, { status: 403 })
     }
     if (role === 'teacher') {
       const profile = await prisma.employee.findUnique({ where: { userId }, select: { id: true, isTeacher: true, status: true } })

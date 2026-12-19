@@ -124,41 +124,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// The staff directory is not public: registration never needs to list teachers.
 export async function GET() {
-  try {
-    const teachers = await prisma.employee.findMany({
-      where: { isTeacher: true, status: 'active' },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        middleName: true,
-        positionTitle: true,
-        address: true,
-        createdAt: true,
-      },
-    })
-
-    const result = teachers.map((t: {
-      id: string; firstName: string; lastName: string; middleName: string | null;
-      positionTitle: string | null; address: string | null; createdAt: Date;
-    }) => {
-      let extra: Record<string, unknown> = {}
-      try { extra = JSON.parse(t.address ?? '{}') } catch {}
-      return {
-        id: t.id,
-        name: `${t.lastName} ${t.firstName}${t.middleName ? ' ' + t.middleName : ''}`,
-        subject: t.positionTitle ?? '',
-        experienceYears: extra.experienceYears ?? 0,
-        category: extra.category ?? 'I категория',
-        createdAt: t.createdAt,
-      }
-    })
-
-    return NextResponse.json({ success: true, teachers: result })
-  } catch (err) {
-    console.error('[register/teacher GET]', err)
-    return NextResponse.json({ success: false, teachers: [] }, { status: 500 })
-  }
+  return NextResponse.json({ success: false, message: 'Список учителей недоступен для публичного просмотра' }, { status: 405 })
 }

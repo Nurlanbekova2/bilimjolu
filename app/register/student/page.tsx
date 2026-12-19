@@ -7,6 +7,8 @@ import {
   ArrowLeft, Loader2, Calendar, BookMarked, UserPlus, X,
 } from 'lucide-react'
 import Dropdown from '@/app/components/Dropdown'
+import { useRouter } from 'next/navigation'
+import { signIn, useSession } from 'next-auth/react'
 
 const GRADE_HINTS = [
   '1А','1Б','1В','2А','2Б','2В','3А','3Б','3В','4А','4Б','4В',
@@ -36,8 +38,25 @@ export default function StudentRegisterPage() {
   const [loading, setLoading]   = useState(false)
   const [success, setSuccess]   = useState<{ email: string } | null>(null)
   const [error, setError]       = useState('')
+  const router = useRouter()
+  const { data: session } = useSession()
   function set(field: string, value: string) {
     setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  function currentLang() {
+    return document.cookie.match(/(?:^|; )lang=(ru|kg|en)/)?.[1] ?? 'ru'
+  }
+
+  async function signInWithGoogle(email: string) {
+    try {
+      await signIn('google', { callbackUrl: `/${currentLang()}/dashboard` }, {
+        prompt: 'select_account',
+        ...(email ? { login_hint: email } : {}),
+      })
+    } catch {
+      setError('Заявка отправлена, но не удалось открыть вход Google. Нажмите «Войти через Google».')
+    }
   }
 
   function normalizeGrade(raw: string) {
@@ -64,8 +83,16 @@ export default function StudentRegisterPage() {
       })
       const data = await res.json()
       if (data.success) {
-        setSuccess({ email: form.studentEmail.trim().toLowerCase() })
+        const email = form.studentEmail.trim().toLowerCase()
+        setSuccess({ email })
         setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'' })
+        // Sign the student in right away so the session is remembered and
+        // the next visit opens the site without asking to register again.
+        if (session?.user?.email?.trim().toLowerCase() === email) {
+          router.push(`/${currentLang()}/dashboard`)
+        } else {
+          await signInWithGoogle(email)
+        }
       } else {
         setError(data.message ?? 'Ошибка при регистрации')
       }
@@ -174,7 +201,7 @@ export default function StudentRegisterPage() {
                     <span className="font-black">Как заполнять:</span><br/>
                     1. Введите Google email (для входа в кабинет)<br/>
                     2. Укажите класс: <strong>7А</strong>, <strong>10Б</strong><br/>
-                    3. После одобрения войдите через Google с этим адресом
+                    3. После отправки войдите через Google с этим адресом — сайт вас запомнит
                   </div>
 
                   {/* Success */}
@@ -185,7 +212,12 @@ export default function StudentRegisterPage() {
                         <span className="font-black text-white text-sm">Регистрация прошла успешно!</span>
                       </div>
                       <div className="text-sm font-bold text-white">Заявка отправлена администратору на проверку.</div>
-                      <div className="text-xs text-[#A8A8C8] mt-2">После одобрения код ученика появится в личном кабинете. Войдите с адресом {success.email}.</div>
+                      <div className="text-xs text-[#A8A8C8] mt-2">Войдите через Google с адресом {success.email} — сайт запомнит вас, и регистрироваться повторно не придётся. После одобрения кабинет ученика откроется автоматически.</div>
+                      <button type="button" onClick={() => void signInWithGoogle(success.email)}
+                        className="mt-3 flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-black text-white transition-all hover:scale-105"
+                        style={{ background: 'linear-gradient(135deg,#334155,#5B8DEF)' }}>
+                        Войти через Google
+                      </button>
                     </div>
                   )}
 

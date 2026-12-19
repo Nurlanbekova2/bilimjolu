@@ -1,169 +1,75 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { pickText } from '@/lib/content'
+import { langParam, requireActiveTeacher } from '@/lib/teacher-access'
+
+export const dynamic = 'force-dynamic'
+
+function fullName(p: { lastName: string; firstName: string; middleName?: string | null }) {
+  return [p.lastName, p.firstName, p.middleName].filter(Boolean).join(' ')
+}
 
 /**
  * GET /api/teacher/my-classes
- * Получить класс где учитель является классным руководителем + все ученики
+ * Every class the teacher leads (homeroom) or teaches, with its students and
+ * subjects. Subject names are localized strings (never raw JSON objects).
  */
-export async function GET(req: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const session = await auth()
-    if (!session?.user?.id) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
-    }
+    const access = await requireActiveTeacher()
+    if ('response' in access) return access.response
+    const lang = langParam(request.url)
+    const teacherId = access.employee.id
 
-    const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
-    if (!role) return NextResponse.json({ success: false, error: 'Teacher role required' }, { status: 403 })
-
-    // Находим учителя (ищем в таблице Employee по userId)
-    const teacher = await prisma.employee.findUnique({
-      where: { userId: session.user.id },
-      select: { 
-        id: true, 
-        firstName: true,
-        lastName: true,
-        middleName: true
-      }
-    })
-
-    if (!teacher) {
-      return NextResponse.json({ success: false, error: 'Teacher not found' }, { status: 404 })
-    }
-    if (!await prisma.employee.findFirst({ where: { id: teacher.id, isTeacher: true, status: 'active' }, select: { id: true } })) {
-      return NextResponse.json({ success: false, error: 'Teacher approval required' }, { status: 403 })
-    }
-
-    const teacherName = `${teacher.lastName} ${teacher.firstName}${teacher.middleName ? ' ' + teacher.middleName : ''}`
-
-    // Находим класс где этот учитель - классный руководитель
-    const homeroomClass = await prisma.class.findFirst({
-      where: {
-        homeroomTeacherId: teacher.id
-      },
-      include: {
-        academicYear: {
-          select: {
-            id: true,
-            name: true,
-            startDate: true,
-            endDate: true
-          }
-        },
-        classEnrollments: {
-          where: {
-            status: 'active'
+    const [teacher, classes] = await Promise.all([
+      prisma.employee.findUnique({ where: { id: teacherId }, select: { firstName: true, lastName: true, middleName: true } }),
+      prisma.class.findMany({
+        where: { OR: [{ homeroomTeacherId: teacherId }, { classSubjects: { some: { teacherId } } }] },
+        orderBy: [{ gradeLevel: 'asc' }, { name: 'asc' }],
+        include: {
+          academicYear: { select: { name: true } },
+          homeroomTeacher: { select: { firstName: true, lastName: true, middleName: true } },
+          classEnrollments: {
+            where: { status: 'active' },
+            orderBy: [{ student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }],
+            include: { student: { select: { id: true, firstName: true, lastName: true, middleName: true, studentCode: true } } },
           },
-          include: {
-            student: {
-              select: {
-                id: true,
-                userId: true,
-                studentCode: true,
-                lastName: true,
-                firstName: true,
-                middleName: true,
-                birthDate: true,
-                gender: true
-              }
-            }
-          },
-          orderBy: {
-            student: {
-              lastName: 'asc'
-            }
-          }
-        },
-        classSubjects: {
-          include: {
-            subject: {
-              select: {
-                id: true,
-                name: true
-              }
+          classSubjects: {
+            include: {
+              subject: { select: { name: true } },
+              teacher: { select: { id: true, firstName: true, lastName: true, middleName: true } },
             },
-            teacher: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                middleName: true
-              }
-            }
-          }
-        }
-      }
-    })
-
-    // Также получаем предметы которые ведет этот учитель (даже если не классный руководитель)
-    const teacherSubjects = await prisma.classSubject.findMany({
-      where: {
-        teacherId: teacher.id
-      },
-      include: {
-        class: {
-          select: {
-            id: true,
-            name: true,
-            gradeLevel: true
-          }
+          },
         },
-        subject: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      }
-    })
+      }),
+    ])
 
     return NextResponse.json({
       success: true,
-      teacher: {
-        id: teacher.id,
-        name: teacherName
-      },
-      homeroomClass: homeroomClass ? {
-        id: homeroomClass.id,
-        name: homeroomClass.name,
-        gradeLevel: homeroomClass.gradeLevel,
-        academicYear: homeroomClass.academicYear,
-        students: homeroomClass.classEnrollments.map(enrollment => {
-          const s = enrollment.student
-          const studentName = `${s.lastName} ${s.firstName}${s.middleName ? ' ' + s.middleName : ''}`
-          return {
-            id: s.id,
-            userId: s.userId,
-            name: studentName,
-            studentCode: s.studentCode,
-            birthDate: s.birthDate,
-            gender: s.gender,
-            enrolledAt: enrollment.enrolledAt
-          }
-        }),
-        subjects: homeroomClass.classSubjects.map(cs => {
-          const t = cs.teacher
-          const teacherFullName = t ? `${t.lastName} ${t.firstName}${t.middleName ? ' ' + t.middleName : ''}` : 'Не назначен'
-          return {
-            id: cs.subject.id,
-            name: cs.subject.name,
-            teacherName: teacherFullName
-          }
-        })
-      } : null,
-      teachingSubjects: teacherSubjects.map(ts => ({
-        classId: ts.class.id,
-        className: ts.class.name,
-        subjectId: ts.subject.id,
-        subjectName: ts.subject.name
-      }))
+      teacher: { id: teacherId, name: teacher ? fullName(teacher) : '' },
+      classes: classes.map(c => ({
+        id: c.id,
+        name: c.name,
+        gradeLevel: c.gradeLevel,
+        academicYear: c.academicYear.name,
+        isHomeroom: c.homeroomTeacherId === teacherId,
+        homeroomTeacher: c.homeroomTeacher ? fullName(c.homeroomTeacher) : null,
+        mySubjects: c.classSubjects.filter(cs => cs.teacherId === teacherId).map(cs => pickText(cs.subject.name, lang)),
+        subjects: c.classSubjects.map(cs => ({
+          id: cs.id,
+          name: pickText(cs.subject.name, lang),
+          teacherName: cs.teacher ? fullName(cs.teacher) : '—',
+          isMine: cs.teacherId === teacherId,
+        })),
+        students: c.classEnrollments.map(e => ({
+          id: e.student.id,
+          name: fullName(e.student),
+          studentCode: e.student.studentCode,
+        })),
+      })),
     })
-
   } catch (error) {
-    console.error('Error fetching teacher classes:', error)
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error('[teacher/my-classes GET]', error)
+    return NextResponse.json({ success: false, message: 'Не удалось загрузить классы' }, { status: 500 })
   }
 }

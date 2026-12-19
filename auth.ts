@@ -152,8 +152,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   session: {
     strategy: 'jwt',
-    // Session lasts 30 days; refreshed on activity — user stays logged in
-    maxAge: 30 * 24 * 60 * 60,
+    // Session lasts a year and is extended on every visit (SessionProvider
+    // refreshes it), so returning users — daily or monthly — stay signed in.
+    maxAge: 365 * 24 * 60 * 60,
     updateAge: 24 * 60 * 60,
   },
   callbacks: {

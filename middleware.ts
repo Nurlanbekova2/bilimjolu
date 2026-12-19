@@ -17,16 +17,20 @@ async function isValidAdminToken(token: string): Promise<boolean> {
 
 /** Is there a valid NextAuth (site user) session? */
 async function hasUserSession(request: NextRequest): Promise<boolean> {
-  try {
-    const token = await getToken({
-      req: request,
-      secret: process.env.AUTH_SECRET,
-      secureCookie: request.nextUrl.protocol === 'https:',
-    })
-    return !!token
-  } catch {
-    return false
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET
+  if (!secret) return false
+  // Behind a proxy the request protocol may not match how the cookie was set,
+  // so check both the secure (__Secure-) and plain session cookie names.
+  const preferSecure = request.nextUrl.protocol === 'https:'
+  for (const secureCookie of [preferSecure, !preferSecure]) {
+    try {
+      const token = await getToken({ req: request, secret, secureCookie })
+      if (token) return true
+    } catch {
+      // try the other cookie name
+    }
   }
+  return false
 }
 
 /** Pages a logged-out visitor may open: registration, sign-in, admin login, payment callbacks */
@@ -83,9 +87,10 @@ export async function middleware(request: NextRequest) {
 
   // Returning users should never be asked to choose a role again. Their
   // account profiles determine the correct dashboard after localization.
+  const localizedRoleChoice = /^\/(ru|kg|en)\/register\/?$/.test(pathname)
   if (
     userSession &&
-    (pathname === '/register' || pathname === '/auth/register' || pathname === '/auth/login')
+    (pathname === '/register' || pathname === '/auth/register' || pathname === '/auth/login' || localizedRoleChoice)
   ) {
     const requestedCallback = pathname === '/auth/login'
       ? request.nextUrl.searchParams.get('callbackUrl')

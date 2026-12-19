@@ -1,25 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import { GRADE_TYPES } from '@/lib/content'
+import { GRADE_TYPES, pickText } from '@/lib/content'
+import { langParam, requireActiveTeacher } from '@/lib/teacher-access'
 
 export const dynamic = 'force-dynamic'
 
-async function getTeacher() {
-  const session = await auth()
-  if (!session?.user?.id) return { response: NextResponse.json({ success: false, message: 'Требуется вход' }, { status: 401 }) }
-  const role = await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'teacher' } }, select: { id: true } })
-  const employee = await prisma.employee.findUnique({ where: { userId: session.user.id }, select: { id: true, isTeacher: true, status: true } })
-  if (!role || !employee?.isTeacher || employee.status !== 'active') {
-    return { response: NextResponse.json({ success: false, message: 'Доступ только для подтверждённых учителей' }, { status: 403 }) }
-  }
-  return { employee }
-}
-
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const access = await getTeacher()
+    const access = await requireActiveTeacher()
     if ('response' in access) return access.response
+    const lang = langParam(request.url)
 
     const classSubjects = await prisma.classSubject.findMany({
       where: { teacherId: access.employee.id },
@@ -39,20 +29,29 @@ export async function GET() {
       }),
       prisma.academicTerm.findMany({
         where: { academicYearId: { in: [...new Set(classSubjects.map(item => item.class.academicYearId))] } },
-        select: { id: true, name: true, academicYearId: true },
+        select: { id: true, name: true, academicYearId: true, startDate: true, endDate: true },
         orderBy: [{ orderIndex: 'asc' }],
       }),
       prisma.grade.findMany({
         where: { classSubjectId: { in: subjectIds } },
         select: { id: true, studentId: true, classSubjectId: true, academicTermId: true, valueDisplay: true, gradeType: true, comment: true, gradedAt: true },
-        orderBy: { gradedAt: 'desc' }, take: 500,
+        orderBy: { gradedAt: 'desc' }, take: 2000,
       }),
     ])
+
+    // Default to the term that contains today, so the journal opens on the current quarter.
+    const now = Date.now()
+    const currentTermId = terms.find(t => t.startDate.getTime() <= now && now <= t.endDate.getTime() + 86_400_000)?.id ?? null
+
     return NextResponse.json({
       success: true,
-      classSubjects: classSubjects.map(item => ({ id: item.id, classId: item.classId, className: item.class.name, academicYearId: item.class.academicYearId, subjectId: item.subjectId, subjectName: typeof item.subject.name === 'object' ? ((item.subject.name as Record<string, string>).ru ?? '') : String(item.subject.name) })),
+      currentTermId,
+      classSubjects: classSubjects.map(item => ({
+        id: item.id, classId: item.classId, className: item.class.name, academicYearId: item.class.academicYearId,
+        subjectId: item.subjectId, subjectName: pickText(item.subject.name, lang),
+      })),
       students: enrollments.map(item => ({ classId: item.classId, id: item.student.id, name: `${item.student.lastName} ${item.student.firstName}`, code: item.student.studentCode ?? '' })),
-      terms,
+      terms: terms.map(t => ({ id: t.id, name: t.name, academicYearId: t.academicYearId })),
       grades: grades.map(item => ({ ...item, gradedAt: item.gradedAt.toISOString() })),
     })
   } catch (error) {
@@ -63,9 +62,12 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const access = await getTeacher()
+    const access = await requireActiveTeacher()
     if ('response' in access) return access.response
-    const body = await request.json() as Record<string, unknown>
+    let body: Record<string, unknown>
+    try { body = await request.json() as Record<string, unknown> } catch {
+      return NextResponse.json({ success: false, message: 'Некорректные данные' }, { status: 400 })
+    }
     const classSubjectId = typeof body.classSubjectId === 'string' ? body.classSubjectId : ''
     const studentId = typeof body.studentId === 'string' ? body.studentId : ''
     const termId = typeof body.termId === 'string' ? body.termId : ''
@@ -88,11 +90,28 @@ export async function POST(request: NextRequest) {
     const grade = await prisma.grade.create({ data: {
       studentId, classSubjectId, academicTermId: termId, gradeType,
       valueDisplay: String(numeric), numericValue: numeric,
+      gradedBy: access.userId,
       comment: typeof body.comment === 'string' ? body.comment.trim().slice(0, 500) || null : null,
-    }, select: { id: true } })
-    return NextResponse.json({ success: true, id: grade.id })
+    }, select: { id: true, studentId: true, classSubjectId: true, academicTermId: true, valueDisplay: true, gradeType: true, comment: true, gradedAt: true } })
+    return NextResponse.json({ success: true, id: grade.id, grade: { ...grade, gradedAt: grade.gradedAt.toISOString() } })
   } catch (error) {
     console.error('[teacher/grades POST]', error)
     return NextResponse.json({ success: false, message: 'Не удалось сохранить оценку' }, { status: 500 })
+  }
+}
+
+/** DELETE /api/teacher/grades?id=… — remove a mistaken grade in one of the teacher's own subjects. */
+export async function DELETE(request: NextRequest) {
+  try {
+    const access = await requireActiveTeacher()
+    if ('response' in access) return access.response
+    const id = new URL(request.url).searchParams.get('id') ?? ''
+    if (!id) return NextResponse.json({ success: false, message: 'Не указана оценка' }, { status: 400 })
+    const removed = await prisma.grade.deleteMany({ where: { id, classSubject: { teacherId: access.employee.id } } })
+    if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Оценка не найдена или относится не к вашему предмету' }, { status: 404 })
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error('[teacher/grades DELETE]', error)
+    return NextResponse.json({ success: false, message: 'Не удалось удалить оценку' }, { status: 500 })
   }
 }

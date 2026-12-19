@@ -1,242 +1,126 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { BookOpen, Users, Loader2, GraduationCap, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BookOpen, Search, Star, Users } from 'lucide-react'
+import { Badge, Card, CardTitle, Empty, ErrorBox, PageHeader, Spinner, inputCls } from './ui'
+import { TEACHER_T, type Lang } from './i18n'
 
-interface Student {
-  id: string
-  name: string
-  email: string | null
-  studentCode: string | null
-  enrolledAt: string
+type ClassInfo = {
+  id: string; name: string; gradeLevel: number; academicYear: string; isHomeroom: boolean; homeroomTeacher: string | null
+  mySubjects: string[]
+  subjects: { id: string; name: string; teacherName: string; isMine: boolean }[]
+  students: { id: string; name: string; studentCode: string | null }[]
 }
 
-interface Subject {
-  id: string
-  name: string
-  teacherName: string
-}
-
-interface AcademicYear {
-  id: string
-  name: string
-  startDate: string
-  endDate: string
-}
-
-interface HomeroomClass {
-  id: string
-  name: string
-  gradeLevel: number
-  academicYear: AcademicYear
-  students: Student[]
-  subjects: Subject[]
-}
-
-interface TeacherData {
-  id: string
-  name: string
-}
-
-interface TeachingSubject {
-  classId: string
-  className: string
-  subjectId: string
-  subjectName: string
-}
-
-export default function MyClassesView() {
-  const [loading, setLoading] = useState(true)
-  const [teacher, setTeacher] = useState<TeacherData | null>(null)
-  const [homeroomClass, setHomeroomClass] = useState<HomeroomClass | null>(null)
-  const [teachingSubjects, setTeachingSubjects] = useState<TeachingSubject[]>([])
+export default function MyClassesView({ lang }: { lang: Lang }) {
+  const t = TEACHER_T[lang]
+  const [classes, setClasses] = useState<ClassInfo[] | null>(null)
+  const [activeId, setActiveId] = useState('')
+  const [query, setQuery] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  async function fetchData() {
-    setLoading(true)
+  const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/teacher/my-classes')
+      const res = await fetch(`/api/teacher/my-classes?lang=${lang}`, { cache: 'no-store' })
       const data = await res.json()
-      if (!res.ok || !data.success) throw new Error(data.error || 'Не удалось загрузить классы')
-      setTeacher(data.teacher)
-      setHomeroomClass(data.homeroomClass)
-      setTeachingSubjects(data.teachingSubjects || [])
+      if (!res.ok || !data.success) throw new Error(data.message || t.loadFailed)
+      const list = data.classes as ClassInfo[]
+      setClasses(list)
+      setActiveId(current => list.some(c => c.id === current) ? current : (list.find(c => c.isHomeroom) ?? list[0])?.id ?? '')
       setError('')
-    } catch (error) {
-      console.error('Error fetching class:', error)
-      setError(error instanceof Error ? error.message : 'Не удалось загрузить классы')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t.loadFailed)
+      setClasses(current => current ?? [])
     }
-    setLoading(false)
-  }
+  }, [lang, t.loadFailed])
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-32 gap-3 text-slate-400">
-        <Loader2 className="w-6 h-6 animate-spin" />
-        <span className="text-sm font-semibold">Загрузка...</span>
-      </div>
-    )
-  }
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
 
-  if (error) {
-    return <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
-      <p className="font-semibold">{error}</p>
-      <button type="button" onClick={() => void fetchData()} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-slate-800 shadow-sm"><RefreshCw className="h-4 w-4"/>Повторить загрузку</button>
-    </div>
-  }
+  const active = classes?.find(c => c.id === activeId)
+  const students = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const list = active?.students ?? []
+    return q ? list.filter(s => s.name.toLowerCase().includes(q) || (s.studentCode ?? '').toLowerCase().includes(q)) : list
+  }, [active, query])
 
-  if (!homeroomClass) {
-    return (
-      <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-20 text-center shadow-lg">
-        <BookOpen className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-        <div className="text-lg font-bold text-slate-400">Вы не являетесь классным руководителем</div>
-        <p className="text-sm text-slate-400 mt-2">Обратитесь к администратору если это ошибка</p>
-        
-        {teachingSubjects.length > 0 && (
-          <div className="mt-8 p-4 bg-blue-50 rounded-xl">
-            <div className="text-sm font-semibold text-blue-900 mb-2">Вы преподаете:</div>
-            <div className="text-xs text-blue-700 space-y-1">
-              {teachingSubjects.map((ts, idx) => (
-                <div key={idx}>{ts.subjectName} - {ts.className}</div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    )
-  }
+  if (classes === null) return <Spinner label={t.loading} />
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[#334155] to-[#5B8DEF] rounded-2xl p-6 text-white shadow-xl">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <div className="text-sm font-semibold text-white/80 mb-1">Классный руководитель</div>
-            <h1 className="text-3xl font-black">{homeroomClass.name}</h1>
-            <p className="text-sm text-white/90 mt-2">
-              {teacher?.name} · {homeroomClass.academicYear.name}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-3xl font-black">{homeroomClass.students.length}</div>
-              <div className="text-xs text-white/80">учеников</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-5 shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
-              <Users className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-[#17172F]">{homeroomClass.students.length}</div>
-              <div className="text-xs text-slate-400">Учеников в классе</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-5 shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-green-600" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-[#17172F]">{homeroomClass.subjects.length}</div>
-              <div className="text-xs text-slate-400">Предметов</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-5 shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
-              <GraduationCap className="w-6 h-6 text-purple-600" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-[#17172F]">{homeroomClass.gradeLevel}</div>
-              <div className="text-xs text-slate-400">Класс</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main content */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Subjects */}
-        <div className="bg-white rounded-2xl border-2 border-[#EEF0F8] p-6 shadow-lg">
-          <h3 className="text-lg font-black text-[#17172F] mb-4 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#334155]" />
-            Расписание предметов
-          </h3>
-          <div className="space-y-2">
-            {homeroomClass.subjects.map((subject) => (
-              <div
-                key={subject.id}
-                className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#F7F8FC] to-[#EEF0F8] border border-[#EEF0F8] hover:border-[#334155]/20 transition-all"
+    <div>
+      <PageHeader icon={Users} title={t.classes} />
+      {error && <ErrorBox message={error} onRetry={() => void load()} retryLabel={t.retry} />}
+      {classes.length === 0 ? <Card><Empty icon={BookOpen} text={t.noClassesYet} /></Card> : (
+        <>
+          <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+            {classes.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => { setActiveId(c.id); setQuery('') }}
+                aria-pressed={c.id === activeId}
+                className={`flex min-w-[150px] shrink-0 flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${c.id === activeId ? 'border-bj-navy bg-bj-navy text-white shadow-md' : 'border-bj-line bg-bj-surface text-bj-ink hover:border-bj-brass/60'}`}
               >
-                <div className="font-semibold text-sm text-[#334155]">{subject.name}</div>
-                <div className="text-xs text-slate-400 mt-1">{subject.teacherName}</div>
-              </div>
+                <span className="flex items-center gap-1.5 text-lg font-black">{c.name}{c.isHomeroom && <Star className="h-4 w-4 fill-current text-[#D4B78E]" />}</span>
+                <span className={`text-xs font-semibold ${c.id === activeId ? 'text-white/70' : 'text-bj-muted'}`}>{c.students.length} {t.students}</span>
+              </button>
             ))}
           </div>
-        </div>
 
-        {/* Students list */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border-2 border-[#EEF0F8] shadow-lg overflow-hidden">
-          <div className="px-6 py-4 bg-gradient-to-r from-[#F7F8FC] to-[#EEF0F8] border-b-2 border-[#EEF0F8]">
-            <h3 className="text-lg font-black text-[#17172F] flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#334155]" />
-              Список учеников
-            </h3>
-          </div>
-          <div className="max-h-[500px] overflow-y-auto">
-            {homeroomClass.students.map((student, idx) => {
-              const avatarColors = ['#334155', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#3b82f6']
-              const color = avatarColors[(student.name?.charCodeAt(0) || 0) % avatarColors.length]
-              const initials = student.name?.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'
-              
-              return (
-                <div
-                  key={student.id}
-                  className="px-6 py-4 border-b border-[#EEF0F8] last:border-0 hover:bg-gradient-to-r hover:from-[#F7F8FC] hover:to-transparent transition-all group"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="text-sm font-bold text-slate-400 w-8">
-                      {idx + 1}.
-                    </div>
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black shadow-md"
-                      style={{ background: color }}
-                    >
-                      {initials}
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-bold text-[#17172F] group-hover:text-[#334155] transition-colors">
-                        {student.name}
-                      </div>
-                      {student.studentCode && (
-                        <div className="text-xs text-slate-400 mt-0.5">
-                          Код: {student.studentCode}
-                        </div>
-                      )}
-                    </div>
+          {active && (
+            <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+              <Card className="overflow-hidden">
+                <CardTitle aside={
+                  <label className="relative w-48 sm:w-60">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bj-muted" />
+                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchStudent} className={`${inputCls} py-2 pl-9`} />
+                  </label>
+                }>{t.classStudents} · {active.name}</CardTitle>
+                {students.length === 0 ? <Empty icon={Users} text={t.noStudents} /> : (
+                  <ol className="divide-y divide-bj-line">
+                    {students.map((s, i) => (
+                      <li key={s.id} className="flex items-center gap-4 px-5 py-3">
+                        <span className="w-6 text-right text-xs font-bold text-bj-muted">{i + 1}</span>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-bj-brass-soft text-xs font-black text-bj-brass">
+                          {s.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()}
+                        </span>
+                        <span className="flex-1 font-semibold text-bj-ink">{s.name}</span>
+                        {s.studentCode && <span className="font-mono text-xs text-bj-muted">{s.studentCode}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Card>
+
+              <div className="space-y-5">
+                <Card className="p-5">
+                  <div className="text-xs font-bold uppercase tracking-wide text-bj-muted">{active.academicYear}</div>
+                  <div className="mt-1 text-3xl font-black text-bj-ink">{active.name}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {active.isHomeroom && <Badge tone="brass"><Star className="h-3 w-3" />{t.homeroom}</Badge>}
+                    {active.mySubjects.map(name => <Badge key={name} tone="info">{name}</Badge>)}
                   </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+                  {!active.isHomeroom && active.homeroomTeacher && (
+                    <p className="mt-4 text-sm text-bj-ink-2"><span className="font-semibold text-bj-muted">{t.homeroom}:</span> {active.homeroomTeacher}</p>
+                  )}
+                </Card>
+                <Card className="overflow-hidden">
+                  <CardTitle>{t.classSubjects}</CardTitle>
+                  {active.subjects.length === 0 ? <Empty icon={BookOpen} text={t.noSubjects} /> : (
+                    <ul className="divide-y divide-bj-line">
+                      {active.subjects.map(s => (
+                        <li key={s.id} className="px-5 py-3">
+                          <div className={`text-sm font-bold ${s.isMine ? 'text-bj-brass' : 'text-bj-ink'}`}>{s.name}</div>
+                          <div className="text-xs text-bj-muted">{s.teacherName}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 }
