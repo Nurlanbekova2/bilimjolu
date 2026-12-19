@@ -9,11 +9,13 @@ interface Props {
   questions: QuizQuestion[]
   config: SubjectConfig
   lang: string
+  /** Guest practice: the score is shown but not saved. */
+  practice?: boolean
 }
 
 type Phase = 'quiz' | 'result'
 
-export default function SubjectQuiz({ questions, config, lang }: Props) {
+export default function SubjectQuiz({ questions, config, lang, practice = false }: Props) {
   const [phase,       setPhase]       = useState<Phase>('quiz')
   const [current,    setCurrent]    = useState(0)
   const [selected,   setSelected]   = useState<number | null>(null)
@@ -31,7 +33,7 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
 
   /* Save the practice score locally and award verified points to the student once per subject. */
   useEffect(() => {
-    if (phase === 'result') {
+    if (phase === 'result' && !practice) {
       const prev = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
       localStorage.setItem('bilim_total_score', String(prev + score))
       localStorage.setItem(`bilim_score_${config.code}`, String(score))
@@ -46,7 +48,7 @@ export default function SubjectQuiz({ questions, config, lang }: Props) {
         window.dispatchEvent(new CustomEvent('bilim:xp-updated', { detail: data.xp }))
       }).catch(error => setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить результат'))
     }
-  }, [phase, score, config.code, answers])
+  }, [phase, score, config.code, answers, practice])
 
   function pick(idx: number) {
     if (answered) return

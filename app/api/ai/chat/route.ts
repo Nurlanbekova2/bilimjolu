@@ -18,6 +18,20 @@ function isChatMessage(value: unknown): value is ChatMessage {
   )
 }
 
+/** The language the user actually wrote in, so replies match it rather than the interface. */
+function detectLanguage(message: string, fallback: Locale): Locale {
+  const text = message.toLocaleLowerCase()
+  const cyrillic = (text.match(/[а-яёңөү]/g) ?? []).length
+  const latin = (text.match(/[a-z]/g) ?? []).length
+  if (!cyrillic && !latin) return fallback
+  if (latin > cyrillic) return 'en'
+  if (/[ңөү]/.test(text) || /(^|[^а-яё])(жана|эмне|кандай|канча|кантип|мен|сен|бул|деген|жөнүндө|үчүн|менен|саламатсызбы|рахмат|кайсы|барбы|жок)(?=$|[^а-яё])/.test(text)) return 'kg'
+  return 'ru'
+}
+
+/** Models tried in order; retired or overloaded ones are skipped. */
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
+
 function getOfflineReply(message: string, locale: Locale): string {
   const question = message.toLocaleLowerCase()
   const russianCases =
@@ -182,65 +196,60 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: 'История сообщений содержит некорректные данные.' }, { status: 400 })
   }
 
+  const message = input.message.trim()
+  const replyLocale = detectLanguage(message, locale)
+  const offline = () => Response.json({ reply: getOfflineReply(message, replyLocale), mode: 'offline' })
+
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
-  if (!apiKey) {
-    return Response.json({
-      reply: getOfflineReply(input.message, locale),
-      mode: 'offline',
-    })
-  }
-  const model = process.env.GEMINI_MODEL || 'gemini-1.5-flash-latest'
-  const systemPrompt: Record<Locale, string> = {
-    ru: 'Ты Bilim AI — помощник частной школы Bilimjolu. Отвечай на том же языке, на котором задан вопрос. Если вопрос на кыргызском — отвечай грамотно и естественно на кыргызском. Не повторяй прошлые шаблонные фразы. Не отвечай общими шаблонами: дай конкретный ответ или объясни по шагам. Не выдумывай факты о школе и личные данные.',
-    kg: 'Сен Bilimjolu жеке мектебинин Bilim AI жардамчысысың. Суроо кайсы тилде берилсе, ошол тилде жооп бер. Кыргызча суроого кыргызча, орусча суроого орусча, англисче суроого англисче жооп бер. Жалпы шаблондарды кайталабай, так жана кадам сайын түшүндүр.',
-    en: 'You are Bilim AI, an assistant for Bilimjolu private school. Respond in the same language as the question. Give a specific answer or a clear step-by-step explanation. Do not repeat generic fallback phrases or invent school facts or personal information.',
-  }
+  if (!apiKey) return offline()
 
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt[locale] }] },
-        contents: [
-          ...history.map(item => ({
-            role: item.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: item.content }],
-          })),
-          { role: 'user', parts: [{ text: input.message.trim() }] },
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 1000,
+  const languageName: Record<Locale, string> = { ru: 'Russian', kg: 'Kyrgyz', en: 'English' }
+  const systemPrompt = [
+    'You are Bilim AI, the study assistant of Bilimjolu private school in Kyrgyzstan.',
+    `The user wrote in ${languageName[replyLocale]}. Always answer in exactly the language of the user's latest message (Russian → Russian, Kyrgyz → Kyrgyz, English → English), even if earlier messages were in another language.`,
+    'Give a specific answer or a clear step-by-step explanation suitable for school students. Do not invent facts about the school or personal data.',
+  ].join(' ')
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [
+      ...history.map(item => ({
+        role: item.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: item.content }],
+      })),
+      { role: 'user', parts: [{ text: message }] },
+    ],
+    generationConfig: { temperature: 0.7, maxOutputTokens: 1000 },
+  })
+
+  const models = [...new Set([process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter((m): m is string => Boolean(m)))]
+  for (const model of models) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: payload,
+          signal: AbortSignal.timeout(20000),
+          cache: 'no-store',
         },
-      }),
-      signal: AbortSignal.timeout(25000),
-      cache: 'no-store',
-      },
-    )
-
-    if (!response.ok) {
-      console.error('[ai/chat] Provider request failed with status', response.status)
-      return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
+      )
+      if (!response.ok) {
+        console.error('[ai/chat] Model', model, 'failed with status', response.status)
+        // Retired (404), rate-limited (429) or overloaded (5xx) models: try the next one.
+        if (response.status === 404 || response.status === 429 || response.status >= 500) continue
+        return offline()
+      }
+      const result = await response.json()
+      const reply = result?.candidates?.[0]?.content?.parts
+        ?.map((part: { text?: string }) => part.text ?? '')
+        .filter((text: string) => text)
+        .join('\n')
+      if (typeof reply === 'string' && reply.trim()) return Response.json({ reply: reply.trim(), mode: 'gemini' })
+      console.error('[ai/chat] Model', model, 'returned an empty response')
+    } catch (error) {
+      console.error('[ai/chat] Model', model, 'request failed', error)
     }
-
-    const result = await response.json()
-    const reply = result?.candidates?.[0]?.content?.parts
-      ?.map((part: { text?: string }) => part.text ?? '')
-      .filter((text: string) => text)
-      .join('\n')
-    if (typeof reply !== 'string' || !reply.trim()) {
-      console.error('[ai/chat] Provider returned an empty or invalid response')
-      return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
-    }
-
-    return Response.json({ reply: reply.trim(), mode: 'gemini' })
-  } catch (error) {
-    console.error('[ai/chat] Provider request failed', error)
-    return Response.json({ reply: getOfflineReply(input.message, locale), mode: 'offline' })
   }
+  return offline()
 }

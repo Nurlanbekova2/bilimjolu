@@ -33,7 +33,7 @@ const COPY: Record<Locale, {
   ru: {
     welcome: 'Здравствуйте! Я Bilim AI на базе Google Gemini. Задайте любой учебный вопрос.',
     ready: 'Gemini готов',
-    offline: 'Gemini не настроен',
+    offline: 'Офлайн-режим',
     loading: 'Готовит ответ…',
     requestError: 'Не удалось получить ответ помощника.',
     emptyError: 'Помощник вернул пустой ответ.',
@@ -51,7 +51,7 @@ const COPY: Record<Locale, {
   kg: {
     welcome: 'Саламатсызбы! Мен Google Gemini негизиндеги Bilim AI жардамчысымын. Каалаган окуу суроосун бериңиз.',
     ready: 'Gemini даяр',
-    offline: 'Gemini жөндөлгөн эмес',
+    offline: 'Офлайн режим',
     loading: 'Жооп даярдалууда…',
     requestError: 'Жардамчыдан жооп алуу мүмкүн болгон жок.',
     emptyError: 'Жардамчы бош жооп кайтарды.',
@@ -69,7 +69,7 @@ const COPY: Record<Locale, {
   en: {
     welcome: 'Hello! I am Bilim AI powered by Google Gemini. Ask me any learning question.',
     ready: 'Gemini ready',
-    offline: 'Gemini not configured',
+    offline: 'Offline mode',
     loading: 'Preparing an answer…',
     requestError: 'Could not get a response from the assistant.',
     emptyError: 'The assistant returned an empty response.',
@@ -160,13 +160,13 @@ export default function AIChat({ locale }: { locale: Locale }) {
         <div>
           <div className="font-black text-sm" style={{ color: '#1e293b' }}>Bilim AI</div>
           <div className="flex items-center gap-1.5 text-xs" style={{ color:'rgba(0,0,0,0.5)' }}>
-            <span className={`w-1.5 h-1.5 rounded-full ${loading ? 'bg-amber-400' : 'bg-green-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${loading || providerMode === 'offline' ? 'bg-amber-400' : 'bg-green-400'}`} />
             {loading
               ? t.loading
               : providerMode === 'gemini'
-                ? 'Gemini отвечает'
+                ? t.ready
                 : providerMode === 'offline'
-                  ? 'Gemini не настроен'
+                  ? t.offline
                   : t.ready}
           </div>
         </div>
