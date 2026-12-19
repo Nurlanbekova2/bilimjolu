@@ -1957,3 +1957,48 @@ select::-ms-expand {
   --color-bj-info: var(--bj-info);
   --color-bj-info-soft: var(--bj-info-soft);
 }
+
+/* ── Landing (/register) ─────────────────────────────────────────────── */
+.lp-root { background: #0b1222; color: #fff; }
+.lp-aurora { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .55; animation: lp-drift 18s ease-in-out infinite alternate; }
+@keyframes lp-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6%, -4%, 0) scale(1.12); }
+  100% { transform: translate3d(-5%, 5%, 0) scale(.95); }
+}
+.lp-grid {
+  background-image: linear-gradient(rgba(212,183,142,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(212,183,142,.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+.lp-gradient-text {
+  background: linear-gradient(100deg, #f4ecdf 0%, #d4b78e 35%, #f6d9a8 55%, #b8925e 80%, #f4ecdf 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: lp-shine 7s linear infinite;
+}
+@keyframes lp-shine { to { background-position: 220% center; } }
+.lp-float { animation: lp-float 6s ease-in-out infinite; }
+.lp-float-slow { animation: lp-float 9s ease-in-out infinite; }
+@keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.lp-marquee { display: flex; width: max-content; animation: lp-marquee 42s linear infinite; }
+.lp-marquee-wrap:hover .lp-marquee { animation-play-state: paused; }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+.lp-glass { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.lp-card-glow { position: relative; isolation: isolate; }
+.lp-card-glow::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; padding: 1px;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(212,183,142,.55), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .3s;
+}
+.lp-card-glow:hover::before { opacity: 1; }
+.lp-bar { transform-origin: bottom; animation: lp-bar 2.4s ease-in-out infinite alternate; }
+@keyframes lp-bar { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+.lp-dot { animation: lp-dot 1.2s ease-in-out infinite; }
+@keyframes lp-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.lp-ping { animation: lp-ping 2s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes lp-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-aurora, .lp-gradient-text, .lp-float, .lp-float-slow, .lp-marquee, .lp-bar, .lp-dot, .lp-ping { animation: none !important; }
+}
