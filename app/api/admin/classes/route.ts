@@ -37,6 +37,30 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** Only an approved teacher can lead a class. */
+async function isActiveTeacher(id: string) {
+  return !!(await prisma.employee.findFirst({ where: { id, isTeacher: true, status: 'active' }, select: { id: true } }))
+}
+
+/** PATCH { id, homeroomTeacherId } — assign a homeroom teacher, or remove it with null. */
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json() as { id?: unknown; homeroomTeacherId?: unknown }
+    const id = typeof body.id === 'string' ? body.id : ''
+    const teacherId = typeof body.homeroomTeacherId === 'string' && body.homeroomTeacherId ? body.homeroomTeacherId : null
+    if (!id || body.homeroomTeacherId === undefined) return NextResponse.json({ success: false, message: 'Укажите класс и учителя' }, { status: 400 })
+    if (teacherId && !(await isActiveTeacher(teacherId))) {
+      return NextResponse.json({ success: false, message: 'Учитель не найден или ещё не одобрен' }, { status: 400 })
+    }
+    const updated = await prisma.class.updateMany({ where: { id }, data: { homeroomTeacherId: teacherId } })
+    if (updated.count !== 1) return NextResponse.json({ success: false, message: 'Класс не найден' }, { status: 404 })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error('[admin/classes PATCH]', err)
+    return NextResponse.json({ success: false, message: 'Не удалось назначить классного руководителя' }, { status: 500 })
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json() as Record<string, unknown>
@@ -46,6 +70,9 @@ export async function POST(req: NextRequest) {
     }
     if (!name || !gradeLevel || !academicYearId) {
       return NextResponse.json({ success: false, message: 'Название, уровень и учебный год обязательны' }, { status: 400 })
+    }
+    if (homeroomTeacherId && !(await isActiveTeacher(homeroomTeacherId))) {
+      return NextResponse.json({ success: false, message: 'Учитель не найден или ещё не одобрен' }, { status: 400 })
     }
     const cls = await prisma.class.create({
       data: {

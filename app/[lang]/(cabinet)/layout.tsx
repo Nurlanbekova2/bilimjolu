@@ -20,10 +20,11 @@ export default async function CabinetLayout({ children, params }: { children: Re
     getLinkedStudent(session.user.id, session.user.email),
     getLinkedTeacher(session.user.id, session.user.email),
   ])
-  if (employee?.isTeacher && ['active', 'pending'].includes(employee.status)) redirect(`/${lang}/dashboard/teacher`)
   const studentRole = student?.status === 'active'
     ?await prisma.userRole.findFirst({ where: { userId: session.user.id, role: { code: 'student' } }, select: { id: true } })
     : null
+  // Student first: an account with both roles must be able to open the student cabinet from the role cards.
   if (student && studentRole) return <CabinetShell>{children}</CabinetShell>
+  if (employee?.isTeacher && ['active', 'pending'].includes(employee.status)) redirect(`/${lang}/dashboard/teacher`)
   redirect(`/${lang}/dashboard?role=guest`)
 }

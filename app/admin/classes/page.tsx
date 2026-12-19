@@ -11,6 +11,8 @@ interface ClassItem {
   homeroomTeacher: { id: string; name: string } | null
 }
 
+interface TeacherOption { id: string; name: string; status: string }
+
 const TRACK_LABEL: Record<string, string> = { ru: 'Русский', ky: 'Кыргызский', kz: 'Казахский' }
 
 export default function ClassesPage() {
@@ -19,7 +21,10 @@ export default function ClassesPage() {
   const [loading, setLoading]       = useState(true)
   const [filterYear, setFilterYear] = useState('')
   const [showForm, setShowForm]     = useState(false)
-  const [form, setForm]             = useState({ name: '', gradeLevel: '', academicYearId: '', maxCapacity: '', languageTrack: 'ru' })
+  const [form, setForm]             = useState({ name: '', gradeLevel: '', academicYearId: '', maxCapacity: '', languageTrack: 'ru', homeroomTeacherId: '' })
+  const [teachers, setTeachers]     = useState<TeacherOption[]>([])
+  const [assigning, setAssigning]   = useState('')
+  const [assignError, setAssignError] = useState<{ id: string; text: string } | null>(null)
   const [saving, setSaving]         = useState(false)
   const [error, setError]           = useState('')
 
@@ -41,6 +46,32 @@ export default function ClassesPage() {
   }, [filterYear])
 
   useEffect(() => { fetchClasses() }, [fetchClasses])
+
+  // Only approved teachers can be homeroom teachers
+  useEffect(() => {
+    fetch('/api/admin/teachers').then(r => r.json())
+      .then(d => setTeachers((d.teachers ?? []).filter((x: TeacherOption) => x.status === 'active')))
+      .catch(() => setTeachers([]))
+  }, [])
+
+  async function assignHomeroom(classId: string, teacherId: string) {
+    setAssigning(classId); setAssignError(null)
+    try {
+      const res = await fetch('/api/admin/classes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: classId, homeroomTeacherId: teacherId || null }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
+      const teacher = teachers.find(x => x.id === teacherId)
+      setClasses(list => list.map(c => c.id === classId ? { ...c, homeroomTeacher: teacher ? { id: teacher.id, name: teacher.name } : null } : c))
+    } catch (e) {
+      setAssignError({ id: classId, text: e instanceof Error && e.message ? e.message : 'Не удалось сохранить' })
+    } finally {
+      setAssigning('')
+    }
+  }
 
   // Pre-select current year in form
   useEffect(() => {
@@ -66,12 +97,13 @@ export default function ClassesPage() {
           academicYearId: form.academicYearId,
           maxCapacity: form.maxCapacity ? parseInt(form.maxCapacity) : null,
           languageTrack: form.languageTrack,
+          homeroomTeacherId: form.homeroomTeacherId || undefined,
         }),
       })
       const data = await res.json()
       if (data.success) {
         setShowForm(false)
-        setForm({ name: '', gradeLevel: '', academicYearId: form.academicYearId, maxCapacity: '', languageTrack: 'ru' })
+        setForm({ name: '', gradeLevel: '', academicYearId: form.academicYearId, maxCapacity: '', languageTrack: 'ru', homeroomTeacherId: '' })
         fetchClasses()
       } else {
         setError(data.message ?? 'Ошибка при создании')
@@ -178,6 +210,17 @@ export default function ClassesPage() {
                 <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
               </div>
             </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1.5">Классный руководитель</label>
+              <div className="relative">
+                <select value={form.homeroomTeacherId} onChange={e => setForm(f => ({ ...f, homeroomTeacherId: e.target.value }))}
+                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40">
+                  <option value="">Назначить позже</option>
+                  {teachers.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
             <div className="flex items-end">
               <button type="submit" disabled={saving}
                 className="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
@@ -256,11 +299,25 @@ export default function ClassesPage() {
                         <div className="text-xs text-slate-400 mt-1">{fill}% заполнен</div>
                       </div>
                     )}
-                    {cls.homeroomTeacher && (
-                      <div className="text-xs text-slate-500 truncate">
-                        Классный рук.: <span className="font-semibold">{cls.homeroomTeacher.name}</span>
-                      </div>
-                    )}
+                    <label className="block">
+                      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                        Классный руководитель
+                        {assigning === cls.id && <Loader2 className="w-3 h-3 animate-spin text-slate-400" />}
+                      </span>
+                      <span className="relative block">
+                        <select value={cls.homeroomTeacher?.id ?? ''} disabled={assigning === cls.id}
+                          onChange={e => void assignHomeroom(cls.id, e.target.value)}
+                          className={`w-full appearance-none truncate pl-3 pr-8 py-2 rounded-xl text-sm border outline-none focus:border-[#334155]/40 disabled:opacity-60 ${cls.homeroomTeacher ? 'bg-[#F7F8FC] border-[#EEF0F8] font-semibold text-slate-700' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                          <option value="">Не назначен</option>
+                          {cls.homeroomTeacher && !teachers.some(x => x.id === cls.homeroomTeacher?.id) && (
+                            <option value={cls.homeroomTeacher.id}>{cls.homeroomTeacher.name}</option>
+                          )}
+                          {teachers.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                        </select>
+                        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                      </span>
+                      {assignError?.id === cls.id && <span role="alert" className="mt-1 block text-xs text-red-500">{assignError.text}</span>}
+                    </label>
                     <div className="mt-3 pt-3 border-t border-[#F7F8FC] flex justify-end">
                       <button onClick={() => handleDelete(cls.id)}
                         className="text-xs text-slate-400 hover:text-red-400 hover:bg-red-50 px-2 py-1 rounded-lg transition-colors">

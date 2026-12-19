@@ -781,7 +781,7 @@ export type CabinetTheme = typeof THEME['dark']
 /* ══════════════════════════════════════════════════════
    CABINET CONTEXT — shared by every page inside the shell
 ══════════════════════════════════════════════════════ */
-type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number; studentName: string; className: string; studentCode: string; saveDisplayName: (name: string) => Promise<void> }
+type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number; studentName: string; className: string; studentCode: string; availableRoles: Array<'student' | 'teacher' | 'guest'>; saveDisplayName: (name: string) => Promise<void> }
 const CabinetContext = createContext<CabinetCtx | null>(null)
 
 export function useCabinet(): CabinetCtx {
@@ -1118,7 +1118,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
 
           {/* Content — the current page */}
           <main className="flex-1 min-w-0">
-            <CabinetContext.Provider value={{ lang, th, xp, studentName, className, studentCode, saveDisplayName }}>
+            <CabinetContext.Provider value={{ lang, th, xp, studentName, className, studentCode, availableRoles, saveDisplayName }}>
               {children}
             </CabinetContext.Provider>
           </main>

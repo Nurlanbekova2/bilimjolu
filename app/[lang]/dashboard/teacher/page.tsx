@@ -7,6 +7,7 @@ import {
   BookMarked, CalendarClock, ClipboardList, Clock, GraduationCap, LayoutDashboard, Lock,
   LogOut, Menu, Moon, Newspaper, RefreshCw, ScrollText, Settings, Sun, Users, X,
 } from 'lucide-react'
+import RoleCards from '@/app/components/RoleCards'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
 import TeacherGrades from '@/app/components/teacher/TeacherGrades'
@@ -216,6 +217,7 @@ export default function TeacherDashboardPage() {
         <main className="mx-auto max-w-[1400px] px-3 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
           {loadError && <ErrorBox message={loadError} onRetry={() => void fetchData()} retryLabel={t.retry} />}
 
+          {active === 'home' && <div className="mb-6 text-bj-ink"><RoleCards currentRole="teacher" availableRoles={roles} lang={lang} /></div>}
           {pending && active !== 'settings' && (
             <Card className="mx-auto max-w-2xl p-7">
               <div className="flex items-start gap-4">
