@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ElementType } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import {
-  BookMarked, CalendarClock, ClipboardList, Clock, GraduationCap, LayoutDashboard, Languages,
+  BookMarked, CalendarClock, ClipboardList, Clock, GraduationCap, LayoutDashboard, Lock,
   LogOut, Menu, Moon, Newspaper, RefreshCw, ScrollText, Settings, Sun, Users, X,
 } from 'lucide-react'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
@@ -14,7 +14,7 @@ import TeacherAssignments from '@/app/components/teacher/TeacherAssignments'
 import TeacherSchedule from '@/app/components/teacher/TeacherSchedule'
 import TeacherRegulations from '@/app/components/teacher/TeacherRegulations'
 import { SchoolFeed, TeacherOverview, type DashData, type TabId } from '@/app/components/teacher/TeacherOverview'
-import { Button, Card, ErrorBox, PageHeader, Spinner, inputCls } from '@/app/components/teacher/ui'
+import { Button, Card, ErrorBox, PageHeader, Spinner } from '@/app/components/teacher/ui'
 import { TEACHER_T, toLang, type Lang, type TeacherDict } from '@/app/components/teacher/i18n'
 
 const THEME_KEY = 'bilimjolu-theme'
@@ -51,7 +51,7 @@ export default function TeacherDashboardPage() {
 
   const [active, setActive] = useState<TabId>('home')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(true)
   const [data, setData] = useState<DashData | null>(null)
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState(false)
@@ -63,7 +63,7 @@ export default function TeacherDashboardPage() {
     const timer = window.setTimeout(() => {
       setActive(readInitialTab())
       const saved = window.localStorage.getItem(THEME_KEY) ?? window.localStorage.getItem('bilimjolu-teacher-theme')
-      setDark(saved === 'dark')
+      setDark(saved !== 'light')
     }, 0)
     return () => window.clearTimeout(timer)
   }, [])
@@ -127,6 +127,8 @@ export default function TeacherDashboardPage() {
 
   const currentLabel = NAV.flatMap(s => s.items).find(i => i.id === (active === 'review' ? 'assignments' : active))?.label ?? 'home'
   const needsData = !pending && !loadError
+  const activeItem = NAV.flatMap(group => group.items).find(item => item.id === active)
+  const activeLabel = activeItem ? (t[activeItem.label] as string) : ''
   const initials = (data?.teacher.name || session?.user?.name || 'У').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
 
   const sidebar = (
@@ -158,6 +160,7 @@ export default function TeacherDashboardPage() {
                   {isActive && <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-[#D4B78E]" />}
                   <item.icon className={`h-[18px] w-[18px] ${isActive ? 'text-[#D4B78E]' : ''}`} />
                   {t[item.label] as string}
+                  {pending && item.id !== 'settings' && <Lock className="ml-auto h-3.5 w-3.5 text-white/35" aria-label={t.pendingTitle} />}
                   {item.id === 'assignments' && (data?.stats.toReview ?? 0) > 0 && (
                     <span className="ml-auto rounded-md bg-[#D4B78E] px-1.5 text-[11px] font-black text-[#1A2744]">{data?.stats.toReview}</span>
                   )}
@@ -194,12 +197,12 @@ export default function TeacherDashboardPage() {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <RoleSwitcher currentRole="teacher" availableRoles={roles} lang={lang} />
-            <label className="hidden items-center gap-1.5 rounded-xl border border-bj-line bg-bj-surface px-2.5 py-2 text-bj-ink-2 sm:flex" title={t.language}>
-              <Languages className="h-4 w-4" />
-              <select aria-label={t.language} value={lang} onChange={e => changeLang(e.target.value)} className="bg-transparent text-sm font-bold text-bj-ink outline-none">
-                <option value="ru">RU</option><option value="kg">KG</option><option value="en">EN</option>
-              </select>
-            </label>
+            <div role="group" aria-label={t.language} className="flex items-center gap-0.5 rounded-xl border border-bj-line bg-bj-surface p-1">
+              {(['ru', 'kg', 'en'] as const).map(code => (
+                <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-black uppercase transition sm:px-2.5 ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}>{code}</button>
+              ))}
+            </div>
             <button type="button" onClick={toggleTheme} className="rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink" aria-label={t.theme} title={t.theme}>
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -220,6 +223,7 @@ export default function TeacherDashboardPage() {
                 <div>
                   <h1 className="text-xl font-black text-bj-ink">{t.pendingTitle}</h1>
                   <p className="mt-2 text-sm leading-6 text-bj-ink-2">{t.pendingText}</p>
+                  {active !== 'home' && activeLabel && <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-bj-surface-2 px-3 py-2 text-sm font-semibold text-bj-ink-2"><Lock className="h-4 w-4 text-bj-brass" />{t.pendingSection.replace('{section}', activeLabel)}</p>}
                   <Button tone="secondary" icon={RefreshCw} loading={loading} onClick={() => void fetchData()} className="mt-5">{t.checkStatus}</Button>
                 </div>
               </div>
@@ -248,9 +252,12 @@ export default function TeacherDashboardPage() {
               </Card>
               <Card className="p-5">
                 <div className="mb-2 text-xs font-bold uppercase tracking-wide text-bj-muted">{t.interfaceLanguage}</div>
-                <select value={lang} onChange={e => changeLang(e.target.value)} className={`${inputCls} sm:max-w-xs`}>
-                  <option value="ru">Русский</option><option value="kg">Кыргызча</option><option value="en">English</option>
-                </select>
+                <div role="group" aria-label={t.interfaceLanguage} className="flex flex-wrap gap-2">
+                  {([['ru', 'Русский'], ['kg', 'Кыргызча'], ['en', 'English']] as const).map(([code, name]) => (
+                    <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang}
+                      className={`rounded-xl border px-4 py-2.5 text-sm font-bold transition ${code === lang ? 'bj-active border-transparent bg-bj-navy text-white' : 'border-bj-line bg-bj-surface-2 text-bj-ink-2 hover:text-bj-ink'}`}>{name}</button>
+                  ))}
+                </div>
               </Card>
               <Card className="p-5">
                 <div className="mb-3 text-xs font-bold uppercase tracking-wide text-bj-muted">{t.appearance}</div>

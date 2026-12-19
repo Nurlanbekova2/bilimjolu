@@ -1913,10 +1913,10 @@ select::-ms-expand {
   color: var(--bj-ink);
 }
 .bj-theme.bj-dark {
-  --bj-bg: #0E1422;
-  --bj-surface: #151D30;
-  --bj-surface-2: #1A2339;
-  --bj-line: #2A3551;
+  --bj-bg: #0B1222;
+  --bj-surface: #111A2E;
+  --bj-surface-2: #17213A;
+  --bj-line: #253152;
   --bj-ink: #EEF1F7;
   --bj-ink-2: #C2C8D5;
   --bj-muted: #8D95A8;
@@ -2002,3 +2002,10 @@ select::-ms-expand {
 @media (prefers-reduced-motion: reduce) {
   .lp-aurora, .lp-gradient-text, .lp-float, .lp-float-slow, .lp-marquee, .lp-bar, .lp-dot, .lp-ping { animation: none !important; }
 }
+
+/* Guest cabinet: landing-style backdrop (aurora + grid) behind the dark theme */
+.bj-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bj-theme:not(.bj-dark) .bj-backdrop { opacity: .35; }
+.bj-dark .bj-card-glass { background: rgba(17, 26, 46, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.bj-dark .bj-active { background: linear-gradient(90deg, #D4B78E, #C4A882); color: #1A2744; }
+.bj-dark .bj-active svg { color: #1A2744; }

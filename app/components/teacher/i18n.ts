@@ -19,6 +19,7 @@ const ru = {
   noClassesYet: 'Администратор ещё не назначил вам классы и предметы.', announcements: 'Объявления', news: 'Новости', events: 'Мероприятия',
   all: 'Все', important: 'Важно', readMore: 'Читать полностью', collapse: 'Свернуть', nothingHere: 'Пока ничего нет',
   pendingTitle: 'Профиль на проверке',
+  pendingSection: 'Раздел «{section}» откроется после одобрения.',
   pendingText: 'Администратор школы должен одобрить ваш профиль. После одобрения здесь появятся журнал, задания и ваши классы — входить заново не нужно.',
   checkStatus: 'Проверить статус',
   // classes
@@ -62,6 +63,7 @@ const kg: Dict = {
   noClassesYet: 'Администратор сизге азырынча класс жана предмет беките элек.', announcements: 'Жарыялар', news: 'Жаңылыктар', events: 'Иш-чаралар',
   all: 'Баары', important: 'Маанилүү', readMore: 'Толук окуу', collapse: 'Жыйноо', nothingHere: 'Азырынча эч нерсе жок',
   pendingTitle: 'Профиль текшерилүүдө',
+  pendingSection: '«{section}» бөлүмү жактырылгандан кийин ачылат.',
   pendingText: 'Мектептин администратору профилиңизди жактырышы керек. Жактырылгандан кийин бул жерде журнал, тапшырмалар жана класстарыңыз пайда болот — кайра кирүүнүн кереги жок.',
   checkStatus: 'Абалын текшерүү',
   classStudents: 'Окуучулар', classSubjects: 'Класстын предметтери', mySubjectsHere: 'Сиздин предметтер', code: 'Код', noStudents: 'Класста азырынча окуучу жок', searchStudent: 'Окуучуну издөө',
@@ -97,6 +99,7 @@ const en: Dict = {
   noClassesYet: 'The administration has not assigned classes or subjects to you yet.', announcements: 'Announcements', news: 'News', events: 'Events',
   all: 'All', important: 'Important', readMore: 'Read more', collapse: 'Collapse', nothingHere: 'Nothing here yet',
   pendingTitle: 'Profile under review',
+  pendingSection: 'The “{section}” section opens once you are approved.',
   pendingText: 'A school administrator needs to approve your profile. Once approved, your grade book, assignments and classes will appear here — no need to sign in again.',
   checkStatus: 'Check status',
   classStudents: 'Students', classSubjects: 'Class subjects', mySubjectsHere: 'Your subjects', code: 'Code', noStudents: 'No students in this class yet', searchStudent: 'Search student',
