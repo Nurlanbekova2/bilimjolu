@@ -118,7 +118,7 @@ export default function StudentRegisterPage() {
 
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex flex-shrink-0 items-center justify-center shadow-lg">
             <GraduationCap className="w-5 h-5 text-white" strokeWidth={2} />
           </div>
           <div>
@@ -159,13 +159,13 @@ export default function StudentRegisterPage() {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Mobile header */}
-        <header className="lg:hidden flex items-center justify-between px-5 py-4"
+        <header className="lg:hidden flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
           style={{ background: '#17172F', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center">
               <GraduationCap className="w-4 h-4 text-white" strokeWidth={2} />
             </div>
-            <span className="font-black text-white text-sm">Bilimjolu</span>
+            <span className="hidden font-black text-white text-sm min-[400px]:inline">Bilimjolu</span>
           </div>
           <nav className="flex items-center gap-1 p-1 rounded-xl" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
             <Link href="/register/student" className="px-3 py-1.5 rounded-lg text-xs font-black text-white" style={{ background: '#334155' }}>Ученик</Link>
@@ -180,7 +180,7 @@ export default function StudentRegisterPage() {
 
             {/* Page header */}
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex flex-shrink-0 items-center justify-center shadow-lg">
                 <UserPlus className="w-5 h-5 text-white" strokeWidth={2} />
               </div>
               <div>

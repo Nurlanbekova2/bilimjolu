@@ -56,7 +56,7 @@ export default function AnalyticsPage() {
             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
               <Icon className="w-5 h-5" style={{ color }} />
             </div>
-            <div className="text-2xl font-black text-[#17172F]">{value}</div>
+            <div className="text-xl sm:text-2xl font-black text-[#17172F]">{value}</div>
             <div className="text-xs text-slate-400 mt-0.5">{label}</div>
           </div>
         ))}

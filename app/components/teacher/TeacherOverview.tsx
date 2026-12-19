@@ -63,8 +63,8 @@ export function TeacherOverview({ data, lang, onNav }: { data: DashData; lang: L
         ))}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5">
           <Card className="overflow-hidden">
             <CardTitle aside={<button type="button" onClick={() => onNav('classes')} className="text-xs font-bold text-bj-brass hover:underline">{t.classes} →</button>}>{t.myClassesShort}</CardTitle>
             {data.classes.length === 0 ? <Empty icon={Users} text={t.noClassesYet} /> : (
@@ -87,7 +87,7 @@ export function TeacherOverview({ data, lang, onNav }: { data: DashData; lang: L
             {data.assignments.length === 0 ? <Empty icon={ClipboardList} text={t.noAssignments} /> : (
               <ul className="divide-y divide-bj-line">
                 {data.assignments.map(a => (
-                  <li key={a.id} className="flex items-center gap-4 px-5 py-3">
+                  <li key={a.id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-bold text-bj-ink">{a.title}</div>
                       <div className="text-xs font-semibold text-bj-muted">{a.className} · {a.subject}</div>

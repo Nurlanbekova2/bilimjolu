@@ -61,9 +61,9 @@ export default function AuditLogPage() {
 
       {/* Filters */}
       <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm flex flex-wrap gap-3">
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <select value={filterEntity} onChange={e => setFilterEntity(e.target.value)}
-            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none min-w-[160px]">
+            className="w-full sm:w-auto appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none min-w-[160px]">
             <option value="">Все объекты</option>
             {entityTypes.map(e => <option key={e} value={e}>{e}</option>)}
           </select>
@@ -71,7 +71,7 @@ export default function AuditLogPage() {
         </div>
         <input value={filterAction} onChange={e => setFilterAction(e.target.value)}
           placeholder="Фильтр по действию..."
-          className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[200px]" />
+          className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 w-full sm:w-auto sm:min-w-[200px]" />
         <button onClick={fetchLogs}
           className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
           Применить
@@ -79,8 +79,8 @@ export default function AuditLogPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-x-auto">
+        <div className="grid min-w-[860px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           {['Пользователь', 'Действие', 'Объект', 'Дата', 'IP'].map(h => (
             <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
           ))}
@@ -101,7 +101,7 @@ export default function AuditLogPage() {
           const ac = actionColor(log.action)
           return (
             <div key={log.id}
-              className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
+              className="grid min-w-[860px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
               <div className="flex flex-col justify-center min-w-0">
                 <div className="text-sm font-semibold text-[#17172F] truncate">{log.actor.name}</div>
                 {log.actor.email && <div className="text-xs text-slate-400 truncate">{log.actor.email}</div>}

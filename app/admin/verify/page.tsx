@@ -154,7 +154,7 @@ function AdminVerifyContent() {
           </div>
 
           {/* OTP inputs */}
-          <div className="flex gap-3 justify-center mb-6">
+          <div className="flex gap-2 sm:gap-3 justify-center mb-6">
             {digits.map((digit, i) => (
               <input
                 key={i}
@@ -167,7 +167,7 @@ function AdminVerifyContent() {
                 onKeyDown={(e) => handleKeyDown(i, e)}
                 onPaste={i === 0 ? handlePaste : undefined}
                 disabled={loading}
-                className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-900 focus:outline-none focus:border-slate-500 focus:bg-white transition disabled:opacity-50"
+                className="w-full min-w-0 max-w-12 h-12 sm:h-14 text-center text-xl font-bold rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-900 focus:outline-none focus:border-slate-500 focus:bg-white transition disabled:opacity-50"
               />
             ))}
           </div>

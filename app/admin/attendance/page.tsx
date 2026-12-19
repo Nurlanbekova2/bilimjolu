@@ -86,7 +86,7 @@ export default function AttendancePage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative">
             <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[180px]">
+              className="w-full sm:w-auto appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[180px]">
               <option value="">Все статусы</option>
               <option value="present">Присутствовал</option>
               <option value="absent">Отсутствовал</option>
@@ -96,14 +96,14 @@ export default function AttendancePage() {
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 whitespace-nowrap">С:</span>
+            <span className="w-6 text-xs text-slate-500 whitespace-nowrap sm:w-auto">С:</span>
             <input value={filterFrom} onChange={e => setFilterFrom(e.target.value)} type="date"
-              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
+              className="min-w-0 flex-1 px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 whitespace-nowrap">По:</span>
+            <span className="w-6 text-xs text-slate-500 whitespace-nowrap sm:w-auto">По:</span>
             <input value={filterTo} onChange={e => setFilterTo(e.target.value)} type="date"
-              className="px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
+              className="min-w-0 flex-1 px-3 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40" />
           </div>
           <button onClick={fetchAttendance}
             className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#334155] text-white hover:bg-[#6a4cc7] transition-colors">
@@ -119,8 +119,8 @@ export default function AttendancePage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-x-auto">
+        <div className="grid min-w-[780px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           {['Ученик', 'Класс · Предмет', 'Дата', 'Статус', 'Опозд.'].map(h => (
             <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
           ))}
@@ -141,7 +141,7 @@ export default function AttendancePage() {
           const st = STATUS_STYLE[a.status] ?? STATUS_STYLE.present
           return (
             <div key={a.id}
-              className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
+              className="grid min-w-[780px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
               <div className="flex flex-col justify-center min-w-0">
                 <div className="text-sm font-semibold text-[#17172F] truncate">{a.student.name}</div>
                 <div className="text-xs text-slate-400 font-mono">{a.student.studentCode}</div>

@@ -58,19 +58,19 @@ export default function MyClassesView({ lang }: { lang: Lang }) {
                 type="button"
                 onClick={() => { setActiveId(c.id); setQuery('') }}
                 aria-pressed={c.id === activeId}
-                className={`flex min-w-[150px] shrink-0 flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${c.id === activeId ? 'border-bj-navy bg-bj-navy text-white shadow-md' : 'border-bj-line bg-bj-surface text-bj-ink hover:border-bj-brass/60'}`}
+                className={`flex min-w-[150px] shrink-0 flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${c.id === activeId ? 'bj-active border-bj-navy bg-bj-navy text-white shadow-md' : 'border-bj-line bg-bj-surface text-bj-ink hover:border-bj-brass/60'}`}
               >
                 <span className="flex items-center gap-1.5 text-lg font-black">{c.name}{c.isHomeroom && <Star className="h-4 w-4 fill-current text-[#D4B78E]" />}</span>
-                <span className={`text-xs font-semibold ${c.id === activeId ? 'text-white/70' : 'text-bj-muted'}`}>{c.students.length} {t.students}</span>
+                <span className={`text-xs font-semibold ${c.id === activeId ? 'opacity-70' : 'text-bj-muted'}`}>{c.students.length} {t.students}</span>
               </button>
             ))}
           </div>
 
           {active && (
-            <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
               <Card className="overflow-hidden">
                 <CardTitle aside={
-                  <label className="relative w-48 sm:w-60">
+                  <label className="relative w-full sm:w-60">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bj-muted" />
                     <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchStudent} className={`${inputCls} py-2 pl-9`} />
                   </label>
@@ -78,13 +78,13 @@ export default function MyClassesView({ lang }: { lang: Lang }) {
                 {students.length === 0 ? <Empty icon={Users} text={t.noStudents} /> : (
                   <ol className="divide-y divide-bj-line">
                     {students.map((s, i) => (
-                      <li key={s.id} className="flex items-center gap-4 px-5 py-3">
+                      <li key={s.id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
                         <span className="w-6 text-right text-xs font-bold text-bj-muted">{i + 1}</span>
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-bj-brass-soft text-xs font-black text-bj-brass">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-bj-brass-soft text-xs font-black text-bj-brass">
                           {s.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                         </span>
-                        <span className="flex-1 font-semibold text-bj-ink">{s.name}</span>
-                        {s.studentCode && <span className="font-mono text-xs text-bj-muted">{s.studentCode}</span>}
+                        <span className="min-w-0 flex-1 font-semibold text-bj-ink">{s.name}</span>
+                        {s.studentCode && <span className="hidden font-mono text-xs text-bj-muted sm:inline">{s.studentCode}</span>}
                       </li>
                     ))}
                   </ol>

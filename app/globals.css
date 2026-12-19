@@ -2009,3 +2009,14 @@ select::-ms-expand {
 .bj-dark .bj-card-glass { background: rgba(17, 26, 46, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .bj-dark .bj-active { background: linear-gradient(90deg, #D4B78E, #C4A882); color: #1A2744; }
 .bj-dark .bj-active svg { color: #1A2744; }
+
+/* iPhone zooms the whole page in when a focused field is smaller than 16px */
+@media (max-width: 640px) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
+}
+
+/* On phones a grid child may shrink to its column, so one long unbreakable
+   line can no longer stretch the whole page sideways. */
+@layer base {
+  @media (max-width: 640px) { .grid > * { min-width: 0; } }
+}

@@ -181,7 +181,7 @@ export default function AcademicYearsPage() {
                   {st.label}
                 </span>
               </div>
-              <div className="flex items-center justify-between pt-3 border-t border-[#F7F8FC]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F7F8FC]">
                 <div className="flex items-center gap-3">
                   {!y.isCurrent && (
                     <button onClick={() => setCurrent(y.id)}
@@ -191,10 +191,10 @@ export default function AcademicYearsPage() {
                   )}
                   {y.isCurrent && <span className="text-xs text-[#334155] font-semibold">★ Текущий</span>}
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {(['planned','active','completed'] as const).map(s => (
                     <button key={s} onClick={() => updateStatus(y.id, s)}
-                      className={`text-xs px-2 py-0.5 rounded-lg transition-colors ${y.status === s ? 'font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+                      className={`text-xs px-2 py-1.5 sm:py-0.5 rounded-lg transition-colors ${y.status === s ? 'font-bold' : 'text-slate-400 hover:text-slate-600'}`}
                       style={y.status === s ? { background: STATUS_LABEL[s].bg, color: STATUS_LABEL[s].color } : {}}>
                       {STATUS_LABEL[s].label}
                     </button>

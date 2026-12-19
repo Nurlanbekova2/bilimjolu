@@ -192,7 +192,7 @@ export default function AchievementsAdminPage() {
           <div className="text-sm font-semibold">Значков пока нет — создайте первый</div>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {badges.map(b => (
             <div key={b.id}
               className={`bg-white rounded-2xl border p-4 shadow-sm transition-all ${selected?.id === b.id ? 'border-[#334155]' : 'border-[#EEF0F8]'} ${b.isActive ? '' : 'opacity-60'}`}>

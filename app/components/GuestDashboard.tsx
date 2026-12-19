@@ -15,7 +15,7 @@ import { AnimatedSubjectCard } from '@/app/components/subjects/AnimatedSubjectCa
 import { GenericSubjectIllustration, SubjectIllustration } from '@/app/components/subjects/SubjectIllustration'
 import SubjectQuiz from '@/app/components/SubjectQuiz'
 import { resolveSubjects } from '@/lib/subject-catalog'
-import { SUBJECTS, getSubjectConfig } from '@/lib/subject-config'
+import { SUBJECTS } from '@/lib/subject-config'
 import { getSubjectInfo } from '@/lib/subject-info'
 
 type Locale = 'ru' | 'kg' | 'en'
@@ -41,8 +41,9 @@ const pendingCopy: Record<Locale, string> = {
 const LOCALE_TAG: Record<Locale, string> = { ru: 'ru-RU', kg: 'ky-KG', en: 'en-GB' }
 
 const HERO_SUBJECTS = ['mathematics', 'physics', 'chemistry', 'informatics'].map(code => SUBJECTS.find(s => s.code === code)!).filter(Boolean)
-const HERO_POSITIONS = ['left-[4%] top-[2%]', 'right-[2%] top-[0%]', 'right-[2%] bottom-[12%]', 'left-[38%] bottom-[0%]']
-const HERO_SIZES = ['h-28 w-28', 'h-24 w-24', 'h-24 w-24', 'h-20 w-20']
+// Phones: a tidy 2×2 grid. From sm up: a loose floating cluster.
+const HERO_POSITIONS = ['left-0 top-0 sm:left-[4%] sm:top-[2%]', 'right-0 top-3 sm:right-[2%] sm:top-0', 'bottom-0 right-0 sm:bottom-[12%] sm:right-[2%]', 'bottom-3 left-0 sm:bottom-0 sm:left-[38%]']
+const HERO_SIZES = ['h-20 w-24 sm:h-28 sm:w-28', 'h-20 w-24 sm:h-24 sm:w-24', 'h-20 w-24 sm:h-24 sm:w-24', 'h-20 w-24 sm:h-20 sm:w-20']
 
 function localized(value: unknown, lang: Locale): string {
   if (typeof value === 'string') return value
@@ -157,27 +158,33 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
       <div className="lp-grid absolute inset-0" />
     </div>
     <header className="sticky top-0 z-30 border-b border-bj-line bg-bj-bg/75 backdrop-blur-xl">
-      <div className="mx-auto flex min-h-[72px] w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
-        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-bj-line text-bj-ink lg:hidden" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? t.close : t.menu} aria-expanded={menuOpen}>{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+      <div className="mx-auto flex min-h-[64px] w-full max-w-[1400px] items-center gap-2.5 px-3 sm:min-h-[72px] sm:gap-3 sm:px-6 xl:gap-6">
+        <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-bj-line text-bj-ink xl:hidden" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? t.close : t.menu} aria-expanded={menuOpen}>{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         <button onClick={() => selectTab('home')} className="flex shrink-0 items-center gap-3 text-left" aria-label="Bilimjolu">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-bj-navy text-[#F4ECDF] shadow-sm"><GraduationCap className="h-6 w-6" /></span>
-          <span><span className="block text-[17px] font-black leading-tight tracking-tight text-bj-ink">Bilimjolu</span><span className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-bj-brass sm:block">{t.heroTag}</span></span>
+          <span className="hidden min-[440px]:block"><span className="block text-[17px] font-black leading-tight tracking-tight text-bj-ink">Bilimjolu</span><span className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-bj-brass sm:block">{t.heroTag}</span></span>
         </button>
-        <nav aria-label={t.menu} className="ml-2 hidden items-center gap-1 lg:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${active === id ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}><Icon className={`h-[17px] w-[17px] ${active === id ? 'text-[#D4B78E]' : ''}`} />{label}</button>)}</nav>
+        <nav aria-label={t.menu} className="ml-2 hidden items-center gap-1 xl:flex">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`relative flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition 2xl:px-3.5 ${active === id ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}><Icon className={`h-[17px] w-[17px] ${active === id ? 'text-[#D4B78E]' : ''}`} />{label}</button>)}</nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <RoleSwitcher currentRole={currentRole} availableRoles={availableRoles} lang={lang} />
-          <span className="hidden items-center gap-2 rounded-full border border-bj-line bg-bj-surface-2 px-3 py-2 text-sm font-bold text-bj-ink-2 xl:inline-flex"><UserRound className="h-4 w-4 text-bj-brass" />{t.guest}</span>
+          <span className="hidden items-center gap-2 rounded-full border border-bj-line bg-bj-surface-2 px-3 py-2 text-sm font-bold text-bj-ink-2 2xl:inline-flex"><UserRound className="h-4 w-4 text-bj-brass" />{t.guest}</span>
           <div role="group" aria-label={t.language} className="flex items-center gap-0.5 rounded-xl border border-bj-line bg-bj-surface-2 p-1">
             {(['ru', 'kg', 'en'] as const).map(code => (
-              <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang} className={`rounded-lg px-2 py-1.5 text-xs font-black uppercase transition ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface hover:text-bj-ink'}`}>{code}</button>
+              <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang} className={`min-h-8 rounded-lg px-2 py-1.5 text-xs font-black uppercase transition ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface hover:text-bj-ink'}`}>{code}</button>
             ))}
           </div>
-          <button type="button" onClick={toggleTheme} className="rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink" aria-label={t.theme} title={t.theme}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
-          <button type="button" onClick={() => void signOut({ callbackUrl: '/register' })} className="inline-flex items-center gap-2 rounded-xl border border-bj-line bg-bj-surface px-3 py-2.5 text-sm font-bold text-bj-ink-2 hover:border-bj-bad/40 hover:text-bj-bad" title={t.logout}><LogOut className="h-4 w-4" /><span className="hidden md:inline">{t.logout}</span></button>
+          <button type="button" onClick={toggleTheme} className="hidden rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink sm:block" aria-label={t.theme} title={t.theme}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+          <button type="button" onClick={() => void signOut({ callbackUrl: '/register' })} className="hidden items-center gap-2 rounded-xl border border-bj-line bg-bj-surface px-3 py-2.5 text-sm font-bold text-bj-ink-2 hover:border-bj-bad/40 hover:text-bj-bad sm:inline-flex" title={t.logout} aria-label={t.logout}><LogOut className="h-4 w-4" /><span className="hidden md:inline">{t.logout}</span></button>
         </div>
       </div>
     </header>
-    {menuOpen && <nav aria-label={t.menu} className="fixed inset-x-0 top-[73px] z-20 grid gap-1 border-b border-bj-line bg-bj-surface p-3 shadow-xl lg:hidden">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left font-bold transition ${active === id ? 'bj-active bg-bj-navy text-white' : 'text-bj-ink hover:bg-bj-surface-2'}`}><Icon className="h-5 w-5" />{label}<ArrowRight className="ml-auto h-4 w-4 opacity-50" /></button>)}</nav>}
+    {menuOpen && <nav aria-label={t.menu} className="fixed inset-x-0 top-[65px] z-20 grid max-h-[calc(100dvh-65px)] gap-1 overflow-y-auto sm:top-[73px] border-b border-bj-line bg-bj-surface p-3 shadow-xl xl:hidden">{nav.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => selectTab(id)} aria-current={active === id ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left font-bold transition ${active === id ? 'bj-active bg-bj-navy text-white' : 'text-bj-ink hover:bg-bj-surface-2'}`}><Icon className="h-5 w-5" />{label}<ArrowRight className="ml-auto h-4 w-4 opacity-50" /></button>)}
+      {/* On phones the header has no room for these two */}
+      <div className="mt-1 grid grid-cols-2 gap-2 border-t border-bj-line pt-3 sm:hidden">
+        <button type="button" onClick={toggleTheme} className="flex items-center justify-center gap-2 rounded-xl border border-bj-line px-3 py-3 text-sm font-bold text-bj-ink">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}{t.theme}</button>
+        <button type="button" onClick={() => void signOut({ callbackUrl: '/register' })} className="flex items-center justify-center gap-2 rounded-xl border border-bj-line px-3 py-3 text-sm font-bold text-bj-bad"><LogOut className="h-4 w-4" />{t.logout}</button>
+      </div>
+    </nav>}
 
     <main className="relative z-10 mx-auto max-w-[1360px] space-y-7 px-4 py-6 sm:px-6 sm:py-9">
       {pendingStudent && <div role="status" className="flex items-start gap-3 rounded-2xl border border-bj-warn/30 bg-bj-warn-soft px-5 py-4 text-sm font-semibold text-bj-warn"><Clock className="mt-0.5 h-4 w-4 shrink-0" />{pendingCopy[lang] ?? pendingCopy.ru}</div>}
@@ -204,7 +211,7 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5 }} className="mt-8 flex flex-wrap gap-3">{nav.slice(1, 4).map(({ id, label, icon: Icon }, index) => <button key={id} onClick={() => selectTab(id)} className={`group inline-flex items-center gap-2.5 rounded-2xl px-5 py-3.5 text-sm font-black transition hover:-translate-y-0.5 ${index === 0 ? 'bg-gradient-to-r from-[#D4B78E] via-[#ecd5ab] to-[#C4A882] text-[#1A2744] shadow-[0_18px_50px_-12px_rgba(212,183,142,0.6)]' : 'lp-glass text-white hover:bg-white/[0.12]'}`}><Icon className={`h-4 w-4 ${index === 0 ? 'text-[#8B6F47]' : 'text-[#D4B78E]'}`} />{label}<ArrowRight className="h-4 w-4 opacity-60 transition-transform group-hover:translate-x-0.5" /></button>)}</motion.div>
               <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-white/55"><MapPin className="h-4 w-4 text-[#D4B78E]" />{t.address}</div>
             </div>
-            <div aria-hidden="true" className="relative mx-auto h-[360px] w-full max-w-[440px]">
+            <div aria-hidden="true" className="relative mx-auto h-[280px] w-full max-w-[440px] sm:h-[360px]">
               {HERO_SUBJECTS.map((s, i) => (
                 <motion.div key={s.code} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.4 + i * 0.18 }} className={`absolute ${HERO_POSITIONS[i]}`}>
                   <div className={`${i % 2 ? 'lp-float-slow' : 'lp-float'} rounded-[28px] p-3 shadow-2xl`} style={{ background: s.cardGradient, boxShadow: `0 30px 70px -25px ${s.colors.glow}`, animationDelay: `${i * 0.7}s` }}>
@@ -213,7 +220,7 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
                   </div>
                 </motion.div>
               ))}
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.2 }} className="lp-glass lp-float absolute left-0 top-[54%] flex items-center gap-3 rounded-2xl px-4 py-3 shadow-2xl" style={{ animationDelay: '1.2s' }}>
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.2 }} className="lp-glass lp-float absolute left-0 top-[54%] hidden items-center sm:flex gap-3 rounded-2xl px-4 py-3 shadow-2xl" style={{ animationDelay: '1.2s' }}>
                 <CalendarDays className="h-5 w-5 text-[#D4B78E]" /><div><p className="text-[11px] font-semibold text-white/55">{t.founded}</p><p className="text-lg font-black leading-tight">2010</p></div>
               </motion.div>
             </div>
@@ -296,7 +303,7 @@ export default function GuestDashboard({ lang, availableRoles = ['guest'], curre
           {selectedInfo && selected.illustration && selectedInfo.questions.length > 0 && <section>
             <h3 className="mb-1 flex items-center gap-2 text-xl font-black text-bj-ink"><Trophy className="h-5 w-5 text-bj-brass" />{t.quiz}</h3>
             <p className="mb-4 text-sm text-bj-muted">{t.quizNote}</p>
-            <SubjectQuiz key={selected.key} questions={selectedInfo.questions} config={getSubjectConfig(selected.illustration)} lang={lang} practice />
+            <SubjectQuiz key={selected.key} questions={selectedInfo.questions} subjectCode={selected.illustration} lang={lang} practice />
           </section>}
           </div>
         ) : (

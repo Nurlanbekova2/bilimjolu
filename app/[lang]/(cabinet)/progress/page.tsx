@@ -89,7 +89,7 @@ export default function ProgressPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-black text-[#17172F] mb-3 flex items-center gap-3">
+          <h1 className="text-3xl sm:text-4xl font-black text-[#17172F] mb-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#334155] to-[#5B8DEF] flex items-center justify-center shadow-lg">
               <BarChart3 className="w-6 h-6 text-white" strokeWidth={2.5} />
             </div>

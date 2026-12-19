@@ -201,7 +201,7 @@ function Logo() {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#D4B78E] to-[#8B6F47] shadow-lg shadow-[#8B6F47]/30">
         <GraduationCap className="h-5 w-5 text-[#1A2744]" strokeWidth={2.4} />
       </span>
-      <span className="text-lg font-black tracking-tight">Bilimjolu</span>
+      <span className="text-lg font-black max-[430px]:group-data-[compact=true]:hidden tracking-tight">Bilimjolu</span>
     </span>
   )
 }
@@ -502,8 +502,8 @@ function RegisterContent() {
 
       {/* nav */}
       <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-white/10 bg-[#0b1222]/75 backdrop-blur-xl' : ''}`}>
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:h-20 sm:px-8">
-          <a href="#top" aria-label="Bilimjolu"><Logo /></a>
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:h-20 sm:px-8">
+          <a href="#top" aria-label="Bilimjolu" data-compact={signedIn} className="group"><Logo /></a>
           <div className="hidden items-center gap-1 lg:flex">
             {(Object.entries(t.nav) as [string, string][]).map(([id, label]) => (
               <a key={id} href={`#${id}`} className="rounded-full px-4 py-2 text-sm font-semibold text-white/65 transition hover:bg-white/5 hover:text-white">{label}</a>
@@ -517,7 +517,7 @@ function RegisterContent() {
               ))}
             </div>
             {signedIn
-              ? <Link href={cabinetHref} className="rounded-full bg-gradient-to-r from-[#D4B78E] to-[#C4A882] px-4 py-2 text-sm font-black text-[#1A2744] transition hover:brightness-105">{t.cabinet}</Link>
+              ? <Link href={cabinetHref} className="rounded-full bg-gradient-to-r from-[#D4B78E] to-[#C4A882] whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm font-black text-[#1A2744] transition hover:brightness-105">{t.cabinet}</Link>
               : <Link href="/auth/login" className="rounded-full px-2 py-2 text-sm font-bold text-white/80 transition hover:text-white sm:px-4">{t.login}</Link>}
             <a href="#start" className="hidden rounded-full bg-white px-4 py-2 text-sm font-black text-[#1A2744] transition hover:bg-[#f4ecdf] sm:block">{t.start}</a>
           </div>

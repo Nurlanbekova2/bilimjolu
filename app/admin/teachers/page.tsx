@@ -157,7 +157,7 @@ export default function TeachersPage() {
                   </div>
                 )}
               </div>
-              <div className="mt-3 pt-3 border-t border-[#F7F8FC] flex items-center justify-between">
+              <div className="mt-3 pt-3 border-t border-[#F7F8FC] flex flex-wrap items-center justify-between gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${t.status === 'active' ? 'bg-[#ECFDF5] text-[#16a34a]' : t.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
                   {t.status === 'active' ? 'Активен' : t.status === 'pending' ? 'Ожидает проверки' : 'Отключён'}
                 </span>

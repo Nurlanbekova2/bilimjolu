@@ -165,7 +165,7 @@ export default function StudentsPage() {
             <select
               value={filterGrade}
               onChange={e => setFilterGrade(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[150px]"
+              className="w-full sm:w-auto appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[150px]"
             >
               <option value="">Все классы</option>
               {grades.map(g => <option key={g} value={g}>{g} класс</option>)}
@@ -176,7 +176,7 @@ export default function StudentsPage() {
             <select
               value={filterGender}
               onChange={e => setFilterGender(e.target.value)}
-              className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[130px]"
+              className="w-full sm:w-auto appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 transition-colors min-w-[130px]"
             >
               <option value="">Все</option>
               <option value="male">Мальчики</option>
@@ -194,8 +194,8 @@ export default function StudentsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-x-auto">
+        <div className="grid min-w-[860px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           {['Ученик', 'Класс', 'Код', 'Пол', ''].map(h => (
             <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
           ))}
@@ -219,7 +219,7 @@ export default function StudentsPage() {
 
         {!loading && filtered.map((s) => (
           <div key={s.id}
-            className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors"
+            className="grid min-w-[860px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div

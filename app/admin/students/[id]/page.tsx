@@ -145,9 +145,9 @@ export default function StudentDetailPage() {
       </div>
 
       {/* Карточка с основной информацией */}
-      <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white shadow-lg">
-        <div className="flex items-start gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-black">
+      <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-black">
             {student.firstName[0]}{student.lastName[0]}
           </div>
           <div className="flex-1">
@@ -183,7 +183,7 @@ export default function StudentDetailPage() {
       </div>
 
       {/* Вкладки */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-1.5 inline-flex gap-1 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-1.5 flex max-w-full sm:inline-flex gap-1 overflow-x-auto">
         {[
           { id: 'info', label: 'Информация', icon: User },
           { id: 'grades', label: 'Оценки', icon: BookOpen },

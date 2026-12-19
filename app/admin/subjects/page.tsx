@@ -158,8 +158,8 @@ export default function SubjectsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[1fr_2fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-x-auto">
+        <div className="grid min-w-[480px] grid-cols-[1fr_2fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           {['Код', 'Название', 'Классов', 'Статус'].map(h => (
             <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
           ))}
@@ -178,7 +178,7 @@ export default function SubjectsPage() {
         )}
         {!loading && subjects.map((s) => (
           <div key={s.id}
-            className={`grid grid-cols-[1fr_2fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 transition-colors ${s.isActive ? 'hover:bg-[#F9F9FF]' : 'opacity-50 bg-slate-50/50'}`}>
+            className={`grid min-w-[480px] grid-cols-[1fr_2fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 transition-colors ${s.isActive ? 'hover:bg-[#F9F9FF]' : 'opacity-50 bg-slate-50/50'}`}>
             <div className="flex items-center">
               <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#F7F8FC] border border-[#EEF0F8] text-slate-600">
                 {s.code}

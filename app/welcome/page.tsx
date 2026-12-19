@@ -86,7 +86,7 @@ export default function WelcomePage() {
           className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-slate-200/60"
         >
           {/* Верхняя часть - Картинка школы */}
-          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
+          <div className="relative h-48 sm:h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
             {/* Картинка школы (если есть) */}
             <img 
               src="/images/school-building.jpg" 
@@ -138,12 +138,12 @@ export default function WelcomePage() {
               transition={{ delay: 0.4 }}
             >
               {/* Заголовок */}
-              <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
+              <h1 className="text-[1.65rem] leading-tight break-words sm:text-5xl sm:leading-tight font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
                 {firstName ? `Добро пожаловать, ${firstName}!` : 'Добро пожаловать!'}
               </h1>
 
               {/* Подзаголовок */}
-              <p className="text-2xl font-semibold text-gray-800 mb-3">
+              <p className="text-lg sm:text-2xl font-semibold text-gray-800 mb-3">
                 Регистрация в Bilimjolu завершена
               </p>
 

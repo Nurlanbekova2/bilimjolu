@@ -72,7 +72,7 @@ export default function PaymentsPage() {
             <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: bg }}>
               <Banknote className="w-4 h-4" style={{ color }} />
             </div>
-            <div className="text-2xl font-black text-[#17172F]">{value}</div>
+            <div className="text-xl sm:text-2xl font-black text-[#17172F]">{value}</div>
             <div className="text-xs text-slate-400 mt-0.5">{label}</div>
           </div>
         ))}
@@ -82,7 +82,7 @@ export default function PaymentsPage() {
       <div className="bg-white rounded-2xl border border-[#EEF0F8] p-4 shadow-sm flex gap-3">
         <div className="relative">
           <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-            className="appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[160px]">
+            className="w-full sm:w-auto appearance-none pl-4 pr-8 py-2.5 rounded-xl text-sm bg-[#F7F8FC] border border-[#EEF0F8] text-slate-700 outline-none focus:border-[#334155]/40 min-w-[160px]">
             <option value="">Все статусы</option>
             {Object.entries(STATUS_STYLE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
@@ -91,8 +91,8 @@ export default function PaymentsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-hidden">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm overflow-x-auto">
+        <div className="grid min-w-[780px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-[#EEF0F8] bg-[#F7F8FC]">
           {['Ученик', 'Сумма', 'Метод', 'Дата', 'Статус'].map(h => (
             <div key={h} className="text-xs font-bold text-slate-400 uppercase tracking-wide">{h}</div>
           ))}
@@ -112,7 +112,7 @@ export default function PaymentsPage() {
           const st = STATUS_STYLE[p.status] ?? STATUS_STYLE.pending
           return (
             <div key={p.id}
-              className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
+              className="grid min-w-[780px] grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-4 border-b border-[#F7F8FC] last:border-0 hover:bg-[#F9F9FF] transition-colors">
               <div className="flex flex-col justify-center min-w-0">
                 <div className="text-sm font-semibold text-[#17172F] truncate">{p.student?.name ?? '—'}</div>
                 {p.student?.studentCode && <div className="text-xs text-slate-400 font-mono">{p.student.studentCode}</div>}

@@ -68,7 +68,7 @@ export default function AssignmentsPage() {
       </div>
 
       {/* Filter */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[['', 'Все'], ['published', 'Опубликованные'], ['unpublished', 'Черновики']].map(([v, l]) => (
           <button key={v} onClick={() => setFilterPublished(v)}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${filterPublished === v ? 'bg-[#334155] text-white' : 'bg-white border border-[#EEF0F8] text-slate-500 hover:border-[#334155]/30'}`}>

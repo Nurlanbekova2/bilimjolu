@@ -89,13 +89,13 @@ export default function LibraryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по названию или автору..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm outline-none focus:border-[#334155]/40"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40"
               />
             </div>
             <div className="relative min-w-[200px]">
               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm outline-none focus:border-[#334155]/40 appearance-none">
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 appearance-none">
                 <option value={ALL}>Все предметы</option>
                 {categories.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
@@ -104,7 +104,7 @@ export default function LibraryPage() {
               <div className="relative min-w-[150px]">
                 <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm outline-none focus:border-[#334155]/40 appearance-none">
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#334155]/40 appearance-none">
                   <option value={ALL}>Все классы</option>
                   {grades.map(g => <option key={g} value={String(g)}>{g} класс</option>)}
                 </select>

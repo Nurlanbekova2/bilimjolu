@@ -189,31 +189,31 @@ export default function TeacherDashboardPage() {
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-bj-line bg-bj-surface/90 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-bj-line bg-bj-surface/90 px-3 py-3 sm:gap-3 backdrop-blur sm:px-6">
           <button type="button" onClick={() => setMenuOpen(true)} className="rounded-xl border border-bj-line p-2 text-bj-ink lg:hidden" aria-label={t.menu}><Menu className="h-5 w-5" /></button>
           <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-wide text-bj-muted">{t.teacher}</div>
             <div className="truncate text-sm font-black text-bj-ink">{t[currentLabel] as string}</div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <RoleSwitcher currentRole="teacher" availableRoles={roles} lang={lang} />
             <div role="group" aria-label={t.language} className="flex items-center gap-0.5 rounded-xl border border-bj-line bg-bj-surface p-1">
               {(['ru', 'kg', 'en'] as const).map(code => (
                 <button key={code} type="button" onClick={() => code !== lang && changeLang(code)} aria-pressed={code === lang}
-                  className={`rounded-lg px-2 py-1.5 text-xs font-black uppercase transition sm:px-2.5 ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}>{code}</button>
+                  className={`min-h-8 rounded-lg px-2 py-1.5 text-xs font-black uppercase transition sm:px-2.5 ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}>{code}</button>
               ))}
             </div>
-            <button type="button" onClick={toggleTheme} className="rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink" aria-label={t.theme} title={t.theme}>
+            <button type="button" onClick={toggleTheme} className="hidden rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink sm:block" aria-label={t.theme} title={t.theme}>
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <button type="button" onClick={() => void fetchData()} className="rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink" aria-label={t.refresh} title={t.refresh}>
+            <button type="button" onClick={() => void fetchData()} className="hidden rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink sm:block" aria-label={t.refresh} title={t.refresh}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <span className="hidden h-10 w-10 items-center justify-center rounded-xl bg-bj-brass-soft text-sm font-black text-bj-brass sm:flex" title={data?.teacher.name || session?.user?.email || ''}>{initials}</span>
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto max-w-[1400px] px-3 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
           {loadError && <ErrorBox message={loadError} onRetry={() => void fetchData()} retryLabel={t.retry} />}
 
           {pending && active !== 'settings' && (

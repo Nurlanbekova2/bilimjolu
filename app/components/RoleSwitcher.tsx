@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, GraduationCap, UserRound, UsersRound } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'guest'
@@ -23,6 +23,18 @@ const roleIcons = { student: GraduationCap, teacher: UsersRound, guest: UserRoun
 export default function RoleSwitcher({ currentRole, availableRoles, lang }: RoleSwitcherProps) {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // A fixed overlay would only cover the header (its backdrop-filter makes it
+  // the containing block), so listen for outside taps on the document instead.
+  useEffect(() => {
+    if (!isOpen) return
+    const close = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false) }
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIsOpen(false) }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', closeOnEscape) }
+  }, [isOpen])
 
   if (availableRoles.length <= 1) {
     return null // Нет смысла показывать если только одна роль
@@ -43,20 +55,21 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
   const CurrentIcon = roleIcons[currentRole]
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="sm:relative">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-all text-sm font-semibold text-slate-900"
+        aria-expanded={isOpen}
+        aria-label={currentLabel}
+        className="flex h-10 items-center gap-1 sm:gap-2 px-2.5 sm:px-3 sm:py-2 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-all text-sm font-semibold text-slate-900"
       >
         <CurrentIcon className="h-4 w-4" />
-        <span>{currentLabel}</span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="hidden sm:inline">{currentLabel}</span>
+        <ChevronDown className={`hidden h-4 w-4 min-[400px]:block transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-20">
+          <div className="absolute inset-x-3 top-full mt-2 sm:inset-x-auto sm:right-0 sm:w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-20">
             {availableRoles.map((role) => {
               const label = roleLabels[role][lang as keyof typeof roleLabels.student] || roleLabels[role].ru
               const Icon = roleIcons[role]
@@ -79,7 +92,6 @@ export default function RoleSwitcher({ currentRole, availableRoles, lang }: Role
               )
             })}
           </div>
-        </>
       )}
     </div>
   )

@@ -114,7 +114,7 @@ export default function StudentManagementPage() {
       </div>
 
       {/* Вкладки */}
-      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-1.5 inline-flex gap-1">
+      <div className="bg-white rounded-2xl border border-[#EEF0F8] shadow-sm p-1.5 flex max-w-full gap-1 overflow-x-auto sm:inline-flex">
         {TAB_ITEMS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

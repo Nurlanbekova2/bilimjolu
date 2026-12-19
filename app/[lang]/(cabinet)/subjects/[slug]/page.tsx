@@ -408,7 +408,7 @@ async function SubjectDetail({
           </div>
           <SubjectQuiz
             questions={content.questions}
-            config={config}
+            subjectCode={config.code}
             lang={lang}
           />
         </div>

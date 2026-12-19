@@ -92,18 +92,18 @@ export default function SchoolMap({ locale }: { locale: Locale }) {
         {/* Header */}
         <div className="mb-12 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold mb-5"
-            style={{ background:'rgba(51,65,85,0.12)', color:'#475569',
+            style={{ background:'rgba(51,65,85,0.12)', color:'var(--bj-ink-2, #475569)',
               border:'1px solid rgba(51,65,85,0.25)',
               boxShadow:'0 0 20px rgba(51,65,85,0.1)' }}>
             <MapPin className="w-3.5 h-3.5"/>
             {t.badge}
           </div>
-          <h2 className="text-4xl font-black mb-2"
-            style={{ background:'linear-gradient(135deg,#334155,#475569,#ec4899)',
+          <h2 className="text-3xl sm:text-4xl font-black mb-2"
+            style={{ background:'linear-gradient(135deg,var(--bj-ink, #334155),var(--bj-ink-2, #475569),#ec4899)',
               WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>
             {t.title}
           </h2>
-          <p className="text-sm" style={{ color:'#64748b' }}>{t.subtitle}</p>
+          <p className="text-sm" style={{ color:'var(--bj-muted, #64748b)' }}>{t.subtitle}</p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6 items-stretch">
@@ -122,7 +122,7 @@ export default function SchoolMap({ locale }: { locale: Locale }) {
             </div>
             <a href={SCHOOL.twoGisUrl} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02]"
-              style={{ background:'rgba(51,65,85,0.08)', color:'#334155', border:'1px solid rgba(51,65,85,0.2)' }}>
+              style={{ background:'var(--bj-surface-2, rgba(51,65,85,0.08))', color:'var(--bj-ink, #334155)', border:'1px solid var(--bj-line, rgba(51,65,85,0.2))' }}>
               <MapPin className="w-4 h-4"/>
               {t.openMap} — 2GIS
               <ExternalLink className="w-3.5 h-3.5 opacity-70"/>

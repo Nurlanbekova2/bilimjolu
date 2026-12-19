@@ -32,7 +32,7 @@ export function Card({ children, className = '', as: Tag = 'section' }: { childr
 
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-bj-line px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bj-line px-5 py-4">
       <h2 className="text-[15px] font-black text-bj-ink">{children}</h2>
       {aside}
     </div>
@@ -50,7 +50,7 @@ export function Field({ label, children, className = '' }: { label: string; chil
 
 type ButtonTone = 'primary' | 'secondary' | 'ghost' | 'danger'
 const tones: Record<ButtonTone, string> = {
-  primary: 'bg-bj-navy text-white hover:bg-bj-navy-2 shadow-sm',
+  primary: 'bj-active bg-bj-navy text-white hover:bg-bj-navy-2 shadow-sm',
   secondary: 'border border-bj-line bg-bj-surface text-bj-ink hover:border-bj-brass/60 hover:bg-bj-surface-2',
   ghost: 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink',
   danger: 'text-bj-bad hover:bg-bj-bad-soft',

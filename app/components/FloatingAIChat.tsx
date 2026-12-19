@@ -25,7 +25,7 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
       {/* Floating button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
+        className={`fixed bottom-4 right-4 w-14 h-14 sm:bottom-6 sm:right-6 sm:w-16 sm:h-16 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
         }`}
         style={{ 
@@ -63,7 +63,7 @@ export default function FloatingAIChat({ locale }: { locale: Locale }) {
           
           {/* Chat container */}
           <div 
-            className="fixed bottom-24 right-6 w-[calc(100vw-3rem)] max-w-md z-50 shadow-2xl rounded-2xl overflow-hidden animate-slide-up"
+            className="fixed bottom-20 right-3 w-[calc(100vw-1.5rem)] sm:bottom-24 sm:right-6 sm:w-[calc(100vw-3rem)] max-w-md z-50 shadow-2xl rounded-2xl overflow-hidden animate-slide-up"
             style={{ 
               background: P.white,
               height: 'min(680px, calc(100dvh - 8rem))',

@@ -117,7 +117,7 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-16"
         >
-          <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-pink-600 to-slate-600 bg-clip-text text-transparent">
+          <h2 className="text-3xl break-words sm:text-5xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-pink-600 to-slate-600 bg-clip-text text-transparent">
             Добро пожаловать в Bilimjolu!
           </h2>
           <p className="text-xl text-gray-700 max-w-2xl mx-auto">

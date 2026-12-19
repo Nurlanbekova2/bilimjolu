@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from 'react'
 import { BookOpen, CheckCircle, ChevronRight, RotateCcw, Star, ThumbsUp, Trophy, XCircle } from 'lucide-react'
 import type { QuizQuestion } from '@/lib/subject-content'
-import type { SubjectConfig } from '@/lib/subject-config'
+import { getSubjectConfig } from '@/lib/subject-config'
 
 interface Props {
   questions: QuizQuestion[]
-  config: SubjectConfig
+  /** Plain code, not the config: its icon is a function and cannot cross the server → client boundary. */
+  subjectCode: string
   lang: string
   /** Guest practice: the score is shown but not saved. */
   practice?: boolean
@@ -15,7 +16,7 @@ interface Props {
 
 type Phase = 'quiz' | 'result'
 
-export default function SubjectQuiz({ questions, config, lang, practice = false }: Props) {
+export default function SubjectQuiz({ questions, subjectCode, lang, practice = false }: Props) {
   const [phase,       setPhase]       = useState<Phase>('quiz')
   const [current,    setCurrent]    = useState(0)
   const [selected,   setSelected]   = useState<number | null>(null)
@@ -29,17 +30,17 @@ export default function SubjectQuiz({ questions, config, lang, practice = false 
   const q       = questions[current]
   const total   = questions.length
   const maxScore = questions.reduce((s, q) => s + q.points, 0)
-  const { cardGradient, colors } = config
+  const { cardGradient, colors } = getSubjectConfig(subjectCode)
 
   /* Save the practice score locally and award verified points to the student once per subject. */
   useEffect(() => {
     if (phase === 'result' && !practice) {
       const prev = parseInt(localStorage.getItem('bilim_total_score') ?? '0', 10)
       localStorage.setItem('bilim_total_score', String(prev + score))
-      localStorage.setItem(`bilim_score_${config.code}`, String(score))
+      localStorage.setItem(`bilim_score_${subjectCode}`, String(score))
       fetch('/api/student/quizzes/complete', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subjectCode: config.code, answers }),
+        body: JSON.stringify({ subjectCode, answers }),
       }).then(async response => {
         const data = await response.json()
         if (!response.ok || !data.success) throw new Error(data.message || 'Не удалось сохранить результат')
@@ -48,7 +49,7 @@ export default function SubjectQuiz({ questions, config, lang, practice = false 
         window.dispatchEvent(new CustomEvent('bilim:xp-updated', { detail: data.xp }))
       }).catch(error => setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить результат'))
     }
-  }, [phase, score, config.code, answers, practice])
+  }, [phase, score, subjectCode, answers, practice])
 
   function pick(idx: number) {
     if (answered) return

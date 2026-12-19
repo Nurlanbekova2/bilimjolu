@@ -222,7 +222,7 @@ export default function AboutPage() {
   ]
 
   return (
-    <div className="min-h-full pb-10">
+    <div className="min-h-full px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
       {/* Hero Section */}
       <div className="relative overflow-hidden rounded-2xl mb-6"
         style={{ background: 'linear-gradient(135deg,#0f172a,#1e293b,#334155)', minHeight: 200 }}>
@@ -235,9 +235,9 @@ export default function AboutPage() {
         <div className="absolute -left-10 bottom-0 w-40 h-40 rounded-full bg-white/[0.03] pointer-events-none"/>
 
         {/* Content */}
-        <div className="relative z-10 px-8 py-12">
+        <div className="relative z-10 px-5 py-10 sm:px-8 sm:py-12">
           <div className="flex items-center gap-4 mb-3">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden bg-white shadow-xl">
+            <div className="w-14 h-14 flex-shrink-0 rounded-2xl flex items-center justify-center overflow-hidden bg-white shadow-xl">
               <img src="/bilimjolu-logo.svg" alt="Bilimjolu" className="w-full h-full object-cover"/>
             </div>
             <div>

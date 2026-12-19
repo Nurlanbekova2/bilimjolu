@@ -147,7 +147,7 @@ export default function SchedulePage() {
                 </div>
               </div>
 
-              <div className={`grid gap-2 ${hasSaturday ? 'grid-cols-6' : 'grid-cols-5'}`}>
+              <div className={`grid gap-1.5 sm:gap-2 ${hasSaturday ? 'grid-cols-6' : 'grid-cols-5'}`}>
                 {shownDays.map((date) => {
                   const d = parse(date)
                   const isSelected = date === selectedDate
@@ -157,7 +157,7 @@ export default function SchedulePage() {
                     <button
                       key={date}
                       onClick={() => setSelectedDate(date)}
-                      className={`p-3 rounded-xl transition-all ${
+                      className={`min-w-0 px-1 py-3 sm:p-3 rounded-xl transition-all ${
                         isSelected
                           ? 'bg-[#334155] text-white shadow-lg shadow-slate-200'
                           : isToday
@@ -166,10 +166,10 @@ export default function SchedulePage() {
                       }`}
                     >
                       <div className="text-xs font-bold opacity-70 mb-1">{DAYS[d.getDay()]}</div>
-                      <div className="text-xl font-black">{d.getDate()}</div>
+                      <div className="text-lg sm:text-xl font-black">{d.getDate()}</div>
                       {dayLessons > 0 && (
                         <div className={`text-xs mt-1 ${isSelected ? 'opacity-80' : 'opacity-50'}`}>
-                          {dayLessons} {lessonsWord(dayLessons)}
+                          {dayLessons} <span className="hidden sm:inline">{lessonsWord(dayLessons)}</span><span className="sm:hidden">ур.</span>
                         </div>
                       )}
                     </button>
@@ -214,10 +214,10 @@ export default function SchedulePage() {
                           <span className="text-xl font-black text-[#334155]">{index + 1}</span>
                         </div>
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between mb-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-x-3 mb-2">
                           <h3 className="text-lg font-black text-[#17172F] mb-1">{pickText(lesson.subject.name, lang)}</h3>
-                          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#17172F]">
+                          <div className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#17172F]">
                             <Clock className="w-3.5 h-3.5" />
                             {lesson.startTime} - {lesson.endTime}
                           </div>

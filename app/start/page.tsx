@@ -64,7 +64,7 @@ export default function StartPage() {
           className="bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-slate-200/60"
         >
           {/* Верхняя часть - Картинка школы */}
-          <div className="relative h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
+          <div className="relative h-48 sm:h-80 overflow-hidden bg-gradient-to-br from-slate-500 via-slate-500 to-blue-500">
             {/* Картинка школы (если есть) */}
             <img 
               src="/images/school-building.jpg" 
@@ -116,12 +116,12 @@ export default function StartPage() {
               transition={{ delay: 0.4 }}
             >
               {/* Заголовок */}
-              <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-6xl font-bold mb-4 bg-gradient-to-r from-slate-600 via-slate-600 to-blue-600 bg-clip-text text-transparent">
                 Bilimjolu
               </h1>
 
               {/* Подзаголовок */}
-              <p className="text-3xl font-semibold text-gray-800 mb-3">
+              <p className="text-xl sm:text-3xl font-semibold text-gray-800 mb-3">
                 Частная школа
               </p>
 

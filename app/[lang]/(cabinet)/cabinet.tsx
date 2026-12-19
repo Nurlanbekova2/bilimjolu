@@ -1063,7 +1063,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex flex-col min-w-0">
 
           {/* Header */}
-          <header className="sticky top-0 z-30 flex items-center gap-3 px-5 py-3"
+          <header className="sticky top-0 z-30 flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-5"
             style={{ background: th.header, backdropFilter:'blur(16px)', borderBottom:`1px solid ${th.divider}`, transition:'background 0.3s ease' }}>
 
             <button className="lg:hidden p-2 rounded-xl transition-colors hover:bg-white/5"
@@ -1097,17 +1097,17 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
               </button>
 
               {/* XP */}
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black"
+              <div className="hidden sm:flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-black"
                 style={{ background:'linear-gradient(135deg,#f59e0b,#d97706)', color:'#1c1917' }}>
                 <Star className="w-3.5 h-3.5"/> {xp} {t.xp}
               </div>
 
               {/* Avatar button */}
               <Link href={`/${lang}/profile`}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl transition-colors hover:bg-black/5">
+                aria-label={t.nav.profile} className="flex items-center gap-2 px-1 sm:px-3 py-1.5 rounded-xl transition-colors hover:bg-black/5">
                 <AvatarThumb th={th} avatar={userAvatar} name={userName}/>
                 <div className="hidden sm:block text-left">
-                  <div className="text-xs font-black" style={{ color: th.text }}>
+                  <div className="max-w-40 truncate text-xs font-black lg:max-w-64" style={{ color: th.text }}>
                     {userName}
                   </div>
                   <div className="text-[9px]" style={{ color: th.muted }}>{t.student}</div>
