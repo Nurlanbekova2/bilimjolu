@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist } from 'next/font/google'
 import './globals.css'
+import CursorEffect from '@/app/components/CursorEffect'
 import { SessionProvider } from 'next-auth/react'
 
 const geistSans = Geist({
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-white text-slate-900">
         <SessionProvider>
           {children}
+          <CursorEffect />
         </SessionProvider>
       </body>
     </html>

@@ -2020,3 +2020,16 @@ select::-ms-expand {
 @layer base {
   @media (max-width: 640px) { .grid > * { min-width: 0; } }
 }
+
+/* Mouse animation (CursorEffect): never takes clicks, sits above everything */
+.cursor-ring, .cursor-ripple { position: fixed; z-index: 2147483647; pointer-events: none; }
+.cursor-ring { left: 0; top: 0; will-change: transform; }
+.cursor-ring > span {
+  position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 9999px;
+  border: 2px solid #c79a5b; box-shadow: 0 0 14px rgba(212, 183, 142, .5); opacity: 0; transform: scale(.4);
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), opacity .2s, background-color .2s;
+}
+.cursor-ring[data-visible='true'] > span { opacity: .9; transform: scale(1); }
+.cursor-ring[data-visible='true'][data-active='true'] > span { transform: scale(1.5); background-color: rgba(212, 183, 142, .2); }
+.cursor-ripple { width: 84px; height: 84px; border-radius: 9999px; border: 3px solid #d4b78e; opacity: 0; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-ring, .cursor-ripple { display: none; } }
