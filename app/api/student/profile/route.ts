@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { hasStudentRole } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
+const MAX_AVATAR_LENGTH = 60_000 // the browser sends a 256×256 JPEG, about 15–25 KB
 /**
  * GET /api/student/profile
  * Returns the current user's student record (grade, studentCode, name, xp).
@@ -69,7 +70,7 @@ export async function GET() {
       firstName: student.firstName,
       lastName: student.lastName,
       xp: student.experiencePoints,  // ✅ Возвращаем XP из базы
-      avatar: student.photo?.storageKey ?? null,
+      avatar: typeof extra.avatar === 'string' ? extra.avatar : student.photo?.storageKey ?? null,
     })
   } catch (err) {
     console.error('[student/profile GET]', err)
@@ -79,7 +80,7 @@ export async function GET() {
 
 /**
  * PATCH /api/student/profile
- * Updates the display name attached to the signed-in account.
+ * Updates the display name, or the profile photo: { avatar: 'data:image/jpeg;base64,…' | null }.
  */
 export async function PATCH(req: NextRequest) {
   const session = await auth()
@@ -99,6 +100,23 @@ export async function PATCH(req: NextRequest) {
 
     if (!student) {
       return NextResponse.json({ success: false, message: 'Профиль ученика не найден' }, { status: 404 })
+    }
+
+    if (body?.avatar !== undefined) {
+      const avatar: unknown = body.avatar
+      if (avatar !== null && !(typeof avatar === 'string' && avatar.length <= MAX_AVATAR_LENGTH && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(avatar))) {
+        return NextResponse.json({ success: false, message: 'Не удалось сохранить фото. Выберите другую картинку.' }, { status: 400 })
+      }
+      // notes also keeps quiz awards and messages, so change only the photo
+      await prisma.$transaction(async tx => {
+        const current = await tx.student.findUniqueOrThrow({ where: { id: student.id }, select: { notes: true } })
+        let notes: Record<string, unknown> = {}
+        try { notes = JSON.parse(current.notes ?? '{}') as Record<string, unknown> } catch { throw new Error('Student notes are not JSON') }
+        if (avatar) notes.avatar = avatar
+        else delete notes.avatar
+        await tx.student.update({ where: { id: student.id }, data: { notes: JSON.stringify(notes) } })
+      }, { isolationLevel: 'Serializable' })
+      return NextResponse.json({ success: true, avatar })
     }
 
     if (!name) return NextResponse.json({ success: false, message: 'Укажите имя' }, { status: 400 })

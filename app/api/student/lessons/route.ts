@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { pickText } from '@/lib/content'
+import { materialLinks } from '@/lib/material-links'
 import { getCurrentStudent } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
@@ -21,8 +22,9 @@ export async function GET(request: NextRequest) {
         where: { ...where, topic: { not: null } }, orderBy: [{ lessonDate: 'desc' }, { startTime: 'desc' }], take: 100,
         include: { classSubject, attendance: { where: { studentId: me.student.id }, select: { status: true } } },
       }),
-      prisma.learningMaterial.findMany({ where, orderBy: { createdAt: 'desc' }, take: 100, include: { classSubject } }),
+      prisma.learningMaterial.findMany({ where, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, title: true, description: true, materialType: true, createdAt: true, classSubject } }),
     ])
+    const links = await materialLinks(materials)
     return NextResponse.json({
       success: true,
       lessons: lessons.map(l => ({
@@ -31,7 +33,7 @@ export async function GET(request: NextRequest) {
       })),
       materials: materials.map(m => ({
         id: m.id, title: m.title, description: m.description, type: m.materialType,
-        url: m.externalUrl && /^https?:\/\//i.test(m.externalUrl) ? m.externalUrl : null,
+        url: links.get(m.id) ?? null,
         subject: pickText(m.classSubject?.subject.name, lang), createdAt: m.createdAt.toISOString(),
       })),
     })

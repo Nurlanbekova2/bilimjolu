@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, ChevronDown, ExternalLink, FileText, Plus, Save, Trash2 } from 'lucide-react'
+import { BookOpen, ChevronDown, ExternalLink, FileText, Plus, Save, Trash2, Upload, X } from 'lucide-react'
 import { Badge, Button, Card, CardTitle, Empty, ErrorBox, Field, PageHeader, Segmented, Spinner, SuccessBox, inputCls } from './ui'
 import { TEACHER_T, formatDate, type Lang } from './i18n'
+import { FILE_ACCEPT, MAX_FILE_BYTES } from '@/lib/material-file'
 
 type ClassSubject = { id: string; classId: string; className: string; subjectName: string }
 type Pupil = { id: string; classId: string; name: string }
@@ -21,7 +22,8 @@ const T = {
     noLessons: 'Вы ещё не добавили ни одного урока', attendance: 'Посещаемость', marked: 'Отмечено', notMarked: 'НБ не отмечены', saveMarks: 'Сохранить отметки', marksSaved: 'Посещаемость сохранена',
     marks: { present: 'Был', absent: 'НБ', late: 'Опоздал', excused: 'Уваж.' }, del: 'Удалить', confirmLesson: 'Удалить урок вместе с отметками посещаемости?', confirmMaterial: 'Удалить материал?',
     newMaterial: 'Новый материал', matTitle: 'Название', type: 'Вид', url: 'Ссылка (YouTube, Google Диск…)', text: 'Текст или пояснение', addMaterial: 'Добавить материал', materialAdded: 'Материал добавлен', noMaterials: 'Материалов пока нет', openLink: 'Открыть',
-    types: { link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
+    file: 'Файл с компьютера или телефона', chooseFile: 'Выбрать файл', fileHint: 'PDF, Word, PowerPoint, Excel, картинки, аудио — до 4 МБ', tooBig: 'Файл больше 4 МБ. Загрузите его на Google Диск и добавьте ссылку.', removeFile: 'Убрать файл',
+    types: { file: 'Файл', link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
   },
   kg: {
     hint: 'Сабактын темалары, НБ белгилери жана окуу материалдары. Класстын окуучулары аларды өз кабинетинен көрүшөт.', topics: 'Сабактын темалары', materials: 'Материалдар',
@@ -29,7 +31,8 @@ const T = {
     noLessons: 'Сиз азырынча сабак кошо элексиз', attendance: 'Катышуу', marked: 'Белгиленди', notMarked: 'НБ белгилене элек', saveMarks: 'Белгилерди сактоо', marksSaved: 'Катышуу сакталды',
     marks: { present: 'Келди', absent: 'НБ', late: 'Кечикти', excused: 'Себептүү' }, del: 'Өчүрүү', confirmLesson: 'Сабакты катышуу белгилери менен кошо өчүрөсүзбү?', confirmMaterial: 'Материалды өчүрөсүзбү?',
     newMaterial: 'Жаңы материал', matTitle: 'Аталышы', type: 'Түрү', url: 'Шилтеме (YouTube, Google Диск…)', text: 'Текст же түшүндүрмө', addMaterial: 'Материал кошуу', materialAdded: 'Материал кошулду', noMaterials: 'Азырынча материал жок', openLink: 'Ачуу',
-    types: { link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
+    file: 'Компьютерден же телефондон файл', chooseFile: 'Файл тандоо', fileHint: 'PDF, Word, PowerPoint, Excel, сүрөттөр, аудио — 4 МБга чейин', tooBig: 'Файл 4 МБдан чоң. Аны Google Дискке жүктөп, шилтемесин кошуңуз.', removeFile: 'Файлды алып салуу',
+    types: { file: 'Файл', link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
   },
   en: {
     hint: 'Lesson topics, absences and study materials. Students of the class see them in their cabinet.', topics: 'Lesson topics', materials: 'Materials',
@@ -37,7 +40,8 @@ const T = {
     noLessons: 'You have not added any lessons yet', attendance: 'Attendance', marked: 'Marked', notMarked: 'Attendance not marked', saveMarks: 'Save attendance', marksSaved: 'Attendance saved',
     marks: { present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' }, del: 'Delete', confirmLesson: 'Delete the lesson together with its attendance?', confirmMaterial: 'Delete this material?',
     newMaterial: 'New material', matTitle: 'Title', type: 'Type', url: 'Link (YouTube, Google Drive…)', text: 'Text or explanation', addMaterial: 'Add material', materialAdded: 'Material added', noMaterials: 'No materials yet', openLink: 'Open',
-    types: { link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' },
+    file: 'File from your device', chooseFile: 'Choose a file', fileHint: 'PDF, Word, PowerPoint, Excel, images, audio — up to 4 MB', tooBig: 'The file is larger than 4 MB. Upload it to Google Drive and add the link.', removeFile: 'Remove file',
+    types: { file: 'File', link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' },
   },
 }
 
@@ -57,6 +61,7 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
   const [classSubjectId, setClassSubjectId] = useState('')
   const [lesson, setLesson] = useState({ date: localToday(), topic: '', homework: '' })
   const [material, setMaterial] = useState({ title: '', type: 'link', url: '', description: '' })
+  const [file, setFile] = useState<File | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -79,10 +84,10 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
   const selected = classSubjects.find(c => c.id === classSubjectId) ?? classSubjects[0]
 
   /** Send a change to the API; returns the answer, or null after showing the error. */
-  async function send(url: string, method: string, body?: object) {
+  async function send(url: string, method: string, body?: object | FormData) {
     setSaving(true); setError(''); setNotice('')
     try {
-      const res = await fetch(url, { method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) })
+      const res = await fetch(url, { method, ...(body instanceof FormData ? { body } : body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) })
       const data = await res.json()
       if (!res.ok || !data.success) throw new Error(data.message || base.loadFailed)
       return data as { id?: string }
@@ -103,10 +108,22 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
 
   async function addMaterial(event: React.FormEvent) {
     event.preventDefault()
-    const data = await send('/api/teacher/materials', 'POST', { classSubjectId: selected?.id, ...material })
-    if (!data) return
+    const form = new FormData()
+    for (const [key, value] of Object.entries({ classSubjectId: selected?.id ?? '', ...material })) form.append(key, value)
+    if (file) form.append('file', file)
+    if (!await send('/api/teacher/materials', 'POST', form)) return
+    setFile(null)
     setMaterial(m => ({ ...m, title: '', url: '', description: '' }))
     await load(); setNotice(t.materialAdded)
+  }
+
+  function chooseFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const chosen = event.target.files?.[0]
+    event.target.value = ''
+    if (!chosen) return
+    if (chosen.size > MAX_FILE_BYTES) { setError(t.tooBig); return }
+    setError(''); setFile(chosen)
+    setMaterial(m => ({ ...m, title: m.title || chosen.name.replace(/\.[^.]+$/, '') }))
   }
 
   async function saveMarks(id: string, marks: Record<string, Mark>) {
@@ -155,14 +172,28 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
               <form onSubmit={addMaterial} className="space-y-4 p-5">
                 {classField}
                 <Field label={t.matTitle}><input required maxLength={255} value={material.title} onChange={e => setMaterial(m => ({ ...m, title: e.target.value }))} className={inputCls} /></Field>
-                <Field label={t.type}>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wide text-bj-muted">{t.file}</span>
+                  {file ? (
+                    <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-bj-brass/50 bg-bj-brass-soft px-3.5 py-2.5">
+                      <FileText className="h-4 w-4 shrink-0 text-bj-brass" /><span className="min-w-0 flex-1 truncate text-sm font-semibold text-bj-ink">{file.name}</span>
+                      <button type="button" onClick={() => setFile(null)} aria-label={t.removeFile} className="rounded-lg p-1 text-bj-ink-2 hover:text-bj-bad"><X className="h-4 w-4" /></button>
+                    </div>
+                  ) : (
+                    <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-bj-line px-3.5 py-4 text-sm font-bold text-bj-ink transition focus-within:border-bj-brass hover:border-bj-brass">
+                      <Upload className="h-4 w-4 text-bj-brass" />{t.chooseFile}<input type="file" accept={FILE_ACCEPT} onChange={chooseFile} className="sr-only" />
+                    </label>
+                  )}
+                  <p className="mt-1.5 text-xs text-bj-muted">{t.fileHint}</p>
+                </div>
+                {!file && <><Field label={t.type}>
                   <select value={material.type} onChange={e => setMaterial(m => ({ ...m, type: e.target.value }))} className={inputCls}>
                     {TYPES.map(x => <option key={x} value={x}>{t.types[x]}</option>)}
                   </select>
                 </Field>
-                <Field label={t.url}><input type="url" maxLength={2000} placeholder="https://" value={material.url} onChange={e => setMaterial(m => ({ ...m, url: e.target.value }))} className={inputCls} /></Field>
+                <Field label={t.url}><input type="url" maxLength={2000} placeholder="https://" value={material.url} onChange={e => setMaterial(m => ({ ...m, url: e.target.value }))} className={inputCls} /></Field></>}
                 <Field label={t.text}><textarea rows={5} maxLength={10000} value={material.description} onChange={e => setMaterial(m => ({ ...m, description: e.target.value }))} className={inputCls} /></Field>
-                <Button type="submit" icon={Plus} loading={saving} disabled={!material.title.trim() || (!material.url.trim() && !material.description.trim())} className="w-full">{t.addMaterial}</Button>
+                <Button type="submit" icon={Plus} loading={saving} disabled={!material.title.trim() || (!file && !material.url.trim() && !material.description.trim())} className="w-full">{t.addMaterial}</Button>
               </form>
             )}
           </Card>

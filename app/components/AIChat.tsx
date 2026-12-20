@@ -1,12 +1,23 @@
 'use client'
 
 import React, { FormEvent, useEffect, useRef, useState } from 'react'
-import { ChevronRight, Loader2, Sparkles } from 'lucide-react'
+import { ChevronRight, Loader2, Mic, Sparkles, Square, Volume2 } from 'lucide-react'
+import { useVoice, type VoiceProblem } from './ai/useVoice'
 import type { Locale } from '@/app/i18n/config'
 
 type Message = {
   role: 'user' | 'assistant'
   content: string
+  lang?: Locale
+}
+
+const VOICE: Record<Locale, { ask: string; askHint: string; listening: string; listeningHint: string; recognizing: string; done: string; speaking: string; stop: string; read: string; problem: Record<VoiceProblem, string> }> = {
+  ru: { ask: 'Спросить голосом', askHint: 'Нажми и говори — писать не нужно', listening: 'Слушаю…', listeningHint: 'Говори. Когда закончишь, нажми на кнопку', recognizing: 'Понимаю вопрос…', done: 'Готово', speaking: 'Отвечаю вслух', stop: 'Остановить', read: 'Прочитать вслух',
+    problem: { unsupported: 'Микрофон не найден. Подключите его или откройте сайт в Chrome или Safari.', denied: 'Разрешите доступ к микрофону в настройках браузера и попробуйте ещё раз.', silence: 'Я не расслышал. Нажми на микрофон и скажи ещё раз.', failed: 'Не получилось распознать голос. Попробуйте ещё раз или напишите вопрос.' } },
+  kg: { ask: 'Үн менен суроо', askHint: 'Басып, сүйлө — жазуунун кереги жок', listening: 'Угуп жатам…', listeningHint: 'Сүйлө. Бүткөндө баскычты бас', recognizing: 'Суроону түшүнүп жатам…', done: 'Даяр', speaking: 'Үн менен жооп берип жатам', stop: 'Токтотуу', read: 'Үн чыгарып окуу',
+    problem: { unsupported: 'Микрофон табылган жок. Аны туташтырыңыз же сайтты Chrome же Safari менен ачыңыз.', denied: 'Браузердин жөндөөлөрүнөн микрофонго уруксат берип, кайра аракет кылыңыз.', silence: 'Мен укпай калдым. Микрофонду басып, дагы бир жолу айт.', failed: 'Үндү тааный алган жокмун. Кайра аракет кылыңыз же суроону жазыңыз.' } },
+  en: { ask: 'Ask by voice', askHint: 'Tap and speak — no typing needed', listening: 'Listening…', listeningHint: 'Speak. Tap the button when you finish', recognizing: 'Understanding your question…', done: 'Done', speaking: 'Reading the answer aloud', stop: 'Stop', read: 'Read aloud',
+    problem: { unsupported: 'No microphone found. Connect one or open the site in Chrome or Safari.', denied: 'Allow microphone access in your browser settings and try again.', silence: 'I did not hear you. Tap the microphone and say it again.', failed: 'Could not recognise your voice. Try again or type the question.' } },
 }
 
 const P = {
@@ -96,6 +107,9 @@ export default function AIChat({ locale }: { locale: Locale }) {
   const [providerMode, setProviderMode] = useState<'ready' | 'gemini' | 'offline'>('ready')
   const [error, setError] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
+  const v = VOICE[locale]
+  const voice = useVoice({ locale, onText: text => void ask(text, true), onProblem: problem => setError(v.problem[problem]) })
+  const talking = voice.state === 'listening' || voice.state === 'recognizing'
 
   useEffect(() => {
     const container = bottomRef.current?.parentElement
@@ -119,28 +133,40 @@ export default function AIChat({ locale }: { locale: Locale }) {
     }
   }, [])
 
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+  function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = question.trim()
     if (!text || loading) return
-
+    voice.cancel()
     setQuestion('')
+    void ask(text, false)
+  }
+
+  function startListening() {
+    if (loading) return
+    setError('')
+    void voice.listen()
+  }
+
+  async function ask(text: string, spoken: boolean) {
     setError('')
     setLoading(true)
-    const history = messages.slice(1)
+    const history = messages.slice(1).map(({ role, content }) => ({ role, content: content.slice(0, 2000) }))
     setMessages(current => [...current, { role: 'user', content: text }])
 
     try {
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history, locale }),
+        body: JSON.stringify({ message: text, history, locale, voice: spoken }),
       })
-      const data: { reply?: string; error?: string; mode?: string } = await response.json()
+      const data: { reply?: string; error?: string; mode?: string; lang?: Locale } = await response.json()
       if (!response.ok) throw new Error(data.error || t.requestError)
       if (!data.reply) throw new Error(t.emptyError)
       setProviderMode(data.mode === 'gemini' ? 'gemini' : data.mode === 'offline' ? 'offline' : 'ready')
-      setMessages(current => [...current, { role: 'assistant', content: data.reply! }])
+      setMessages(current => [...current, { role: 'assistant', content: data.reply!, lang: data.lang ?? locale }])
+      // Asked aloud → answered aloud.
+      if (spoken) void voice.speak(data.reply, data.lang ?? locale)
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : t.connectionError)
     } finally {
@@ -180,6 +206,12 @@ export default function AIChat({ locale }: { locale: Locale }) {
                 ? { background:`linear-gradient(135deg,${P.blue},${P.blueLt})`, color:P.white }
                 : { background:'rgba(0,0,0,0.05)', color:'#1e293b' }}>
               {message.content}
+              {message.role === 'assistant' && index > 0 && (
+                <button type="button" onClick={() => { voice.unlock(); void voice.speak(message.content, message.lang ?? locale) }}
+                  className="mt-2 flex items-center gap-1.5 rounded-lg py-1 text-xs font-bold text-blue-700 hover:underline">
+                  <Volume2 className="h-4 w-4" />{v.read}
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -187,6 +219,12 @@ export default function AIChat({ locale }: { locale: Locale }) {
         {/* Quick suggestions - shown only when no user messages yet */}
         {messages.length === 1 && !loading && (
           <div className="space-y-2 mt-4">
+            <button type="button" onClick={startListening}
+              className="flex w-full items-center gap-4 rounded-2xl p-4 text-left text-white shadow-lg transition hover:brightness-110 active:scale-[0.98]"
+              style={{ background: 'linear-gradient(135deg,#1d4ed8,#7c3aed)' }}>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20"><Mic className="h-7 w-7" /></span>
+              <span><span className="block text-base font-black">{v.ask}</span><span className="mt-0.5 block text-sm text-white/90">{v.askHint}</span></span>
+            </button>
             {t.suggestions.map((suggestion, index) => (
               <button
                 key={index}
@@ -221,6 +259,22 @@ export default function AIChat({ locale }: { locale: Locale }) {
         </div>
       )}
 
+      {voice.state !== 'idle' && (
+        <div role="status" className="mx-5 mb-3 flex shrink-0 items-center gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-4">
+          {voice.state === 'recognizing' ? <Loader2 className="h-12 w-12 shrink-0 animate-spin p-2 text-blue-600" /> : (
+            <button type="button" onClick={voice.state === 'listening' ? voice.finish : voice.cancel} aria-label={voice.state === 'listening' ? v.done : v.stop}
+              className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${voice.state === 'listening' ? 'bg-red-600' : 'bg-blue-600'}`}>
+              <span aria-hidden="true" className={`absolute inset-0 rounded-full motion-safe:animate-ping opacity-30 ${voice.state === 'listening' ? 'bg-red-500' : 'bg-blue-500'}`} />
+              <Square className="relative h-5 w-5 fill-current" />
+            </button>
+          )}
+          <div className="min-w-0 flex-1 text-slate-800">
+            <p className="font-black">{voice.state === 'listening' ? v.listening : voice.state === 'recognizing' ? v.recognizing : v.speaking}</p>
+            {voice.state !== 'recognizing' && <p className="text-xs text-slate-600">{voice.state === 'listening' ? v.listeningHint : v.stop}</p>}
+          </div>
+        </div>
+      )}
+
       <form onSubmit={sendMessage} className="shrink-0 px-5 pb-5">
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border"
           style={{ background:'rgba(0,0,0,0.03)', borderColor:'rgba(0,0,0,0.1)' }}>
@@ -234,6 +288,10 @@ export default function AIChat({ locale }: { locale: Locale }) {
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
             style={{ color: '#1e293b' }}
           />
+          <button type="button" onClick={startListening} disabled={loading || talking} aria-label={v.ask} title={v.ask}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white transition hover:bg-violet-700 disabled:opacity-40">
+            <Mic className="h-5 w-5" />
+          </button>
           <button type="submit" disabled={loading || !question.trim()}
             aria-label={t.sendLabel}
             className="w-9 h-9 flex-shrink-0 rounded-lg flex items-center justify-center disabled:opacity-40"

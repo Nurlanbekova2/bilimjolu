@@ -19,6 +19,7 @@ import { pickText } from '@/lib/content'
 import { LatestPosts, useUnseenPostsCount } from './posts'
 import { LogoutButton } from '@/components/LogoutButton'
 import RoleSwitcher from '@/app/components/RoleSwitcher'
+import { fileToAvatar, sourceToAvatar } from '@/lib/avatar'
 
 type Locale = 'ru' | 'kg' | 'en'
 type NavId  = 'home' | 'lessons' | 'assignments' | 'subjects' | 'progress' | 'schedule' | 'library' |
@@ -380,12 +381,12 @@ export function ProfileView({
   lang, th, xp,
 }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const tp = T[lang].profile
-  const { studentName: name, className, studentCode: studentId, saveDisplayName } = useCabinet()
+  const { studentName: name, className, studentCode: studentId, saveDisplayName, avatar, saveAvatar } = useCabinet()
   const [editName,   setEditName]   = useState(false)
   const [nameInput,  setNameInput]  = useState(name)
   const [savedMsg,   setSavedMsg]   = useState(false)
   const [profileError, setProfileError] = useState('')
-  const [avatar,     setAvatar]     = useState<string | null>(() => typeof window !== 'undefined' ? localStorage.getItem('bilim_avatar') : null)
+  const [savingPhoto, setSavingPhoto] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   /* Initials from name */
@@ -404,21 +405,18 @@ export function ProfileView({
 
   function handlePhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = ev => {
-      const result = ev.target?.result as string
-      setAvatar(result)
-      localStorage.setItem('bilim_avatar', result)
-    }
-    reader.readAsDataURL(file)
+    e.target.value = ''
+    if (file) void changePhoto(() => fileToAvatar(file))
   }
 
-  function removePhoto() {
-    setAvatar(null)
-    localStorage.removeItem('bilim_avatar')
-    if (fileRef.current) fileRef.current.value = ''
+  async function changePhoto(prepare: () => Promise<string | null>) {
+    setSavingPhoto(true); setProfileError('')
+    try { await saveAvatar(await prepare()) }
+    catch (error) { setProfileError(error instanceof Error ? error.message : 'Не удалось сохранить фото') }
+    finally { setSavingPhoto(false) }
   }
+
+  function removePhoto() { void changePhoto(async () => null) }
 
   return (
     <div className="min-h-full pb-10">
@@ -505,7 +503,8 @@ export function ProfileView({
       <div className="flex gap-3 mb-6">
         <button
           onClick={() => fileRef.current?.click()}
-          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-[1.02]"
+          disabled={savingPhoto}
+          className="flex-1 disabled:opacity-60 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-[1.02]"
           style={{ background: th.accentGrad, color:'white' }}>
           <Upload className="w-4 h-4"/> {tp.uploadPhoto}
         </button>
@@ -781,7 +780,7 @@ export type CabinetTheme = typeof THEME['dark']
 /* ══════════════════════════════════════════════════════
    CABINET CONTEXT — shared by every page inside the shell
 ══════════════════════════════════════════════════════ */
-type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number; studentName: string; className: string; studentCode: string; availableRoles: Array<'student' | 'teacher' | 'guest'>; saveDisplayName: (name: string) => Promise<void> }
+type CabinetCtx = { lang: Locale; th: typeof THEME['dark']; xp: number; studentName: string; className: string; studentCode: string; availableRoles: Array<'student' | 'teacher' | 'guest'>; saveDisplayName: (name: string) => Promise<void>; avatar: string | null; saveAvatar: (avatar: string | null) => Promise<void> }
 const CabinetContext = createContext<CabinetCtx | null>(null)
 
 export function useCabinet(): CabinetCtx {
@@ -836,6 +835,14 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
     setSideOpen(false)
   }
 
+  // One photo for the header and the profile page, stored with the student
+  const saveAvatar = async (avatar: string | null) => {
+    const response = await fetch('/api/student/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatar }) })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok || !result.success) throw new Error(result.message || 'Не удалось сохранить фото')
+    setUserAvatar(avatar)
+  }
+
   // Load student profile from API
   useEffect(() => {
     const loadProfile = async () => {
@@ -850,6 +857,12 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
             setStudentCode(data.studentCode || '')
             setXp(data.xp || 0)  // ✅ XP теперь приходит из experiencePoints в базе
             setUserAvatar(data.avatar)
+            // Photos used to live only in this browser: move one to the profile, once.
+            const old = localStorage.getItem('bilim_avatar')
+            if (old) {
+              localStorage.removeItem('bilim_avatar')
+              if (!data.avatar) void sourceToAvatar(old).then(saveAvatar).catch(() => { /* the student can upload it again */ })
+            }
           }
         } else {
           // Log error for debugging
@@ -1120,7 +1133,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
 
           {/* Content — the current page */}
           <main className="flex-1 min-w-0">
-            <CabinetContext.Provider value={{ lang, th, xp, studentName, className, studentCode, availableRoles, saveDisplayName }}>
+            <CabinetContext.Provider value={{ lang, th, xp, studentName, className, studentCode, availableRoles, saveDisplayName, avatar: userAvatar, saveAvatar }}>
               {children}
             </CabinetContext.Provider>
           </main>

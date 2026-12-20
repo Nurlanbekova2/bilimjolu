@@ -11,19 +11,19 @@ const T = {
   ru: {
     title: 'Уроки и материалы', hint: 'Темы пройденных уроков и всё, что выложили учителя.', materials: 'Материалы', topics: 'Темы уроков', all: 'Все предметы', subject: 'Предмет',
     noMaterials: 'Учителя пока не добавили материалы', noTopics: 'Тем уроков пока нет', noClass: 'Администратор ещё не прикрепил вас к классу.', failed: 'Не удалось загрузить уроки', retry: 'Повторить', open: 'Открыть материал', homework: 'Задано',
-    types: { link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
+    types: { file: 'Файл', link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
     marks: { absent: 'НБ', late: 'Опоздание', excused: 'Уваж. причина' } as Record<string, string>,
   },
   kg: {
     title: 'Сабактар жана материалдар', hint: 'Өтүлгөн сабактардын темалары жана мугалимдер жүктөгөн материалдар.', materials: 'Материалдар', topics: 'Сабактын темалары', all: 'Бардык предметтер', subject: 'Предмет',
     noMaterials: 'Мугалимдер азырынча материал кошо элек', noTopics: 'Азырынча тема жок', noClass: 'Администратор сизди класска кошо элек.', failed: 'Сабактар жүктөлгөн жок', retry: 'Кайталоо', open: 'Материалды ачуу', homework: 'Берилди',
-    types: { link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
+    types: { file: 'Файл', link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
     marks: { absent: 'НБ', late: 'Кечигүү', excused: 'Себептүү' } as Record<string, string>,
   },
   en: {
     title: 'Lessons and materials', hint: 'Topics of past lessons and everything your teachers shared.', materials: 'Materials', topics: 'Lesson topics', all: 'All subjects', subject: 'Subject',
     noMaterials: 'Your teachers have not added materials yet', noTopics: 'No lesson topics yet', noClass: 'The administrator has not added you to a class yet.', failed: 'Could not load lessons', retry: 'Try again', open: 'Open material', homework: 'Homework',
-    types: { link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' } as Record<string, string>,
+    types: { file: 'File', link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' } as Record<string, string>,
     marks: { absent: 'Absent', late: 'Late', excused: 'Excused' } as Record<string, string>,
   },
 }

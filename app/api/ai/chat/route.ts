@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
 
   const message = input.message.trim()
   const replyLocale = detectLanguage(message, locale)
-  const offline = () => Response.json({ reply: getOfflineReply(message, replyLocale), mode: 'offline' })
+  const offline = () => Response.json({ reply: getOfflineReply(message, replyLocale), mode: 'offline', lang: replyLocale })
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
   if (!apiKey) return offline()
@@ -208,6 +208,8 @@ export async function POST(request: NextRequest) {
     'You are Bilim AI, the study assistant of Bilimjolu private school in Kyrgyzstan.',
     `The user wrote in ${languageName[replyLocale]}. Always answer in exactly the language of the user's latest message (Russian → Russian, Kyrgyz → Kyrgyz, English → English), even if earlier messages were in another language.`,
     'Give a specific answer or a clear step-by-step explanation suitable for school students. Do not invent facts about the school or personal data.',
+    'Write plain text: no Markdown, asterisks or LaTeX.',
+    ...(input.voice === true ? ['The question was asked by voice, often by a child of 6-8 who cannot read well, and your answer will be read aloud. Use 2-4 short simple sentences, friendly words and a familiar example; say numbers and signs in words. If the question is clearly from an older student, answer at that level but keep it short.'] : []),
   ].join(' ')
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -221,7 +223,9 @@ export async function POST(request: NextRequest) {
     generationConfig: { temperature: 0.7, maxOutputTokens: 1000 },
   })
 
-  const models = [...new Set([process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter((m): m is string => Boolean(m)))]
+  // Google has switched off the 1.x and 2.0 models; an old setting must not slow every answer down.
+  const preferred = process.env.GEMINI_MODEL && !/^gemini-(1|2\.0)/.test(process.env.GEMINI_MODEL) ? [process.env.GEMINI_MODEL] : []
+  const models = [...new Set([...preferred, ...FALLBACK_MODELS])]
   for (const model of models) {
     try {
       const response = await fetch(
@@ -245,7 +249,7 @@ export async function POST(request: NextRequest) {
         ?.map((part: { text?: string }) => part.text ?? '')
         .filter((text: string) => text)
         .join('\n')
-      if (typeof reply === 'string' && reply.trim()) return Response.json({ reply: reply.trim(), mode: 'gemini' })
+      if (typeof reply === 'string' && reply.trim()) return Response.json({ reply: reply.trim(), mode: 'gemini', lang: replyLocale })
       console.error('[ai/chat] Model', model, 'returned an empty response')
     } catch (error) {
       console.error('[ai/chat] Model', model, 'request failed', error)

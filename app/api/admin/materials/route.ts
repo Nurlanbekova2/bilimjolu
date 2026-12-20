@@ -10,7 +10,9 @@ export async function GET(req: NextRequest) {
     const materials = await prisma.learningMaterial.findMany({
       where: classId ? { classSubject: { classId } } : {},
       orderBy: { createdAt: 'desc' },
-      include: {
+      // Not externalUrl: for attached files it holds the whole file.
+      select: {
+        id: true, title: true, materialType: true, description: true, isOfflineCacheable: true, createdAt: true,
         classSubject: {
           include: {
             subject: { select: { name: true, code: true } },

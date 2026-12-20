@@ -11,7 +11,7 @@ interface MaterialItem {
 }
 
 const TYPE_LABEL: Record<string, string> = {
-  pdf: 'PDF', video: 'Видео', link: 'Ссылка', presentation: 'Презентация',
+  file: 'Файл', pdf: 'PDF', video: 'Видео', link: 'Ссылка', presentation: 'Презентация',
   document: 'Документ', image: 'Изображение', audio: 'Аудио', other: 'Другое',
 }
 const TYPE_COLOR: Record<string, { bg: string; color: string }> = {
