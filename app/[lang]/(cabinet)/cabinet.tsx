@@ -630,7 +630,7 @@ const HOME_BRAND = {
   light: { card:'#FFFFFF', border:'#E7DFD2', text:'#1A2744', muted:'#5B6172', gold:'#80643D', goldSoft:'#F4ECDF' },
 }
 
-export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
+export function HomeView({ lang, th, xp, children }: { lang: Locale; th: typeof THEME['dark']; xp: number; /** Shown right under the welcome banner. */ children?: React.ReactNode }) {
   const t = T[lang]
   const c = th === THEME.light ? HOME_BRAND.light : HOME_BRAND.dark
   const [before, after] = t.hero.title.split('Bilimjolu')
@@ -665,6 +665,8 @@ export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dar
           <div className="text-sm font-black text-[#D4B78E]">{xp} {t.xp}</div>
         </div>
       </section>
+
+      {children}
 
       {/* School info */}
       <section>
@@ -910,8 +912,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const SidebarContent = () => (
     <div className="h-full flex flex-col"
       style={{ background: th.sidebar, borderRight: `1px solid ${th.sidebarBorder}` }}>
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5"
+      {/* Logo — the same height as the page header, so their bottom lines meet */}
+      <div className="flex h-[72px] flex-shrink-0 items-center gap-3 px-5"
         style={{ borderBottom: `1px solid ${th.divider}` }}>
         <div className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden bg-white shadow-md flex-shrink-0">
           <img src="/bilimjolu-logo.svg" alt="Bilimjolu" className="w-full h-full object-cover"/>
@@ -1001,7 +1003,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex flex-col min-w-0">
 
           {/* Header */}
-          <header className="sticky top-0 z-30 flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-5"
+          <header className="sticky top-0 z-30 flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-5 lg:h-[72px] lg:py-0"
             style={{ background: th.header, backdropFilter:'blur(16px)', borderBottom:`1px solid ${th.divider}`, transition:'background 0.3s ease' }}>
 
             <button className="lg:hidden p-2 rounded-xl transition-colors hover:bg-white/5"
