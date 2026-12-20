@@ -75,7 +75,7 @@ export default async function SubjectDetailPage({
   const session = await auth()
   if (!session?.user?.id) {
     redirect(
-      `/auth/login?callbackUrl=${encodeURIComponent(`/${lang}/dashboard/student/subjects/${slug}`)}`
+      `/auth/login?reauth=1&callbackUrl=${encodeURIComponent(`/${lang}/dashboard/student/subjects/${slug}`)}`
     )
   }
 

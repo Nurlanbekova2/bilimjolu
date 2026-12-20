@@ -22,7 +22,7 @@ export default async function DashboardPage({
   
   if (!session?.user?.id) {
     // Не авторизован - редирект на логин
-    redirect(`/auth/login?callbackUrl=/${lang}/dashboard`)
+    redirect(`/auth/login?reauth=1&callbackUrl=/${lang}/dashboard`)
   }
 
   // Re-link an approved teacher application when the user's account existed

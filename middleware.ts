@@ -25,7 +25,8 @@ async function hasUserSession(request: NextRequest): Promise<boolean> {
   for (const secureCookie of [preferSecure, !preferSecure]) {
     try {
       const token = await getToken({ req: request, secret, secureCookie })
-      if (token) return true
+      // A token without a user id is useless to the pages, so it does not count as signed in.
+      if (token?.sub) return true
     } catch {
       // try the other cookie name
     }
@@ -84,6 +85,10 @@ export async function middleware(request: NextRequest) {
   }
 
   const userSession = await hasUserSession(request)
+
+  // The page itself could not read this session (for example an old cookie was left in the
+  // browser). Show the sign-in form: sending the visitor back would bounce them for ever.
+  if (pathname === '/auth/login' && request.nextUrl.searchParams.has('reauth')) return NextResponse.next()
 
   // Returning users should never be asked to choose a role again. Their
   // account profiles determine the correct dashboard after localization.
