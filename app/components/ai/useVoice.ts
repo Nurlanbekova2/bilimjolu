@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/app/i18n/config'
+import { streamSpeech } from './pcmPlayer'
 
-export type VoiceState = 'idle' | 'listening' | 'recognizing' | 'speaking'
+export type VoiceState = 'idle' | 'listening' | 'recognizing' | 'preparing' | 'speaking'
 export type VoiceProblem = 'unsupported' | 'denied' | 'silence' | 'failed'
 
 const MAX_MS = 30_000        // longest question
@@ -58,7 +59,7 @@ export function useVoice({ locale, onText, onProblem }: { locale: Locale; onText
   const [state, setState] = useState<VoiceState>('idle')
   const ctxRef = useRef<AudioContext | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null)
+  const speechRef = useRef<AbortController | null>(null)
   const turn = useRef(0) // bumped to cancel whatever is in progress
   const handlers = useRef({ onText, onProblem })
   useEffect(() => { handlers.current = { onText, onProblem } })
@@ -68,8 +69,8 @@ export function useVoice({ locale, onText, onProblem }: { locale: Locale; onText
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
     recorderRef.current = null
     if ('speechSynthesis' in window) speechSynthesis.cancel()
-    try { sourceRef.current?.stop() } catch { /* already finished */ }
-    sourceRef.current = null
+    speechRef.current?.abort()
+    speechRef.current = null
     setState('idle')
   }, [])
 
@@ -165,21 +166,11 @@ export function useVoice({ locale, onText, onProblem }: { locale: Locale; onText
         })
       }
     }
-    const withServer = async () => {
-      const ctx = ctxRef.current ?? unlock()
-      for (const part of pieces(clean, 600).slice(0, 4)) {
-        const response = await fetch('/api/ai/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: part }) })
-        if (!response.ok) return false
-        const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
-        if (!active()) return true
-        await new Promise<void>(resolve => {
-          const source = ctx.createBufferSource()
-          sourceRef.current = source
-          source.buffer = buffer; source.connect(ctx.destination); source.onended = () => resolve(); source.start()
-        })
-        if (!active()) return true
-      }
-      return true
+    const withServer = () => {
+      const stop = new AbortController()
+      speechRef.current = stop
+      setState('preparing')
+      return streamSpeech(clean.slice(0, 2000), ctxRef.current ?? unlock(), stop.signal, () => { if (active()) setState('speaking') }).catch(() => false)
     }
 
     try {
@@ -189,7 +180,7 @@ export function useVoice({ locale, onText, onProblem }: { locale: Locale; onText
       if (own) await withDevice(own)
       else if (!await withServer() && active()) {
         const russian = lang === 'kg' ? await deviceVoice('ru') : null
-        if (russian && active()) await withDevice(russian)
+        if (russian && active()) { setState('speaking'); await withDevice(russian) }
       }
     } catch { /* the answer is still on the screen */ }
     if (active()) setState('idle')

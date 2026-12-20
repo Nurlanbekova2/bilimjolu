@@ -11,12 +11,12 @@ type Message = {
   lang?: Locale
 }
 
-const VOICE: Record<Locale, { ask: string; askHint: string; listening: string; listeningHint: string; recognizing: string; done: string; speaking: string; stop: string; read: string; problem: Record<VoiceProblem, string> }> = {
-  ru: { ask: 'Спросить голосом', askHint: 'Нажми и говори — писать не нужно', listening: 'Слушаю…', listeningHint: 'Говори. Когда закончишь, нажми на кнопку', recognizing: 'Понимаю вопрос…', done: 'Готово', speaking: 'Отвечаю вслух', stop: 'Остановить', read: 'Прочитать вслух',
+const VOICE: Record<Locale, { ask: string; askHint: string; listening: string; listeningHint: string; recognizing: string; preparing: string; done: string; speaking: string; stop: string; read: string; problem: Record<VoiceProblem, string> }> = {
+  ru: { ask: 'Спросить голосом', askHint: 'Нажми и говори — писать не нужно', listening: 'Слушаю…', listeningHint: 'Говори. Когда закончишь, нажми на кнопку', recognizing: 'Понимаю вопрос…', preparing: 'Сейчас отвечу…', done: 'Готово', speaking: 'Отвечаю вслух', stop: 'Остановить', read: 'Прочитать вслух',
     problem: { unsupported: 'Микрофон не найден. Подключите его или откройте сайт в Chrome или Safari.', denied: 'Разрешите доступ к микрофону в настройках браузера и попробуйте ещё раз.', silence: 'Я не расслышал. Нажми на микрофон и скажи ещё раз.', failed: 'Не получилось распознать голос. Попробуйте ещё раз или напишите вопрос.' } },
-  kg: { ask: 'Үн менен суроо', askHint: 'Басып, сүйлө — жазуунун кереги жок', listening: 'Угуп жатам…', listeningHint: 'Сүйлө. Бүткөндө баскычты бас', recognizing: 'Суроону түшүнүп жатам…', done: 'Даяр', speaking: 'Үн менен жооп берип жатам', stop: 'Токтотуу', read: 'Үн чыгарып окуу',
+  kg: { ask: 'Үн менен суроо', askHint: 'Басып, сүйлө — жазуунун кереги жок', listening: 'Угуп жатам…', listeningHint: 'Сүйлө. Бүткөндө баскычты бас', recognizing: 'Суроону түшүнүп жатам…', preparing: 'Азыр жооп берем…', done: 'Даяр', speaking: 'Үн менен жооп берип жатам', stop: 'Токтотуу', read: 'Үн чыгарып окуу',
     problem: { unsupported: 'Микрофон табылган жок. Аны туташтырыңыз же сайтты Chrome же Safari менен ачыңыз.', denied: 'Браузердин жөндөөлөрүнөн микрофонго уруксат берип, кайра аракет кылыңыз.', silence: 'Мен укпай калдым. Микрофонду басып, дагы бир жолу айт.', failed: 'Үндү тааный алган жокмун. Кайра аракет кылыңыз же суроону жазыңыз.' } },
-  en: { ask: 'Ask by voice', askHint: 'Tap and speak — no typing needed', listening: 'Listening…', listeningHint: 'Speak. Tap the button when you finish', recognizing: 'Understanding your question…', done: 'Done', speaking: 'Reading the answer aloud', stop: 'Stop', read: 'Read aloud',
+  en: { ask: 'Ask by voice', askHint: 'Tap and speak — no typing needed', listening: 'Listening…', listeningHint: 'Speak. Tap the button when you finish', recognizing: 'Understanding your question…', preparing: 'Here comes the answer…', done: 'Done', speaking: 'Reading the answer aloud', stop: 'Stop', read: 'Read aloud',
     problem: { unsupported: 'No microphone found. Connect one or open the site in Chrome or Safari.', denied: 'Allow microphone access in your browser settings and try again.', silence: 'I did not hear you. Tap the microphone and say it again.', failed: 'Could not recognise your voice. Try again or type the question.' } },
 }
 
@@ -261,7 +261,7 @@ export default function AIChat({ locale }: { locale: Locale }) {
 
       {voice.state !== 'idle' && (
         <div role="status" className="mx-5 mb-3 flex shrink-0 items-center gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-4">
-          {voice.state === 'recognizing' ? <Loader2 className="h-12 w-12 shrink-0 animate-spin p-2 text-blue-600" /> : (
+          {voice.state === 'recognizing' || voice.state === 'preparing' ? <Loader2 className="h-12 w-12 shrink-0 animate-spin p-2 text-blue-600" /> : (
             <button type="button" onClick={voice.state === 'listening' ? voice.finish : voice.cancel} aria-label={voice.state === 'listening' ? v.done : v.stop}
               className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${voice.state === 'listening' ? 'bg-red-600' : 'bg-blue-600'}`}>
               <span aria-hidden="true" className={`absolute inset-0 rounded-full motion-safe:animate-ping opacity-30 ${voice.state === 'listening' ? 'bg-red-500' : 'bg-blue-500'}`} />
@@ -269,8 +269,8 @@ export default function AIChat({ locale }: { locale: Locale }) {
             </button>
           )}
           <div className="min-w-0 flex-1 text-slate-800">
-            <p className="font-black">{voice.state === 'listening' ? v.listening : voice.state === 'recognizing' ? v.recognizing : v.speaking}</p>
-            {voice.state !== 'recognizing' && <p className="text-xs text-slate-600">{voice.state === 'listening' ? v.listeningHint : v.stop}</p>}
+            <p className="font-black">{voice.state === 'listening' ? v.listening : voice.state === 'recognizing' ? v.recognizing : voice.state === 'preparing' ? v.preparing : v.speaking}</p>
+            {(voice.state === 'listening' || voice.state === 'speaking') && <p className="text-xs text-slate-600">{voice.state === 'listening' ? v.listeningHint : v.stop}</p>}
           </div>
         </div>
       )}
