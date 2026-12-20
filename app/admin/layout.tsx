@@ -2,7 +2,7 @@
 
 import React, { useState, Suspense } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import {
   GraduationCap, LayoutDashboard, Users, BookOpen,
   Briefcase, Building2, BookMarked, CalendarDays, Clock,
@@ -10,8 +10,9 @@ import {
   UserPlus, CreditCard, Banknote, Receipt, Megaphone,
   Newspaper, CalendarClock, MessageSquare, PieChart, FileBarChart2,
   ShieldCheck, Settings, ScrollText, LogOut, ChevronDown,
-  ChevronRight, Bell, Menu, X, Search, Library, Link2, Trophy,
+  ChevronRight, Menu, X, Search, Library, Link2, Trophy,
 } from 'lucide-react'
+import AdminBell from '@/app/components/admin/AdminBell'
 import { Avatar } from '@/app/components/dashboard/Avatar'
 
 // Wrapper component for pathname
@@ -95,7 +96,6 @@ const MENU = [
 
 // ─── Sidebar ───────────────────────────────────────────────────────────────────
 function Sidebar({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
-  const router = useRouter()
   const [collapsed, setCollapsed] = useState<string[]>([])
 
   function toggle(section: string) {
@@ -104,7 +104,7 @@ function Sidebar({ open, onClose, pathname }: { open: boolean; onClose: () => vo
 
   async function handleLogout() {
     await fetch('/api/admin/logout', { method: 'POST' })
-    router.push('/admin')
+    window.location.assign('/admin/login')
   }
 
   return (
@@ -244,10 +244,7 @@ function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
 
         {/* Notifications */}
-        <button className="relative p-2.5 rounded-xl bg-[#F7F8FC] border border-[#EEF0F8] text-slate-500 hover:text-[#334155] hover:border-[#334155]/30 hover:bg-[#F1ECFF] transition-all">
-          <Bell className="w-4.5 h-4.5" strokeWidth={2} style={{ width: 18, height: 18 }} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F25B5B]" />
-        </button>
+        <AdminBell />
 
         <Avatar name="Администратор" size="sm" />
       </div>

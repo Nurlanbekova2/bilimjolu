@@ -82,7 +82,7 @@ function AdminVerifyContent() {
       }
 
       // Успешный вход — редирект на дашборд
-      router.push('/admin/dashboard')
+      window.location.assign('/admin/dashboard')
     } catch {
       setError('Ошибка соединения с сервером')
     } finally {

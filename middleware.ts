@@ -1,18 +1,29 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
 import { getToken } from 'next-auth/jwt'
+import { ADMIN_RENEW_AFTER_SECONDS, ADMIN_SESSION_SECONDS, COOKIE_NAME, createAdminToken } from './lib/admin-session'
 import { hasLocale, DEFAULT_LOCALE } from './app/i18n/config'
 
-const ADMIN_COOKIE = 'admin_session'
-async function isValidAdminToken(token: string): Promise<boolean> {
+/** The director's session, or null when it is missing or no longer valid. */
+async function adminSession(request: NextRequest) {
+  const token = request.cookies.get(COOKIE_NAME)?.value, secret = process.env.JWT_SECRET
+  if (!token || !secret) return null
   try {
-    const secret = process.env.JWT_SECRET
-    if (!secret) return false
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret))
-    return payload.role === 'admin' && typeof payload.adminId === 'string'
+    return payload.role === 'admin' && typeof payload.adminId === 'string' ? payload : null
   } catch {
-    return false
+    return null
   }
+}
+
+/** Let the director through; once a day a visit extends the session, so regular use never asks to sign in again. */
+async function adminNext(session: NonNullable<Awaited<ReturnType<typeof adminSession>>>) {
+  const response = NextResponse.next()
+  if (Date.now() / 1000 - (session.iat ?? 0) > ADMIN_RENEW_AFTER_SECONDS) {
+    const token = await createAdminToken({ adminId: String(session.adminId), login: String(session.login ?? '') })
+    response.cookies.set(COOKIE_NAME, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: ADMIN_SESSION_SECONDS })
+  }
+  return response
 }
 
 /** Is there a valid NextAuth (site user) session? */
@@ -51,14 +62,14 @@ export async function middleware(request: NextRequest) {
     if (PUBLIC_ADMIN_API.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
       return NextResponse.next()
     }
-    const token = request.cookies.get(ADMIN_COOKIE)?.value
-    if (!token || !(await isValidAdminToken(token))) {
+    const session = await adminSession(request)
+    if (!session) {
       return NextResponse.json(
         { success: false, message: 'Требуется вход в админ-панель' },
         { status: 401 }
       )
     }
-    return NextResponse.next()
+    return adminNext(session)
   }
 
   // ── Admin page protection: all /admin pages require authentication except login/verify ─
@@ -69,19 +80,20 @@ export async function middleware(request: NextRequest) {
                            pathname === '/admin/verify' || 
                            pathname.startsWith('/admin/verify/')
     
+    const session = await adminSession(request)
     if (isLoginOrVerify) {
-      return NextResponse.next()
+      // Already signed in: a saved link to the sign-in page opens the panel at once.
+      return session ? NextResponse.redirect(new URL('/admin/dashboard', request.url)) : NextResponse.next()
     }
     
     // All other admin pages require valid token
-    const token = request.cookies.get(ADMIN_COOKIE)?.value
-    if (!token || !(await isValidAdminToken(token))) {
+    if (!session) {
       const loginUrl = request.nextUrl.clone()
       loginUrl.pathname = '/admin/login'
       loginUrl.search = ''
       return NextResponse.redirect(loginUrl)
     }
-    return NextResponse.next()
+    return adminNext(session)
   }
 
   const userSession = await hasUserSession(request)

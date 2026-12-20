@@ -12,6 +12,7 @@ import RoleSwitcher from '@/app/components/RoleSwitcher'
 import MyClassesView from '@/app/components/teacher/MyClassesView'
 import TeacherGrades from '@/app/components/teacher/TeacherGrades'
 import TeacherHomeroom from '@/app/components/teacher/TeacherHomeroom'
+import TeacherMessages from '@/app/components/teacher/TeacherMessages'
 import TeacherLessons from '@/app/components/teacher/TeacherLessons'
 import TeacherAssignments from '@/app/components/teacher/TeacherAssignments'
 import TeacherSchedule from '@/app/components/teacher/TeacherSchedule'
@@ -208,6 +209,7 @@ export default function TeacherDashboardPage() {
                   className={`min-h-8 rounded-lg px-2 py-1.5 text-xs font-black uppercase transition sm:px-2.5 ${code === lang ? 'bj-active bg-bj-navy text-white shadow-sm' : 'text-bj-ink-2 hover:bg-bj-surface-2 hover:text-bj-ink'}`}>{code}</button>
               ))}
             </div>
+            {!pending && <TeacherMessages lang={lang} />}
             <button type="button" onClick={toggleTheme} className="hidden rounded-xl border border-bj-line bg-bj-surface p-2.5 text-bj-ink-2 hover:text-bj-ink sm:block" aria-label={t.theme} title={t.theme}>
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>

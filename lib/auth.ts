@@ -7,20 +7,6 @@ function getSecret() {
   return new TextEncoder().encode(secret)
 }
 
-const COOKIE_NAME = 'admin_session'
-
-/** Создать JWT-токен сессии администратора (срок 8 часов) */
-export async function createAdminToken(payload: {
-  adminId: string
-  login: string
-}): Promise<string> {
-  return new SignJWT({ ...payload, role: 'admin' })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime('8h')
-    .sign(getSecret())
-}
-
 /** Проверить JWT-токен. Возвращает payload или null */
 export async function verifyAdminToken(
   token: string
@@ -81,4 +67,4 @@ export async function verifyOtpToken(
   }
 }
 
-export { COOKIE_NAME }
+export { COOKIE_NAME, createAdminToken } from './admin-session'

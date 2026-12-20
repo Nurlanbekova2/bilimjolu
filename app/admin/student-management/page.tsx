@@ -221,11 +221,11 @@ function ActionsTab() {
     
     setMessageLoading(true)
     try {
-      const res = await fetch('/api/admin/send-message', {
+      const res = await fetch('/api/admin/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId: selectedStudent,
+          to: `student:${selectedStudent}`,
           title: messageTitle,
           content: messageContent,
         }),

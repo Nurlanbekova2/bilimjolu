@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server'
 import { createAdminToken, verifyOtpToken, COOKIE_NAME, OTP_COOKIE_NAME } from '@/lib/auth'
 
+import { ADMIN_SESSION_SECONDS } from '@/lib/admin-session'
+
 export const dynamic = 'force-dynamic'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@bilimjolu.kg'
 
@@ -51,7 +53,7 @@ export async function POST(request: NextRequest) {
     const headers = new Headers(response.headers)
     headers.set(
       'Set-Cookie',
-      `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; ${process.env.NODE_ENV === 'production' ? 'Secure; ' : ''}Max-Age=${8 * 60 * 60}`
+      `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; ${process.env.NODE_ENV === 'production' ? 'Secure; ' : ''}Max-Age=${ADMIN_SESSION_SECONDS}`
     )
     // Удаляем использованный OTP
     headers.append(

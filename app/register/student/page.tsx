@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import {
   GraduationCap, User, Users, BookOpen, Mail, CheckCircle2,
-  ArrowLeft, Loader2, Phone, Calendar, BookMarked, UserPlus, X,
+  ArrowLeft, Loader2, LogIn, Phone, Calendar, BookMarked, UserPlus, X,
 } from 'lucide-react'
 import Dropdown from '@/app/components/Dropdown'
 import { useRouter } from 'next/navigation'
@@ -188,6 +188,13 @@ export default function StudentRegisterPage() {
                 <p className="text-sm text-[#A8A8C8] mt-0.5">Заполните заявку. Код ученика появится после одобрения администратором.</p>
               </div>
             </div>
+
+            {!success && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4" style={{ background: '#17172F', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <p className="text-sm text-[#A8A8C8]"><span className="font-black text-white">У меня уже есть кабинет.</span> Анкету заполнять повторно не нужно.</p>
+                <Link href={`/auth/login?callbackUrl=${encodeURIComponent('/dashboard')}`} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#17172F] transition hover:bg-slate-200"><LogIn className="h-4 w-4" />Войти</Link>
+              </div>
+            )}
 
             <div className="grid lg:grid-cols-5 gap-6">
 
