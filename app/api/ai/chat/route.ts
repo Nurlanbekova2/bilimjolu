@@ -32,6 +32,28 @@ function detectLanguage(message: string, fallback: Locale): Locale {
 /** Models tried in order; retired or overloaded ones are skipped. */
 const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
 
+/** Compared on the same questions: these write correct Kyrgyz, the default one invents words and mixes up terms. */
+const KYRGYZ_MODELS = ['gemini-3.1-flash-lite', 'gemini-3-flash-preview']
+
+const KYRGYZ_RULES = [
+  'Write standard literary Kyrgyz (кыргыз адабий тили), the way an experienced Kyrgyz teacher writes: correct spelling with ң, ө, ү, vowel harmony, and correct case, possessive and personal endings.',
+  'Never invent words, never use Kazakh words or letters (қ, ғ, ұ, і, ә, һ), and do not translate Russian phrases word for word. If unsure of a word, choose a simpler common one. Prefer short sentences with the verb at the end.',
+  'Use school terms correctly: бөлчөк, алым (numerator), бөлүм (denominator), кошуу, кемитүү, көбөйтүү, бөлүү, теңдеме, барабар, бурч, үч бурчтук, тик бурчтук, аянт, туюнтма, зат атооч, сын атооч, этиш, сүйлөм.',
+  'Address the student consistently as сен, or as сиз if they write that way. Reread the answer and fix every mistake before sending it.',
+].join(' ')
+
+/** Only facts that are published on the site. */
+const SCHOOL_FACTS = 'School facts you may use when asked: Bilimjolu (Билим жолу) is a private school for grades 1-11 in Bishkek, founded in 2010; address: ул. Ауэзова, 23 (in Kyrgyz: Ауэзов көчөсү, 23), about 300 m from the bus stop; open 08:00-18:00; phone and WhatsApp +996 700 677 655 (always write it in these digits, never in words); Instagram @bilim__jolu; director: Касымбекова Гулай Толобаевна; to enrol, fill in the student application on this site. For anything else about the school (prices, clubs, free places) say you do not know and suggest calling the school. Do not mention the school unless the question is about it.'
+
+const SCHOOL_PHONE_DIGITS = '+996 700 677 655'
+const NUMBER_WORD = '(?:ноль|нол|нөл|один|одна|две|два|три|четыр|пят|шест|сем|восем|девят|десят|сорок|сто|двест|бир|эки|үч|төрт|беш|алты|жети|сегиз|тогуз|жүз|жыйырма|отуз|кырк|элүү|алтымыш|жетимиш|сексен|токсон|zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)[а-яёңөүa-z]*'
+const SPOKEN_PHONE = new RegExp(`(?:плюс|plus)(?:[\\s,-]+${NUMBER_WORD}){5,}`, 'giu')
+
+/** Models sometimes spell the phone number in words and get it wrong; the only number they are given is the school's. */
+function fixPhone(reply: string) {
+  return reply.replace(SPOKEN_PHONE, SCHOOL_PHONE_DIGITS)
+}
+
 function getOfflineReply(message: string, locale: Locale): string {
   const question = message.toLocaleLowerCase()
   const russianCases =
@@ -208,8 +230,10 @@ export async function POST(request: NextRequest) {
     'You are Bilim AI, the study assistant of Bilimjolu private school in Kyrgyzstan.',
     `The user wrote in ${languageName[replyLocale]}. Always answer in exactly the language of the user's latest message (Russian → Russian, Kyrgyz → Kyrgyz, English → English), even if earlier messages were in another language.`,
     'Give a specific answer or a clear step-by-step explanation suitable for school students. Do not invent facts about the school or personal data.',
+    SCHOOL_FACTS,
     'Write plain text: no Markdown, asterisks or LaTeX.',
-    ...(input.voice === true ? ['The question was asked by voice, often by a child of 6-8 who cannot read well, and your answer will be read aloud. Use 2-4 short simple sentences, friendly words and a familiar example; say numbers and signs in words. If the question is clearly from an older student, answer at that level but keep it short.'] : []),
+    ...(replyLocale === 'kg' ? [KYRGYZ_RULES] : []),
+    ...(input.voice === true ? ['The question was asked by voice, often by a child of 6-8 who cannot read well, and your answer will be read aloud. Use 2-4 short simple sentences, friendly words and a familiar example; say small numbers and signs in words, but always copy phone numbers, addresses and dates in digits exactly as given. If the question is clearly from an older student, answer at that level but keep it short.'] : []),
   ].join(' ')
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -220,12 +244,12 @@ export async function POST(request: NextRequest) {
       })),
       { role: 'user', parts: [{ text: message }] },
     ],
-    generationConfig: { temperature: 0.7, maxOutputTokens: 1000 },
+    generationConfig: { temperature: replyLocale === 'kg' ? 0.3 : 0.7, maxOutputTokens: 1000 },
   })
 
   // Google has switched off the 1.x and 2.0 models; an old setting must not slow every answer down.
   const preferred = process.env.GEMINI_MODEL && !/^gemini-(1|2\.0)/.test(process.env.GEMINI_MODEL) ? [process.env.GEMINI_MODEL] : []
-  const models = [...new Set([...preferred, ...FALLBACK_MODELS])]
+  const models = [...new Set([...(replyLocale === 'kg' ? KYRGYZ_MODELS : []), ...preferred, ...FALLBACK_MODELS])]
   for (const model of models) {
     try {
       const response = await fetch(
@@ -249,7 +273,7 @@ export async function POST(request: NextRequest) {
         ?.map((part: { text?: string }) => part.text ?? '')
         .filter((text: string) => text)
         .join('\n')
-      if (typeof reply === 'string' && reply.trim()) return Response.json({ reply: reply.trim(), mode: 'gemini', lang: replyLocale })
+      if (typeof reply === 'string' && reply.trim()) return Response.json({ reply: fixPhone(reply.trim()), mode: 'gemini', lang: replyLocale })
       console.error('[ai/chat] Model', model, 'returned an empty response')
     } catch (error) {
       console.error('[ai/chat] Model', model, 'request failed', error)

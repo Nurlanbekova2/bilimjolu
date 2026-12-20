@@ -170,17 +170,22 @@ export function useVoice({ locale, onText, onProblem }: { locale: Locale; onText
       const stop = new AbortController()
       speechRef.current = stop
       setState('preparing')
-      return streamSpeech(clean.slice(0, 2000), ctxRef.current ?? unlock(), stop.signal, () => { if (active()) setState('speaking') }).catch(() => false)
+      // Do not keep a child waiting: without sound in 6 seconds the device's own voice takes over.
+      let heard = false, gaveUp = false
+      const late = window.setTimeout(() => { if (!heard) { gaveUp = true; stop.abort() } }, lang === 'kg' ? 15_000 : 6_000)
+      return streamSpeech(clean.slice(0, 2000), ctxRef.current ?? unlock(), stop.signal, () => { heard = true; if (active()) setState('speaking') })
+        .catch(() => false).then(done => done && !gaveUp).finally(() => window.clearTimeout(late))
     }
 
     try {
-      // Phones and computers speak Russian and English themselves, at once; none of them speaks Kyrgyz.
-      const own = lang === 'kg' ? null : await deviceVoice(lang)
+      // Russian and Kyrgyz get the natural server voice: device voices sound robotic in Russian
+      // and do not exist in Kyrgyz. English devices speak well by themselves.
+      const own = lang === 'en' ? await deviceVoice('en') : null
       if (!active()) return
       if (own) await withDevice(own)
       else if (!await withServer() && active()) {
-        const russian = lang === 'kg' ? await deviceVoice('ru') : null
-        if (russian && active()) { setState('speaking'); await withDevice(russian) }
+        const spare = await deviceVoice(lang === 'en' ? 'en' : 'ru')
+        if (spare && active()) { setState('speaking'); await withDevice(spare) }
       }
     } catch { /* the answer is still on the screen */ }
     if (active()) setState('idle')
