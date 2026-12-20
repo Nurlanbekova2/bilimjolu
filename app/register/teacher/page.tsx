@@ -188,9 +188,9 @@ export default function TeacherRegisterPage() {
 
             {!success && (
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4" style={{ background: '#17172F', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <p className="text-sm text-[#A8A8C8]"><span className="font-black text-white">У меня уже есть аккаунт.</span> Анкету заполнять повторно не нужно.</p>
+                <p className="text-sm text-[#A8A8C8]">Уже регистрировались? Анкету заполнять повторно не нужно.</p>
                 <Link href={`/auth/login?callbackUrl=${encodeURIComponent('/ru/dashboard/teacher')}&email=${encodeURIComponent(form.email.trim())}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#17172F] transition hover:bg-slate-200"><LogIn className="h-4 w-4" />Войти</Link>
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#17172F] transition hover:bg-slate-200"><LogIn className="h-4 w-4" />У меня уже есть аккаунт</Link>
               </div>
             )}
 
