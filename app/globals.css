@@ -2021,15 +2021,14 @@ select::-ms-expand {
   @media (max-width: 640px) { .grid > * { min-width: 0; } }
 }
 
-/* Mouse animation (CursorEffect): never takes clicks, sits above everything */
-.cursor-ring, .cursor-ripple { position: fixed; z-index: 2147483647; pointer-events: none; }
-.cursor-ring { left: 0; top: 0; will-change: transform; }
-.cursor-ring > span {
-  position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 9999px;
-  border: 2px solid #c79a5b; box-shadow: 0 0 14px rgba(212, 183, 142, .5); opacity: 0; transform: scale(.4);
-  transition: transform .25s cubic-bezier(.22, 1, .36, 1), opacity .2s, background-color .2s;
+/* The mouse is a school pencil (line and signs: CursorEffect). Text fields keep the text cursor,
+   disabled buttons the usual one; a browser that cannot show the picture falls back by itself. */
+@media (hover: hover) and (pointer: fine) {
+  html { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M3%203l3.2%209.2L23.5%2029.5%2029.5%2023.5%2012.2%206.2z%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M3%203l3.2%209.2%206-6z%27%20fill%3D%27%23f4ecdf%27%2F%3E%3Cpath%20d%3D%27M6.2%2012.2L20%2026l6-6L12.2%206.2z%27%20fill%3D%27%23d4a95f%27%2F%3E%3Cpath%20d%3D%27M9.2%209.2L23%2023%27%20stroke%3D%27%238b6f47%27%20stroke-width%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M20%2026l3.5%203.5%206-6L26%2020z%27%20fill%3D%27%23e58a8a%27%2F%3E%3Cpath%20d%3D%27M3%203l1.2%203.5%202.3-2.3z%27%20fill%3D%27%231a2744%27%2F%3E%3Cpath%20d%3D%27M3%203l3.2%209.2L23.5%2029.5%2029.5%2023.5%2012.2%206.2z%27%20fill%3D%27none%27%20stroke%3D%27%231a2744%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") 3 3, auto; }
+  a[href], button:not(:disabled), select:not(:disabled), summary, label[for], [role='button'], .cursor-pointer { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%275%27%20cy%3D%275%27%20r%3D%274.5%27%20fill%3D%27%23f6d9a8%27%20stroke%3D%27%238b6f47%27%2F%3E%3Cpath%20d%3D%27M3%203l3.2%209.2L23.5%2029.5%2029.5%2023.5%2012.2%206.2z%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M3%203l3.2%209.2%206-6z%27%20fill%3D%27%23f4ecdf%27%2F%3E%3Cpath%20d%3D%27M6.2%2012.2L20%2026l6-6L12.2%206.2z%27%20fill%3D%27%23f0c068%27%2F%3E%3Cpath%20d%3D%27M9.2%209.2L23%2023%27%20stroke%3D%27%238b6f47%27%20stroke-width%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M20%2026l3.5%203.5%206-6L26%2020z%27%20fill%3D%27%23e58a8a%27%2F%3E%3Cpath%20d%3D%27M3%203l1.2%203.5%202.3-2.3z%27%20fill%3D%27%231a2744%27%2F%3E%3Cpath%20d%3D%27M3%203l3.2%209.2L23.5%2029.5%2029.5%2023.5%2012.2%206.2z%27%20fill%3D%27none%27%20stroke%3D%27%231a2744%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") 3 3, pointer; }
 }
-.cursor-ring[data-visible='true'] > span { opacity: .9; transform: scale(1); }
-.cursor-ring[data-visible='true'][data-active='true'] > span { transform: scale(1.5); background-color: rgba(212, 183, 142, .2); }
-.cursor-ripple { width: 84px; height: 84px; border-radius: 9999px; border: 3px solid #d4b78e; opacity: 0; }
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-ring, .cursor-ripple { display: none; } }
+.cursor-effect { position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; pointer-events: none; }
+.cursor-effect canvas { display: block; width: 100%; height: 100%; }
+.cursor-sign { position: absolute; font-size: 25px; font-weight: 900; line-height: 1; color: #f3c469; text-shadow: 0 0 2px #1a2744, 0 0 2px #1a2744, 0 1px 3px #1a2744; }
+.cursor-sign-dark { color: #f4ecdf; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-effect { display: none; } }
