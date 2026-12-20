@@ -1,50 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { adminAuthorId } from '@/lib/admin-author'
+import { createMaterial, listMaterials } from '@/lib/materials'
 
 export const dynamic = 'force-dynamic'
-export async function GET(req: NextRequest) {
+
+/** GET — every material in the school, whoever added it. */
+export async function GET() {
   try {
-    const { searchParams } = new URL(req.url)
-    const classId = searchParams.get('classId')
-
-    const materials = await prisma.learningMaterial.findMany({
-      where: classId ? { classSubject: { classId } } : {},
-      orderBy: { createdAt: 'desc' },
-      // Not externalUrl: for attached files it holds the whole file.
-      select: {
-        id: true, title: true, materialType: true, description: true, isOfflineCacheable: true, createdAt: true,
-        classSubject: {
-          include: {
-            subject: { select: { name: true, code: true } },
-            class:   { select: { id: true, name: true } },
-          },
-        },
-        author: { select: { id: true, employee: { select: { firstName: true, lastName: true } } } },
-      },
-      take: 200,
-    })
-
-    const result = materials.map((m) => ({
-      id: m.id,
-      title: m.title,
-      materialType: m.materialType,
-      description: m.description,
-      isPublished: !m.isOfflineCacheable, // LearningMaterial has no isPublished — use createdAt presence
-      createdAt: m.createdAt,
-      class: m.classSubject ? m.classSubject.class : null,
-      subject: m.classSubject
-        ? (typeof m.classSubject.subject.name === 'object'
-            ? ((m.classSubject.subject.name as Record<string, string>).ru ?? '')
-            : String(m.classSubject.subject.name))
-        : '—',
-      author: m.author?.employee
-        ? `${m.author.employee.lastName} ${m.author.employee.firstName}`
-        : 'Неизвестно',
-    }))
-
-    return NextResponse.json({ success: true, materials: result, total: result.length })
+    return NextResponse.json({ success: true, materials: await listMaterials({}, 'ru', '/api/admin/materials') })
   } catch (err) {
     console.error('[admin/materials GET]', err)
-    return NextResponse.json({ success: false, materials: [], total: 0 }, { status: 500 })
+    return NextResponse.json({ success: false, message: 'Не удалось загрузить материалы', materials: [] }, { status: 500 })
+  }
+}
+
+/** POST — for any class and subject, or for the whole school. */
+export async function POST(req: NextRequest) {
+  try {
+    return await createMaterial(req, await adminAuthorId())
+  } catch (err) {
+    console.error('[admin/materials POST]', err)
+    return NextResponse.json({ success: false, message: 'Не удалось сохранить материал' }, { status: 500 })
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const removed = await prisma.learningMaterial.deleteMany({ where: { id: req.nextUrl.searchParams.get('id') ?? '' } })
+    if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Материал не найден' }, { status: 404 })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error('[admin/materials DELETE]', err)
+    return NextResponse.json({ success: false, message: 'Не удалось удалить материал' }, { status: 500 })
   }
 }

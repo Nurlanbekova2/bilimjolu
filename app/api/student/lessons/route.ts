@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { pickText } from '@/lib/content'
-import { materialLinks } from '@/lib/material-links'
+import { listMaterials, studentMaterials } from '@/lib/materials'
 import { getCurrentStudent } from '@/lib/student'
 
 export const dynamic = 'force-dynamic'
@@ -22,20 +22,15 @@ export async function GET(request: NextRequest) {
         where: { ...where, topic: { not: null } }, orderBy: [{ lessonDate: 'desc' }, { startTime: 'desc' }], take: 100,
         include: { classSubject, attendance: { where: { studentId: me.student.id }, select: { status: true } } },
       }),
-      prisma.learningMaterial.findMany({ where, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, title: true, description: true, materialType: true, createdAt: true, classSubject } }),
+      listMaterials(studentMaterials(me.class.id), lang),
     ])
-    const links = await materialLinks(materials)
     return NextResponse.json({
       success: true,
       lessons: lessons.map(l => ({
         id: l.id, date: l.lessonDate.toISOString().slice(0, 10), topic: l.topic, homework: l.homeworkSummary,
         subject: pickText(l.classSubject.subject.name, lang), attendance: l.attendance[0]?.status ?? null,
       })),
-      materials: materials.map(m => ({
-        id: m.id, title: m.title, description: m.description, type: m.materialType,
-        url: links.get(m.id) ?? null,
-        subject: pickText(m.classSubject?.subject.name, lang), createdAt: m.createdAt.toISOString(),
-      })),
+      materials: materials.map(({ id, title, description, type, url, subject, wholeSchool, author, createdAt }) => ({ id, title, description, type, url, subject, wholeSchool, author, createdAt })),
     })
   } catch (error) {
     console.error('[student/lessons GET]', error)

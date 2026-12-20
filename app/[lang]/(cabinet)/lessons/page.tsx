@@ -5,24 +5,24 @@ import { BookOpen, ExternalLink, FileText, Loader2 } from 'lucide-react'
 import { useCabinet } from '../cabinet'
 
 type Lesson = { id: string; date: string; topic: string; homework: string | null; subject: string; attendance: string | null }
-type Material = { id: string; title: string; description: string | null; type: string; url: string | null; subject: string; createdAt: string }
+type Material = { id: string; title: string; description: string | null; type: string; url: string | null; subject: string; wholeSchool: boolean; author: string; createdAt: string }
 
 const T = {
   ru: {
-    title: 'Уроки и материалы', hint: 'Темы пройденных уроков и всё, что выложили учителя.', materials: 'Материалы', topics: 'Темы уроков', all: 'Все предметы', subject: 'Предмет',
-    noMaterials: 'Учителя пока не добавили материалы', noTopics: 'Тем уроков пока нет', noClass: 'Администратор ещё не прикрепил вас к классу.', failed: 'Не удалось загрузить уроки', retry: 'Повторить', open: 'Открыть материал', homework: 'Задано',
+    title: 'Уроки и материалы', hint: 'Темы пройденных уроков и всё, что добавили учителя и администрация.', materials: 'Материалы', topics: 'Темы уроков', all: 'Все предметы', subject: 'Предмет',
+    school: 'Вся школа', noMaterials: 'Материалов пока нет', noTopics: 'Тем уроков пока нет', noClass: 'Администратор ещё не прикрепил вас к классу.', failed: 'Не удалось загрузить уроки', retry: 'Повторить', open: 'Открыть материал', homework: 'Задано',
     types: { file: 'Файл', link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
     marks: { absent: 'НБ', late: 'Опоздание', excused: 'Уваж. причина' } as Record<string, string>,
   },
   kg: {
-    title: 'Сабактар жана материалдар', hint: 'Өтүлгөн сабактардын темалары жана мугалимдер жүктөгөн материалдар.', materials: 'Материалдар', topics: 'Сабактын темалары', all: 'Бардык предметтер', subject: 'Предмет',
-    noMaterials: 'Мугалимдер азырынча материал кошо элек', noTopics: 'Азырынча тема жок', noClass: 'Администратор сизди класска кошо элек.', failed: 'Сабактар жүктөлгөн жок', retry: 'Кайталоо', open: 'Материалды ачуу', homework: 'Берилди',
+    title: 'Сабактар жана материалдар', hint: 'Өтүлгөн сабактардын темалары жана мугалимдер менен администрация кошкон материалдар.', materials: 'Материалдар', topics: 'Сабактын темалары', all: 'Бардык предметтер', subject: 'Предмет',
+    school: 'Бүт мектеп', noMaterials: 'Азырынча материал жок', noTopics: 'Азырынча тема жок', noClass: 'Администратор сизди класска кошо элек.', failed: 'Сабактар жүктөлгөн жок', retry: 'Кайталоо', open: 'Материалды ачуу', homework: 'Берилди',
     types: { file: 'Файл', link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' } as Record<string, string>,
     marks: { absent: 'НБ', late: 'Кечигүү', excused: 'Себептүү' } as Record<string, string>,
   },
   en: {
-    title: 'Lessons and materials', hint: 'Topics of past lessons and everything your teachers shared.', materials: 'Materials', topics: 'Lesson topics', all: 'All subjects', subject: 'Subject',
-    noMaterials: 'Your teachers have not added materials yet', noTopics: 'No lesson topics yet', noClass: 'The administrator has not added you to a class yet.', failed: 'Could not load lessons', retry: 'Try again', open: 'Open material', homework: 'Homework',
+    title: 'Lessons and materials', hint: 'Topics of past lessons and everything your teachers and the school shared.', materials: 'Materials', topics: 'Lesson topics', all: 'All subjects', subject: 'Subject',
+    school: 'Whole school', noMaterials: 'No materials yet', noTopics: 'No lesson topics yet', noClass: 'The administrator has not added you to a class yet.', failed: 'Could not load lessons', retry: 'Try again', open: 'Open material', homework: 'Homework',
     types: { file: 'File', link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' } as Record<string, string>,
     marks: { absent: 'Absent', late: 'Late', excused: 'Excused' } as Record<string, string>,
   },
@@ -47,10 +47,10 @@ export default function LessonsPage() {
 
   const card = { background: th.card, border: `1px solid ${th.cardBorder}` }
   const date = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long', timeZone: 'UTC' })
-  const subjects = [...new Set([...(data?.lessons ?? []), ...(data?.materials ?? [])].map(x => x.subject))].sort()
+  const subjects = [...new Set([...(data?.lessons ?? []), ...(data?.materials ?? [])].map(x => x.subject).filter(Boolean))].sort()
   const shown = subjects.includes(subject) ? subject : ''
   const lessons = (data?.lessons ?? []).filter(l => !shown || l.subject === shown)
-  const materials = (data?.materials ?? []).filter(m => !shown || m.subject === shown)
+  const materials = (data?.materials ?? []).filter(m => !shown || m.subject === shown || m.wholeSchool)
   const empty = (Icon: typeof BookOpen, text: string) => <div className="rounded-2xl px-6 py-10 text-center text-sm font-semibold" style={{ ...card, color: th.muted }}><Icon className="mx-auto mb-3 h-8 w-8 opacity-40" />{text}</div>
 
   return (
@@ -80,9 +80,10 @@ export default function LessonsPage() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {materials.map(m => (
                     <article key={m.id} className="flex flex-col rounded-2xl p-5" style={card}>
-                      <p className="text-xs font-bold" style={{ color: th.muted }}>{t.types[m.type] ?? m.type} · {m.subject} · {date(m.createdAt)}</p>
+                      <p className="text-xs font-bold" style={{ color: th.muted }}>{t.types[m.type] ?? m.type} · {m.wholeSchool ? t.school : m.subject} · {date(m.createdAt)}</p>
                       <h3 className="mt-1.5 font-black" style={{ color: th.text }}>{m.title}</h3>
                       {m.description && <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-6" style={{ color: th.text }}>{m.description}</p>}
+                      {m.author && <p className="mt-2 text-xs font-semibold" style={{ color: th.muted }}>{m.author}</p>}
                       {m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-fit items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"><ExternalLink className="h-4 w-4" />{t.open}</a>}
                     </article>
                   ))}

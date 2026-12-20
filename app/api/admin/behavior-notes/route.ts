@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { adminAuthorId } from '@/lib/admin-author'
 
 export const dynamic = 'force-dynamic'
-// TODO: Заменить на реальную функцию получения текущего пользователя из сессии
-async function getCurrentUserId(): Promise<string> {
-  // Временная заглушка - в реальном проекте здесь должна быть проверка JWT токена или сессии
-  return 'temp-admin-user-id'
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -82,7 +78,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const authorUserId = await getCurrentUserId()
+    const authorUserId = await adminAuthorId()
 
     const note = await prisma.behaviorNote.create({
       data: {

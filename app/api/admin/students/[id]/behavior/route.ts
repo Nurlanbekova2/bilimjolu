@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { adminAuthorId } from '@/lib/admin-author'
 
 export async function POST(
   request: NextRequest,
@@ -31,8 +32,7 @@ export async function POST(
       )
     }
 
-    // Получаем ID администратора из заголовка или используем системное значение
-    const adminId = request.headers.get('x-user-id') || 'SYSTEM'
+    const adminId = await adminAuthorId()
 
     const behaviorNote = await prisma.behaviorNote.create({
       data: {

@@ -10,7 +10,7 @@ type ClassSubject = { id: string; classId: string; className: string; subjectNam
 type Pupil = { id: string; classId: string; name: string }
 type Mark = 'present' | 'absent' | 'late' | 'excused'
 type Lesson = { id: string; classSubjectId: string; date: string; startTime: string; topic: string; homework: string; attendance: Record<string, Mark> }
-type Material = { id: string; title: string; description: string | null; type: string; url: string | null; createdAt: string; className: string; subject: string }
+type Material = { id: string; title: string; description: string | null; type: string; url: string | null; createdAt: string; className: string; subject: string; wholeSchool: boolean; byAdmin: boolean; author: string; mine: boolean }
 
 const MARKS: Mark[] = ['present', 'absent', 'late', 'excused']
 const TYPES = ['link', 'video', 'presentation', 'document', 'other'] as const
@@ -21,7 +21,7 @@ const T = {
     newLesson: 'Новый урок', date: 'Дата', topic: 'Тема урока', homework: 'Что задано (необязательно)', addLesson: 'Добавить урок', lessonAdded: 'Урок добавлен. Отметьте отсутствующих.',
     noLessons: 'Вы ещё не добавили ни одного урока', attendance: 'Посещаемость', marked: 'Отмечено', notMarked: 'НБ не отмечены', saveMarks: 'Сохранить отметки', marksSaved: 'Посещаемость сохранена',
     marks: { present: 'Был', absent: 'НБ', late: 'Опоздал', excused: 'Уваж.' }, del: 'Удалить', confirmLesson: 'Удалить урок вместе с отметками посещаемости?', confirmMaterial: 'Удалить материал?',
-    newMaterial: 'Новый материал', matTitle: 'Название', type: 'Вид', url: 'Ссылка (YouTube, Google Диск…)', text: 'Текст или пояснение', addMaterial: 'Добавить материал', materialAdded: 'Материал добавлен', noMaterials: 'Материалов пока нет', openLink: 'Открыть',
+    newMaterial: 'Новый материал', forWhom: 'Для кого', school: 'Вся школа', admin: 'Администрация', mine: 'Вы добавили', matTitle: 'Название', type: 'Вид', url: 'Ссылка (YouTube, Google Диск…)', text: 'Текст или пояснение', addMaterial: 'Добавить материал', materialAdded: 'Материал добавлен', noMaterials: 'Материалов пока нет', openLink: 'Открыть',
     file: 'Файл с компьютера или телефона', chooseFile: 'Выбрать файл', fileHint: 'PDF, Word, PowerPoint, Excel, картинки, аудио — до 4 МБ', tooBig: 'Файл больше 4 МБ. Загрузите его на Google Диск и добавьте ссылку.', removeFile: 'Убрать файл',
     types: { file: 'Файл', link: 'Ссылка', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
   },
@@ -30,7 +30,7 @@ const T = {
     newLesson: 'Жаңы сабак', date: 'Күнү', topic: 'Сабактын темасы', homework: 'Эмне берилди (милдеттүү эмес)', addLesson: 'Сабак кошуу', lessonAdded: 'Сабак кошулду. Келбегендерди белгилеңиз.',
     noLessons: 'Сиз азырынча сабак кошо элексиз', attendance: 'Катышуу', marked: 'Белгиленди', notMarked: 'НБ белгилене элек', saveMarks: 'Белгилерди сактоо', marksSaved: 'Катышуу сакталды',
     marks: { present: 'Келди', absent: 'НБ', late: 'Кечикти', excused: 'Себептүү' }, del: 'Өчүрүү', confirmLesson: 'Сабакты катышуу белгилери менен кошо өчүрөсүзбү?', confirmMaterial: 'Материалды өчүрөсүзбү?',
-    newMaterial: 'Жаңы материал', matTitle: 'Аталышы', type: 'Түрү', url: 'Шилтеме (YouTube, Google Диск…)', text: 'Текст же түшүндүрмө', addMaterial: 'Материал кошуу', materialAdded: 'Материал кошулду', noMaterials: 'Азырынча материал жок', openLink: 'Ачуу',
+    newMaterial: 'Жаңы материал', forWhom: 'Ким үчүн', school: 'Бүт мектеп', admin: 'Администрация', mine: 'Сиз коштуңуз', matTitle: 'Аталышы', type: 'Түрү', url: 'Шилтеме (YouTube, Google Диск…)', text: 'Текст же түшүндүрмө', addMaterial: 'Материал кошуу', materialAdded: 'Материал кошулду', noMaterials: 'Азырынча материал жок', openLink: 'Ачуу',
     file: 'Компьютерден же телефондон файл', chooseFile: 'Файл тандоо', fileHint: 'PDF, Word, PowerPoint, Excel, сүрөттөр, аудио — 4 МБга чейин', tooBig: 'Файл 4 МБдан чоң. Аны Google Дискке жүктөп, шилтемесин кошуңуз.', removeFile: 'Файлды алып салуу',
     types: { file: 'Файл', link: 'Шилтеме', video: 'Видео', presentation: 'Презентация', document: 'Документ', other: 'Текст' },
   },
@@ -39,7 +39,7 @@ const T = {
     newLesson: 'New lesson', date: 'Date', topic: 'Lesson topic', homework: 'Homework (optional)', addLesson: 'Add lesson', lessonAdded: 'Lesson added. Mark who was absent.',
     noLessons: 'You have not added any lessons yet', attendance: 'Attendance', marked: 'Marked', notMarked: 'Attendance not marked', saveMarks: 'Save attendance', marksSaved: 'Attendance saved',
     marks: { present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' }, del: 'Delete', confirmLesson: 'Delete the lesson together with its attendance?', confirmMaterial: 'Delete this material?',
-    newMaterial: 'New material', matTitle: 'Title', type: 'Type', url: 'Link (YouTube, Google Drive…)', text: 'Text or explanation', addMaterial: 'Add material', materialAdded: 'Material added', noMaterials: 'No materials yet', openLink: 'Open',
+    newMaterial: 'New material', forWhom: 'For whom', school: 'Whole school', admin: 'Administration', mine: 'Added by you', matTitle: 'Title', type: 'Type', url: 'Link (YouTube, Google Drive…)', text: 'Text or explanation', addMaterial: 'Add material', materialAdded: 'Material added', noMaterials: 'No materials yet', openLink: 'Open',
     file: 'File from your device', chooseFile: 'Choose a file', fileHint: 'PDF, Word, PowerPoint, Excel, images, audio — up to 4 MB', tooBig: 'The file is larger than 4 MB. Upload it to Google Drive and add the link.', removeFile: 'Remove file',
     types: { file: 'File', link: 'Link', video: 'Video', presentation: 'Presentation', document: 'Document', other: 'Text' },
   },
@@ -60,6 +60,7 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
   const [materials, setMaterials] = useState<Material[]>([])
   const [classSubjectId, setClassSubjectId] = useState('')
   const [lesson, setLesson] = useState({ date: localToday(), topic: '', homework: '' })
+  const [materialFor, setMaterialFor] = useState('')
   const [material, setMaterial] = useState({ title: '', type: 'link', url: '', description: '' })
   const [file, setFile] = useState<File | null>(null)
   const [open, setOpen] = useState<string | null>(null)
@@ -82,6 +83,8 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   const selected = classSubjects.find(c => c.id === classSubjectId) ?? classSubjects[0]
+  // A teacher without subjects yet can still share something with the whole school.
+  const audience = materialFor || (selected?.id ?? 'school')
 
   /** Send a change to the API; returns the answer, or null after showing the error. */
   async function send(url: string, method: string, body?: object | FormData) {
@@ -109,7 +112,7 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
   async function addMaterial(event: React.FormEvent) {
     event.preventDefault()
     const form = new FormData()
-    for (const [key, value] of Object.entries({ classSubjectId: selected?.id ?? '', ...material })) form.append(key, value)
+    for (const [key, value] of Object.entries({ classSubjectId: audience, ...material })) form.append(key, value)
     if (file) form.append('file', file)
     if (!await send('/api/teacher/materials', 'POST', form)) return
     setFile(null)
@@ -156,7 +159,7 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
       {error && <ErrorBox message={error} onRetry={() => void load()} retryLabel={base.retry} />}
       {notice && <SuccessBox message={notice} />}
 
-      {classSubjects.length === 0 ? <Card><Empty icon={BookOpen} text={base.noClassesYet} /></Card> : (
+      {view === 'topics' && classSubjects.length === 0 ? <Card><Empty icon={BookOpen} text={base.noClassesYet} /></Card> : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
           <Card className="h-fit">
             <CardTitle>{view === 'topics' ? t.newLesson : t.newMaterial}</CardTitle>
@@ -170,7 +173,12 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
               </form>
             ) : (
               <form onSubmit={addMaterial} className="space-y-4 p-5">
-                {classField}
+                <Field label={t.forWhom}>
+                  <select value={audience} onChange={e => setMaterialFor(e.target.value)} className={inputCls}>
+                    {classSubjects.map(c => <option key={c.id} value={c.id}>{c.className} — {c.subjectName}</option>)}
+                    <option value="school">{t.school}</option>
+                  </select>
+                </Field>
                 <Field label={t.matTitle}><input required maxLength={255} value={material.title} onChange={e => setMaterial(m => ({ ...m, title: e.target.value }))} className={inputCls} /></Field>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wide text-bj-muted">{t.file}</span>
@@ -231,13 +239,14 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
               <Card key={m.id} as="article" className="p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="info">{t.types[m.type as keyof typeof t.types] ?? m.type}</Badge>
-                  <span className="text-xs font-semibold text-bj-muted">{m.className} · {m.subject} · {formatDate(m.createdAt, lang)}</span>
+                  <span className="text-xs font-semibold text-bj-muted">{m.wholeSchool ? t.school : `${m.className} · ${m.subject}`} · {formatDate(m.createdAt, lang)}</span>
+                  <span className="text-xs font-bold text-bj-brass">{m.mine ? t.mine : m.byAdmin ? t.admin : m.author}</span>
                 </div>
                 <h3 className="mt-2 font-black text-bj-ink">{m.title}</h3>
                 {m.description && <p className="mt-1.5 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{m.description}</p>}
                 <div className="mt-3 flex items-center justify-between gap-2">
                   {m.url ? <a href={m.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-bj-brass hover:underline"><ExternalLink className="h-4 w-4" />{t.openLink}</a> : <span />}
-                  <Button tone="danger" icon={Trash2} onClick={() => void remove('materials', m.id)}>{t.del}</Button>
+                  {m.mine && <Button tone="danger" icon={Trash2} onClick={() => void remove('materials', m.id)}>{t.del}</Button>}
                 </div>
               </Card>
             ))}

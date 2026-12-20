@@ -94,7 +94,11 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const id = searchParams.get('id')
     if (!id) return NextResponse.json({ success: false, message: 'ID обязателен' }, { status: 400 })
-    await prisma.class.delete({ where: { id } })
+    // Materials outlive their subject and would then count as "whole school", so remove them with the class.
+    await prisma.$transaction([
+      prisma.learningMaterial.deleteMany({ where: { classSubject: { classId: id } } }),
+      prisma.class.delete({ where: { id } }),
+    ])
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error('[admin/classes DELETE]', err)
