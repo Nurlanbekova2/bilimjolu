@@ -9,11 +9,20 @@ const geistSans = Geist({
   subsets: ['latin'],
 })
 
+// Link previews need absolute addresses; Vercel supplies the main domain, also after it changes.
+const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'bilimjolu-sable.vercel.app'}`
+const shareTitle = 'Билим жолу — к знаниям вместе!'
+const shareDescription = 'Современная школа. Умные решения. Успешное будущее.'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Билим жолу — частная школа на кыргызском языке',
   description:
     'Частная школа «Билим жолу» в Бишкеке: обучение на кыргызском языке по методике АЭМ для учеников 1–11 классов.',
   keywords: 'Билим жолу, частная школа, кыргызский язык, АЭМ',
+  // The picture comes from app/opengraph-image.jpg
+  openGraph: { type: 'website', siteName: 'Bilimjolu', locale: 'ru_RU', title: shareTitle, description: shareDescription },
+  twitter: { card: 'summary_large_image', title: shareTitle, description: shareDescription },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
