@@ -624,153 +624,76 @@ export function AchievementsView({ lang, th }: { lang: Locale; th: typeof THEME[
 /* ══════════════════════════════════════════════════════
    HOME VIEW
 ══════════════════════════════════════════════════════ */
+/** Home page colours: the navy and gold of the landing page, for both themes. */
+const HOME_BRAND = {
+  dark:  { card:'#111A2E', border:'#253152', text:'#EEF1F7', muted:'#A9B1C3', gold:'#D4B78E', goldSoft:'rgba(212,183,142,0.14)' },
+  light: { card:'#FFFFFF', border:'#E7DFD2', text:'#1A2744', muted:'#5B6172', gold:'#80643D', goldSoft:'#F4ECDF' },
+}
+
 export function HomeView({ lang, th, xp }: { lang: Locale; th: typeof THEME['dark']; xp: number }) {
   const t = T[lang]
+  const c = th === THEME.light ? HOME_BRAND.light : HOME_BRAND.dark
+  const [before, after] = t.hero.title.split('Bilimjolu')
+  const info = [
+    { icon: User,     label: t.schoolInfo.director.title,     title: t.schoolInfo.director.name,     text: t.schoolInfo.director.exp },
+    { icon: Target,   label: t.schoolInfo.methodology.title,  title: t.schoolInfo.methodology.name,  text: t.schoolInfo.methodology.desc },
+    { icon: Calendar, label: t.schoolInfo.founded.title,      title: t.schoolInfo.founded.year,      text: t.schoolInfo.founded.desc },
+    { icon: Trophy,   label: t.schoolInfo.achievements.title, title: t.schoolInfo.achievements.text, text: t.schoolInfo.achievements.desc },
+  ]
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl px-7 py-8 flex items-center justify-between gap-6"
-        style={{ background:'linear-gradient(135deg,#f59e0b,#f97316,#fb923c)' }}>
-        <div className="relative z-10">
-          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{t.hero.title}</h1>
-          <p className="text-white/60 text-sm mt-1 mb-4">{t.hero.sub}</p>
+      <section className="relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-3xl border border-white/10 bg-[#0f1830] px-6 py-9 text-white sm:px-10 sm:py-11">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="lp-aurora left-[-8%] top-[-70%] h-[340px] w-[340px] bg-[#2f4a8a]" />
+          <div className="lp-aurora right-[-6%] top-[-20%] h-[320px] w-[320px] bg-[#8B6F47]" style={{ animationDelay:'-7s' }} />
+          <div className="lp-grid absolute inset-0" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{before}<span className="lp-gradient-text">Bilimjolu</span>{after}</h1>
+          <p className="mb-6 mt-2 text-sm text-white/75 sm:text-base">{t.hero.sub}</p>
           <Link href={`/${lang}/subjects`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all hover:scale-105"
-            style={{ background:'rgba(255,255,255,0.18)', backdropFilter:'blur(8px)' }}>
-            {t.hero.cta} <ArrowRight className="w-4 h-4"/>
+            className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#D4B78E] via-[#ecd5ab] to-[#C4A882] px-6 py-3 text-sm font-black text-[#1A2744] shadow-[0_18px_50px_-12px_rgba(212,183,142,0.6)] transition hover:-translate-y-0.5">
+            {t.hero.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1"/>
           </Link>
         </div>
-        <div className="hidden sm:flex flex-col items-center gap-3 relative z-10 flex-shrink-0">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-2xl ring-2 ring-white/20"
-            style={{ background:'linear-gradient(135deg,#334155,#475569)' }}>
-            <GraduationCap className="w-8 h-8 text-white"/>
+        <div className="hidden shrink-0 flex-col items-center gap-3 sm:flex">
+          <div className="lp-float flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#D4B78E] to-[#8B6F47] shadow-2xl">
+            <GraduationCap className="h-10 w-10 text-[#1A2744]"/>
           </div>
-          <div className="text-xs font-bold text-white/60">{xp} {t.xp}</div>
+          <div className="text-sm font-black text-[#D4B78E]">{xp} {t.xp}</div>
         </div>
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'28px 28px' }}/>
-      </div>
+      </section>
 
-      {/* School Info Cards */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center">
-            <div className="w-1 h-6 rounded-full mr-2" style={{ background:'linear-gradient(to bottom,#334155,#475569)'}}/>
-            <h2 className="text-base font-black" style={{ color:th.text }}>{t.subjects}</h2>
-          </div>
-          <Link href={`/${lang}/about`}
-            className="text-xs font-semibold transition-colors hover:opacity-70"
-            style={{ color: th.accent }}>
+      {/* School info */}
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2.5 text-lg font-black" style={{ color: c.text }}>
+            <span aria-hidden="true" className="h-6 w-1 rounded-full bg-gradient-to-b from-[#D4B78E] to-[#8B6F47]"/>{t.subjects}
+          </h2>
+          <Link href={`/${lang}/about`} className="text-sm font-bold hover:underline" style={{ color: c.gold }}>
             {lang === 'kg' ? 'Көбүрөөк окуу' : lang === 'en' ? 'Learn more' : 'Узнать больше'} →
           </Link>
         </div>
-
-        <div className="grid sm:grid-cols-2 gap-4">
-          {/* Director Card */}
-          <Link href={`/${lang}/about`}
-            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
-            style={{ 
-              background:'linear-gradient(135deg,#667eea,#764ba2)',
-              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
-            }}
-            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
-            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
-          >
-            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
-              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
-            
-            <User className="absolute right-4 top-4 h-12 w-12 text-white/20" />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <User className="w-5 h-5 text-white"/>
-                <span className="text-xs font-bold text-white/70">{t.schoolInfo.director.title}</span>
-              </div>
-              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.director.name}</h3>
-              <p className="text-white/80 text-sm">{t.schoolInfo.director.exp}</p>
-            </div>
-          </Link>
-
-          {/* Methodology Card */}
-          <Link href={`/${lang}/about`}
-            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
-            style={{ 
-              background:'linear-gradient(135deg,#4facfe,#00f2fe)',
-              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
-            }}
-            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
-            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
-          >
-            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
-              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
-            
-            <Target className="absolute right-4 top-4 h-12 w-12 text-white/20" />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="w-5 h-5 text-white"/>
-                <span className="text-xs font-bold text-white/70">{t.schoolInfo.methodology.title}</span>
-              </div>
-              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.methodology.name}</h3>
-              <p className="text-white/80 text-sm">{t.schoolInfo.methodology.desc}</p>
-            </div>
-          </Link>
-
-          {/* Founded Card */}
-          <Link href={`/${lang}/about`}
-            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
-            style={{ 
-              background:'linear-gradient(135deg,#f093fb,#f5576c)',
-              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
-            }}
-            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
-            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
-          >
-            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
-              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
-            
-            <Calendar className="absolute right-4 top-4 h-12 w-12 text-white/20" />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <Calendar className="w-5 h-5 text-white"/>
-                <span className="text-xs font-bold text-white/70">{t.schoolInfo.founded.title}</span>
-              </div>
-              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.founded.year}</h3>
-              <p className="text-white/80 text-sm">{t.schoolInfo.founded.desc}</p>
-            </div>
-          </Link>
-
-          {/* Achievements Card */}
-          <Link href={`/${lang}/about`}
-            className="group relative overflow-hidden rounded-2xl cursor-pointer block p-6"
-            style={{ 
-              background:'linear-gradient(135deg,#43e97b,#38f9d7)',
-              transition:'transform 0.25s cubic-bezier(0.16,1,0.3,1)',
-            }}
-            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.transform='translateY(-3px)'}
-            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.transform='translateY(0)'}
-          >
-            <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
-              style={{ backgroundImage:'radial-gradient(circle,white 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
-            
-            <Trophy className="absolute right-4 top-4 h-12 w-12 text-white/20" />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <Trophy className="w-5 h-5 text-white"/>
-                <span className="text-xs font-bold text-white/70">{t.schoolInfo.achievements.title}</span>
-              </div>
-              <h3 className="text-lg font-black text-white mb-1">{t.schoolInfo.achievements.text}</h3>
-              <p className="text-white/80 text-sm">{t.schoolInfo.achievements.desc}</p>
-            </div>
-          </Link>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {info.map(({ icon: Icon, label, title, text }) => (
+            <Link key={label} href={`/${lang}/about`}
+              className="flex items-start gap-4 rounded-2xl border p-5 transition hover:-translate-y-1 hover:shadow-xl sm:p-6"
+              style={{ background: c.card, borderColor: c.border }}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: c.goldSoft, color: c.gold }}><Icon className="h-6 w-6"/></span>
+              <span className="min-w-0">
+                <span className="block text-xs font-bold" style={{ color: c.gold }}>{label}</span>
+                <span className="mt-1 block text-lg font-black leading-snug" style={{ color: c.text }}>{title}</span>
+                <span className="mt-1 block text-sm" style={{ color: c.muted }}>{text}</span>
+              </span>
+            </Link>
+          ))}
         </div>
-      </div>
+      </section>
 
       {/* Announcements / news / events from the admin panel */}
-      <LatestPosts lang={lang} th={th}/>
+      <LatestPosts lang={lang} th={{ ...th, card: c.card, cardBorder: c.border, text: c.text, muted: c.muted, accent: c.gold, navActive: c.gold, navActiveBg: c.goldSoft }}/>
     </div>
   )
 }

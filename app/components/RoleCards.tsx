@@ -38,7 +38,7 @@ const GRADIENTS = {
 }
 
 /** Role cards for the cabinet home pages. Roles the account does not have are shown locked. */
-export default function RoleCards({ currentRole, availableRoles, lang }: { currentRole: Role; availableRoles: Role[]; lang: Lang }) {
+export default function RoleCards({ currentRole, availableRoles, lang, brand = false }: { currentRole: Role; availableRoles: Role[]; lang: Lang; /** Navy and gold instead of a colour per role. */ brand?: boolean }) {
   const t = T[lang] ?? T.ru
   const hrefs: Record<Role, string> = { student: `/${lang}`, teacher: `/${lang}/dashboard/teacher`, guest: `/${lang}/dashboard?role=guest` }
 
@@ -53,7 +53,7 @@ export default function RoleCards({ currentRole, availableRoles, lang }: { curre
           const isOpen = isCurrent || availableRoles.includes(role)
           const body = (
             <>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><Icon className="h-6 w-6" /></span>
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${brand ? 'bg-[#D4B78E]/20 text-[#D4B78E]' : 'bg-white/15'}`}><Icon className="h-6 w-6" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-black sm:text-lg">{t[role][0]}</span>
                 <span className="mt-0.5 hidden text-sm leading-5 text-white/80 sm:block">{t[role][1]}</span>
@@ -62,10 +62,12 @@ export default function RoleCards({ currentRole, availableRoles, lang }: { curre
               {isCurrent ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : isOpen ? <ArrowRight className="h-5 w-5 shrink-0 transition group-hover:translate-x-1" /> : <Lock className="h-5 w-5 shrink-0" />}
             </>
           )
+          const look = !brand ? { background: GRADIENTS[role] }
+            : isCurrent ? { background: 'linear-gradient(145deg,#1A2744,#8B6F47)' } : { background: 'linear-gradient(145deg,#16213c,#243358)' }
           const cls = `group flex items-center gap-3 rounded-2xl p-3.5 sm:items-start sm:p-5 text-left text-white ${isCurrent ? 'ring-2 ring-[#D4B78E]' : ''}`
           return isOpen && !isCurrent
-            ? <Link key={role} href={hrefs[role]} className={`${cls} transition hover:-translate-y-1 hover:shadow-xl`} style={{ background: GRADIENTS[role] }}>{body}</Link>
-            : <div key={role} aria-current={isCurrent || undefined} className={`${cls} ${isOpen ? '' : 'opacity-60 grayscale'}`} style={{ background: GRADIENTS[role] }}>{body}</div>
+            ? <Link key={role} href={hrefs[role]} className={`${cls} transition hover:-translate-y-1 hover:shadow-xl`} style={look}>{body}</Link>
+            : <div key={role} aria-current={isCurrent || undefined} className={`${cls} ${isOpen ? '' : 'opacity-60 grayscale'}`} style={look}>{body}</div>
         })}
       </div>
     </section>
