@@ -210,7 +210,7 @@ export async function GET(request: NextRequest) {
     }))
 
     // Вычисляем статистику по оценкам
-    const grades = fullStudent.grades.filter(g => g.numericValue !== null)
+    const grades = fullStudent.grades.filter(g => g.numericValue !== null && g.gradeType !== 'term' && g.gradeType !== 'year')
     const numericGrades = grades.map(g => Number(g.numericValue))
     const averageGrade = numericGrades.length > 0
       ? numericGrades.reduce((sum, g) => sum + g, 0) / numericGrades.length

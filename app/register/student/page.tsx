@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import {
   GraduationCap, User, Users, BookOpen, Mail, CheckCircle2,
-  ArrowLeft, Loader2, Calendar, BookMarked, UserPlus, X,
+  ArrowLeft, Loader2, Phone, Calendar, BookMarked, UserPlus, X,
 } from 'lucide-react'
 import Dropdown from '@/app/components/Dropdown'
 import { useRouter } from 'next/navigation'
@@ -33,7 +33,7 @@ function InputField({ label, required, hint, children }: {
 export default function StudentRegisterPage() {
   const [form, setForm] = useState({
     lastName: '', firstName: '', middleName: '',
-    grade: '', gender: '', birthYear: '', studentEmail: '',
+    grade: '', gender: '', birthYear: '', studentEmail: '', parentPhone: '',
   })
   const [loading, setLoading]   = useState(false)
   const [success, setSuccess]   = useState<{ email: string } | null>(null)
@@ -85,7 +85,7 @@ export default function StudentRegisterPage() {
       if (data.success) {
         const email = form.studentEmail.trim().toLowerCase()
         setSuccess({ email })
-        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'' })
+        setForm({ lastName:'', firstName:'', middleName:'', grade:'', gender:'', birthYear:'', studentEmail:'', parentPhone:'' })
         // Sign the student in right away so the session is remembered and
         // the next visit opens the site without asking to register again.
         if (session?.user?.email?.trim().toLowerCase() === email) {
@@ -253,6 +253,16 @@ export default function StudentRegisterPage() {
                         <input type="email" required value={form.studentEmail}
                           onChange={e => set('studentEmail', e.target.value)}
                           placeholder="student@gmail.com" autoComplete="email"
+                          className={inputCls + ' pl-9'} />
+                      </div>
+                    </InputField>
+
+                    <InputField label="Телефон родителя" hint="Чтобы школа могла связаться с вами по заявке">
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A8A8C8]/50 pointer-events-none" />
+                        <input type="tel" value={form.parentPhone} maxLength={32}
+                          onChange={e => set('parentPhone', e.target.value)}
+                          placeholder="+996 700 000 000" autoComplete="tel"
                           className={inputCls + ' pl-9'} />
                       </div>
                     </InputField>

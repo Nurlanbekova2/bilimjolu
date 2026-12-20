@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { adminAuthorId } from '@/lib/admin-author'
+import { WORK_TYPE } from '@/lib/material-file'
 import { createMaterial, listMaterials } from '@/lib/materials'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const removed = await prisma.learningMaterial.deleteMany({ where: { id: req.nextUrl.searchParams.get('id') ?? '' } })
+    const removed = await prisma.learningMaterial.deleteMany({ where: { id: req.nextUrl.searchParams.get('id') ?? '', materialType: { not: WORK_TYPE } } })
     if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Материал не найден' }, { status: 404 })
     return NextResponse.json({ success: true })
   } catch (err) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { dateToTime, pickText, timeToDate, todayDate } from '@/lib/content'
+import { dateToTime, pickText } from '@/lib/content'
+import { createTeacherLesson } from '@/lib/lesson-create'
 import { langParam, requireActiveTeacher } from '@/lib/teacher-access'
 
 export const dynamic = 'force-dynamic'
@@ -60,22 +61,7 @@ export async function POST(request: NextRequest) {
     const own = await prisma.classSubject.findFirst({ where: { id: classSubjectId, teacherId: access.employee.id }, select: { id: true } })
     if (!own) return NextResponse.json({ success: false, message: 'Этот класс или предмет вам не назначен' }, { status: 403 })
 
-    const [slots, taken] = await Promise.all([
-      prisma.scheduleTemplate.findMany({
-        where: { classSubjectId, dayOfWeek: ((lessonDate.getUTCDay() + 6) % 7) + 1, OR: [{ effectiveTo: null }, { effectiveTo: { gte: todayDate() } }] },
-        orderBy: { bellSchedule: { startTime: 'asc' } }, include: { bellSchedule: true },
-      }),
-      prisma.lesson.findMany({ where: { classSubjectId, lessonDate }, select: { scheduleTemplateId: true } }),
-    ])
-    const slot = slots.find(s => !taken.some(l => l.scheduleTemplateId === s.id))
-    const lesson = await prisma.lesson.create({
-      data: {
-        classSubjectId, lessonDate, topic, homeworkSummary: homework || null, actualTeacherId: access.employee.id, status: 'completed',
-        scheduleTemplateId: slot?.id ?? null, actualRoomId: slot?.roomId ?? null,
-        startTime: slot?.bellSchedule.startTime ?? timeToDate('08:00')!, endTime: slot?.bellSchedule.endTime ?? timeToDate('08:45')!,
-      },
-      select: { id: true },
-    })
+    const lesson = await createTeacherLesson({ teacherId: access.employee.id, classSubjectId, lessonDate, topic, homework })
     return NextResponse.json({ success: true, id: lesson.id })
   } catch (error) {
     console.error('[teacher/lessons POST]', error)

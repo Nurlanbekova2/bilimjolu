@@ -18,7 +18,7 @@ const TYPES = ['link', 'video', 'presentation', 'document', 'other'] as const
 const T = {
   ru: {
     hint: 'Темы уроков, отметки НБ и учебные материалы. Ученики класса видят их в своём кабинете.', topics: 'Темы уроков', materials: 'Материалы',
-    newLesson: 'Новый урок', date: 'Дата', topic: 'Тема урока', homework: 'Что задано (необязательно)', addLesson: 'Добавить урок', lessonAdded: 'Урок добавлен. Отметьте отсутствующих.',
+    newLesson: 'Новый урок', date: 'Дата', topic: 'Тема урока', noTopic: 'Отметки НБ из журнала, тема не указана', homework: 'Что задано (необязательно)', addLesson: 'Добавить урок', lessonAdded: 'Урок добавлен. Отметьте отсутствующих.',
     noLessons: 'Вы ещё не добавили ни одного урока', attendance: 'Посещаемость', marked: 'Отмечено', notMarked: 'НБ не отмечены', saveMarks: 'Сохранить отметки', marksSaved: 'Посещаемость сохранена',
     marks: { present: 'Был', absent: 'НБ', late: 'Опоздал', excused: 'Уваж.' }, del: 'Удалить', confirmLesson: 'Удалить урок вместе с отметками посещаемости?', confirmMaterial: 'Удалить материал?',
     newMaterial: 'Новый материал', forWhom: 'Для кого', school: 'Вся школа', admin: 'Администрация', mine: 'Вы добавили', matTitle: 'Название', type: 'Вид', url: 'Ссылка (YouTube, Google Диск…)', text: 'Текст или пояснение', addMaterial: 'Добавить материал', materialAdded: 'Материал добавлен', noMaterials: 'Материалов пока нет', openLink: 'Открыть',
@@ -27,7 +27,7 @@ const T = {
   },
   kg: {
     hint: 'Сабактын темалары, НБ белгилери жана окуу материалдары. Класстын окуучулары аларды өз кабинетинен көрүшөт.', topics: 'Сабактын темалары', materials: 'Материалдар',
-    newLesson: 'Жаңы сабак', date: 'Күнү', topic: 'Сабактын темасы', homework: 'Эмне берилди (милдеттүү эмес)', addLesson: 'Сабак кошуу', lessonAdded: 'Сабак кошулду. Келбегендерди белгилеңиз.',
+    newLesson: 'Жаңы сабак', date: 'Күнү', topic: 'Сабактын темасы', noTopic: 'Журналдан НБ белгилери, темасы жазылган эмес', homework: 'Эмне берилди (милдеттүү эмес)', addLesson: 'Сабак кошуу', lessonAdded: 'Сабак кошулду. Келбегендерди белгилеңиз.',
     noLessons: 'Сиз азырынча сабак кошо элексиз', attendance: 'Катышуу', marked: 'Белгиленди', notMarked: 'НБ белгилене элек', saveMarks: 'Белгилерди сактоо', marksSaved: 'Катышуу сакталды',
     marks: { present: 'Келди', absent: 'НБ', late: 'Кечикти', excused: 'Себептүү' }, del: 'Өчүрүү', confirmLesson: 'Сабакты катышуу белгилери менен кошо өчүрөсүзбү?', confirmMaterial: 'Материалды өчүрөсүзбү?',
     newMaterial: 'Жаңы материал', forWhom: 'Ким үчүн', school: 'Бүт мектеп', admin: 'Администрация', mine: 'Сиз коштуңуз', matTitle: 'Аталышы', type: 'Түрү', url: 'Шилтеме (YouTube, Google Диск…)', text: 'Текст же түшүндүрмө', addMaterial: 'Материал кошуу', materialAdded: 'Материал кошулду', noMaterials: 'Азырынча материал жок', openLink: 'Ачуу',
@@ -36,7 +36,7 @@ const T = {
   },
   en: {
     hint: 'Lesson topics, absences and study materials. Students of the class see them in their cabinet.', topics: 'Lesson topics', materials: 'Materials',
-    newLesson: 'New lesson', date: 'Date', topic: 'Lesson topic', homework: 'Homework (optional)', addLesson: 'Add lesson', lessonAdded: 'Lesson added. Mark who was absent.',
+    newLesson: 'New lesson', date: 'Date', topic: 'Lesson topic', noTopic: 'Absences from the grade book, no topic', homework: 'Homework (optional)', addLesson: 'Add lesson', lessonAdded: 'Lesson added. Mark who was absent.',
     noLessons: 'You have not added any lessons yet', attendance: 'Attendance', marked: 'Marked', notMarked: 'Attendance not marked', saveMarks: 'Save attendance', marksSaved: 'Attendance saved',
     marks: { present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' }, del: 'Delete', confirmLesson: 'Delete the lesson together with its attendance?', confirmMaterial: 'Delete this material?',
     newMaterial: 'New material', forWhom: 'For whom', school: 'Whole school', admin: 'Administration', mine: 'Added by you', matTitle: 'Title', type: 'Type', url: 'Link (YouTube, Google Drive…)', text: 'Text or explanation', addMaterial: 'Add material', materialAdded: 'Material added', noMaterials: 'No materials yet', openLink: 'Open',
@@ -217,7 +217,7 @@ export default function TeacherLessons({ lang }: { lang: Lang }) {
                 <Card key={l.id} as="article" className="overflow-hidden">
                   <button type="button" onClick={() => setOpen(isOpen ? null : l.id)} aria-expanded={isOpen} className="flex w-full items-start gap-3 px-4 py-4 text-left transition hover:bg-bj-surface-2 sm:px-5">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-black text-bj-ink">{l.topic}</span>
+                      <span className="block font-black text-bj-ink">{l.topic || <span className="italic text-bj-muted">{t.noTopic}</span>}</span>
                       <span className="mt-1 block text-xs font-semibold text-bj-muted">{formatDate(l.date, lang)} · {cs?.className} · {cs?.subjectName}</span>
                       <span className="mt-2 block">{values.length === 0 ? <Badge tone="warn">{t.notMarked}</Badge> : <Badge tone={absent ? 'bad' : 'good'}>{t.marked} · {t.marks.absent}: {absent}</Badge>}</span>
                     </span>

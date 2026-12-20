@@ -10,9 +10,7 @@ export async function GET(req: NextRequest) {
     const dateTo   = searchParams.get('to')
     const status   = searchParams.get('status')
 
-    const attendance = await prisma.attendance.findMany({
-      where: {
-        ...(status ? { status } : {}),
+    const scope = {
         ...(classId || dateFrom || dateTo ? {
           lesson: {
             ...(dateFrom || dateTo ? {
@@ -24,9 +22,12 @@ export async function GET(req: NextRequest) {
             ...(classId ? { classSubject: { classId } } : {}),
           },
         } : {}),
-      },
-      orderBy: { createdAt: 'desc' },
+    }
+    const [attendance, counts] = await Promise.all([prisma.attendance.findMany({
+      where: { ...scope, ...(status ? { status } : {}) },
+      orderBy: [{ lesson: { lessonDate: 'desc' } }, { createdAt: 'desc' }],
       include: {
+        marker: { select: { name: true, employee: { select: { firstName: true, lastName: true } } } },
         student: { select: { id: true, firstName: true, lastName: true, studentCode: true } },
         lesson: {
           include: {
@@ -40,7 +41,9 @@ export async function GET(req: NextRequest) {
         },
       },
       take: 500,
-    })
+    }),
+    // Totals cover the chosen class and dates, not only the rows shown.
+    prisma.attendance.groupBy({ by: ['status'], where: scope, _count: { _all: true } })])
 
     const result = attendance.map((a) => ({
       id: a.id,
@@ -48,6 +51,7 @@ export async function GET(req: NextRequest) {
       lateMinutes: a.lateMinutes,
       reason: a.reason,
       createdAt: a.createdAt,
+      markedBy: a.marker?.employee ? `${a.marker.employee.lastName} ${a.marker.employee.firstName}` : a.marker?.name ?? '',
       student: {
         id: a.student.id,
         name: `${a.student.lastName} ${a.student.firstName}`,
@@ -64,12 +68,9 @@ export async function GET(req: NextRequest) {
     }))
 
     // Summary stats
-    const total  = result.length
-    const present = result.filter(r => r.status === 'present').length
-    const absent  = result.filter(r => r.status === 'absent').length
-    const late    = result.filter(r => r.status === 'late').length
+    const countOf = (s: string) => counts.find(c => c.status === s)?._count._all ?? 0
 
-    return NextResponse.json({ success: true, attendance: result, total, stats: { present, absent, late } })
+    return NextResponse.json({ success: true, attendance: result, total: result.length, stats: { present: countOf('present'), absent: countOf('absent'), late: countOf('late'), excused: countOf('excused') } })
   } catch (err) {
     console.error('[admin/attendance GET]', err)
     return NextResponse.json({ success: false, attendance: [], total: 0 }, { status: 500 })

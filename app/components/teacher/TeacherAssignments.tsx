@@ -3,17 +3,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, ChevronDown, ClipboardList, Plus, Trash2, Users } from 'lucide-react'
 import { Badge, Button, Card, CardTitle, Empty, ErrorBox, Field, PageHeader, Spinner, SuccessBox, inputCls } from './ui'
+import { WorkFileList, WorkFilePicker } from '@/app/components/WorkFiles'
+import type { WorkFile } from '@/lib/work-file-limits'
 import { TEACHER_T, formatDate, type Lang } from './i18n'
 
 type Subject = { id: string; className: string; subjectName: string }
-type Submission = { id: string; studentName: string; answerText: string | null; submittedAt: string; isLate: boolean; status: string; teacherComment: string | null; reviewedAt: string | null }
-type Assignment = { id: string; title: string; description: string | null; dueAt: string | null; createdAt: string; className: string; subject: string; classSize: number; submissions: Submission[] }
+type Submission = { id: string; studentName: string; answerText: string | null; files: WorkFile[]; submittedAt: string; isLate: boolean; status: string; teacherComment: string | null; reviewedAt: string | null }
+type Assignment = { id: string; title: string; description: string | null; dueAt: string | null; createdAt: string; className: string; subject: string; classSize: number; files: WorkFile[]; submissions: Submission[] }
 
 export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; focusReview?: boolean }) {
   const t = TEACHER_T[lang]
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [assignments, setAssignments] = useState<Assignment[] | null>(null)
   const [form, setForm] = useState({ classSubjectId: '', title: '', description: '', dueDate: '' })
+  const [files, setFiles] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -49,13 +52,14 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
     event.preventDefault()
     setSaving(true); setError(''); setNotice('')
     try {
-      const response = await fetch('/api/dashboard/workspace', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'createAssignment', ...form }),
-      })
-      const data = await response.json()
+      const body = new FormData()
+      Object.entries(form).forEach(([key, value]) => body.append(key, value))
+      files.forEach(f => body.append('files', f))
+      const response = await fetch('/api/teacher/assignments', { method: 'POST', body })
+      const data = await response.json().catch(() => ({}))
       if (!response.ok || !data.success) throw new Error(data.message || t.loadFailed)
       setForm(f => ({ ...f, title: '', description: '', dueDate: '' }))
+      setFiles([])
       setNotice(t.published)
       await load()
     } catch (e) { setError(e instanceof Error ? e.message : t.network) }
@@ -115,6 +119,7 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
               <Field label={t.dueDate}>
                 <input type="date" value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} className={inputCls} />
               </Field>
+              <div className="text-bj-ink-2"><WorkFilePicker lang={lang} files={files} onChange={setFiles} disabled={saving} /></div>
               <Button type="submit" icon={Plus} loading={saving} disabled={!form.classSubjectId || !form.title.trim()} className="w-full">{t.publish}</Button>
             </form>
           )}
@@ -144,6 +149,7 @@ export default function TeacherAssignments({ lang, focusReview }: { lang: Lang; 
                 {isOpen && (
                   <div className="border-t border-bj-line bg-bj-surface-2/60 px-5 py-4">
                     {a.description && <p className="mb-4 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{a.description}</p>}
+                    {a.files.length > 0 && <div className="-mt-1 mb-4 text-bj-ink-2"><WorkFileList files={a.files} /></div>}
                     <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-bj-muted">{t.submissions}</h4>
                     {a.submissions.length === 0 ? <p className="py-3 text-sm text-bj-muted">{t.noSubmissions}</p> : (
                       <div className="space-y-2">
@@ -188,7 +194,8 @@ function SubmissionRow({ submission: s, lang, onReview }: { submission: Submissi
         {s.isLate && <Badge tone="bad">{t.late}</Badge>}
         <span className="ml-auto text-xs font-semibold text-bj-muted">{formatDate(s.submittedAt, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
       </div>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{s.answerText || <span className="italic text-bj-muted">{t.noAnswer}</span>}</p>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-bj-ink-2">{s.answerText || (s.files.length === 0 && <span className="italic text-bj-muted">{t.noAnswer}</span>)}</p>
+      <div className="text-bj-ink-2"><WorkFileList files={s.files} /></div>
       {/* A grade and points are given once, while the work is being accepted */}
       {s.status !== 'reviewed' && (
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">

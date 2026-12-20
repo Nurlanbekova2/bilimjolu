@@ -8,7 +8,7 @@ import { TEACHER_T, formatDate, type Lang } from './i18n'
 
 type Pupil = {
   id: string; name: string; xp: number; average: number | null; absent: number; excused: number; late: number
-  subjects: { id: string; name: string; grades: string[]; average: number | null }[]
+  subjects: { id: string; name: string; grades: string[]; final: string | null; average: number | null }[]
   missed: { date: string; subject: string; status: string }[]
 }
 type HomeroomClass = { id: string; name: string; academicYear: string; term: string | null; students: Pupil[] }
@@ -100,6 +100,7 @@ export default function TeacherHomeroom({ lang }: { lang: Lang }) {
                                     <span className="min-w-36 text-sm font-semibold text-bj-ink">{sub.name}</span>
                                     <span className="flex flex-wrap gap-1">{sub.grades.map((g, n) => <Badge key={n} tone={gradeTone(g)}>{g}</Badge>)}</span>
                                     {sub.average !== null && <span className="text-xs font-bold text-bj-muted">{t.avg}: {sub.average.toFixed(2)}</span>}
+                                    {sub.final && <span className="inline-flex items-center gap-1 text-xs font-bold text-bj-muted">{base.gtTerm}: <Badge tone={gradeTone(sub.final)}>{sub.final}</Badge></span>}
                                   </li>
                                 ))}
                               </ul>

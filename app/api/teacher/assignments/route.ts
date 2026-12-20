@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { pickText } from '@/lib/content'
+import { homeworkTitle, pickText } from '@/lib/content'
 import { MAX_POINTS, awardPoints, currentTerm, langParam, parsePoints, requireActiveTeacher } from '@/lib/teacher-access'
+
+import { WORK_TYPE } from '@/lib/material-file'
+import { assignmentKey, listWorkFiles, readWorkFiles, replaceWorkFiles, submissionKey } from '@/lib/work-files'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +27,7 @@ export async function GET(request: NextRequest) {
         },
       },
     })
+    const files = await listWorkFiles(assignments.flatMap(a => [assignmentKey(a.id), ...a.submissions.map(s => submissionKey(s.id))]))
     const classIds = [...new Set(assignments.map(a => a.classSubject.class.id))]
     const classSizes = await prisma.classEnrollment.groupBy({
       by: ['classId'], where: { classId: { in: classIds }, status: 'active' }, _count: { _all: true },
@@ -34,7 +38,8 @@ export async function GET(request: NextRequest) {
       success: true,
       assignments: assignments.map(a => ({
         id: a.id,
-        title: a.title,
+        title: homeworkTitle(a.title, pickText(a.classSubject.subject.name, lang)),
+        files: files.get(assignmentKey(a.id)) ?? [],
         description: a.description,
         dueAt: a.dueAt?.toISOString() ?? null,
         createdAt: a.createdAt.toISOString(),
@@ -49,6 +54,7 @@ export async function GET(request: NextRequest) {
             id: s.id,
             studentName: `${s.student.lastName} ${s.student.firstName}`,
             answerText: s.answerText,
+            files: files.get(submissionKey(s.id)) ?? [],
             submittedAt: s.submittedAt.toISOString(),
             isLate: s.isLate || (a.dueAt ? s.submittedAt > a.dueAt : false),
             status: s.status,
@@ -60,6 +66,36 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[teacher/assignments GET]', error)
     return NextResponse.json({ success: false, message: 'Не удалось загрузить задания' }, { status: 500 })
+  }
+}
+
+/** POST form { classSubjectId, title, description?, dueDate?, files* } — homework for one of the teacher's classes. */
+export async function POST(request: NextRequest) {
+  try {
+    const access = await requireActiveTeacher()
+    if ('response' in access) return access.response
+    const form = await request.formData().catch(() => null)
+    const str = (key: string, max: number) => { const v = form?.get(key); return typeof v === 'string' ? v.trim().slice(0, max) : '' }
+    const classSubjectId = str('classSubjectId', 64), title = str('title', 255), dueDate = str('dueDate', 10)
+    if (!form || !classSubjectId || !title) return NextResponse.json({ success: false, message: 'Выберите класс и название задания' }, { status: 400 })
+    const dueAt = dueDate ? new Date(`${dueDate}T23:59:59.000Z`) : null
+    if (dueAt && Number.isNaN(dueAt.getTime())) return NextResponse.json({ success: false, message: 'Проверьте срок сдачи' }, { status: 400 })
+    const attached = await readWorkFiles(form)
+    if ('message' in attached) return NextResponse.json({ success: false, message: attached.message }, { status: 400 })
+    const own = await prisma.classSubject.findFirst({ where: { id: classSubjectId, teacherId: access.employee.id }, select: { id: true } })
+    if (!own) return NextResponse.json({ success: false, message: 'Этот класс или предмет вам не назначен' }, { status: 403 })
+
+    const id = await prisma.$transaction(async tx => {
+      const row = await tx.assignment.create({
+        data: { classSubjectId, teacherId: access.employee.id, title, description: str('description', 5000) || null, dueAt, isPublished: true }, select: { id: true },
+      })
+      await replaceWorkFiles(tx, { key: assignmentKey(row.id), classSubjectId, authorUserId: access.userId, files: attached.files })
+      return row.id
+    }, { timeout: 25_000, maxWait: 10_000 })
+    return NextResponse.json({ success: true, id })
+  } catch (error) {
+    console.error('[teacher/assignments POST]', error)
+    return NextResponse.json({ success: false, message: 'Не удалось сохранить задание' }, { status: 500 })
   }
 }
 
@@ -89,10 +125,11 @@ export async function PATCH(request: NextRequest) {
 
     const submission = await prisma.submission.findFirst({
       where: { id: submissionId, assignment: { teacherId: access.employee.id } },
-      select: { studentId: true, assignment: { select: { title: true, classSubjectId: true, classSubject: { select: { class: { select: { academicYearId: true } } } } } } },
+      select: { studentId: true, assignment: { select: { title: true, classSubjectId: true, classSubject: { select: { subject: { select: { name: true } }, class: { select: { academicYearId: true } } } } } } },
     })
     if (!submission) return NextResponse.json({ success: false, message: 'Работа не найдена' }, { status: 404 })
-    const { title, classSubjectId, classSubject } = submission.assignment
+    const { classSubjectId, classSubject } = submission.assignment
+    const title = homeworkTitle(submission.assignment.title, pickText(classSubject.subject.name))
     const academicYearId = classSubject.class.academicYearId
     const term = grade ? await currentTerm(academicYearId) : null
     if (grade && !term) return NextResponse.json({ success: false, message: 'Администратор ещё не создал четверть — оценку поставить нельзя' }, { status: 400 })
@@ -125,8 +162,12 @@ export async function DELETE(request: NextRequest) {
     if ('response' in access) return access.response
     const id = new URL(request.url).searchParams.get('id') ?? ''
     if (!id) return NextResponse.json({ success: false, message: 'Не указано задание' }, { status: 400 })
-    const removed = await prisma.assignment.deleteMany({ where: { id, teacherId: access.employee.id } })
-    if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Задание не найдено' }, { status: 404 })
+    const own = await prisma.assignment.findFirst({ where: { id, teacherId: access.employee.id }, select: { submissions: { select: { id: true } } } })
+    if (!own) return NextResponse.json({ success: false, message: 'Задание не найдено' }, { status: 404 })
+    await prisma.$transaction([
+      prisma.learningMaterial.deleteMany({ where: { materialType: WORK_TYPE, title: { in: [assignmentKey(id), ...own.submissions.map(s => submissionKey(s.id))] } } }),
+      prisma.assignment.delete({ where: { id } }),
+    ])
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('[teacher/assignments DELETE]', error)

@@ -242,7 +242,7 @@ async function main() {
       data: {
         classSubjectId: classSubjects[i].id,
         teacherId: teacher.id,
-        title: `Домашнее задание по ${classSubjects[i].subject.name}`,
+        title: `Домашнее задание по ${classSubjects[i].subject.name?.ru ?? classSubjects[i].subject.name}`,
         description: `Решить задачи 1-10 на странице ${10 + i * 5}`,
         dueAt: dueDate,
         maxScore: 100,

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+import { homeworkTitle } from '@/lib/content'
+
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
@@ -151,7 +153,7 @@ export async function GET() {
           id: `assignment-${assignment.id}`,
           type: 'assignment' as const,
           studentName: assignment.classSubject.class.name,
-          description: `Новое задание по "${subjectName}": ${assignment.title}`,
+          description: `Новое задание по "${subjectName}": ${homeworkTitle(assignment.title, subjectName)}`,
           timestamp: assignment.createdAt.toISOString(),
           status: 'neutral' as const,
         }

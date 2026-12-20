@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+import { homeworkTitle, pickText } from '@/lib/content'
+
 export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   try {
@@ -24,7 +26,7 @@ export async function GET(req: NextRequest) {
 
     const result = assignments.map((a) => ({
       id: a.id,
-      title: a.title,
+      title: homeworkTitle(a.title, pickText(a.classSubject.subject.name)),
       description: a.description,
       dueAt: a.dueAt,
       maxScore: a.maxScore ? Number(a.maxScore) : null,

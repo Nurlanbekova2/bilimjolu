@@ -15,6 +15,16 @@ export function pickText(value: unknown, locale: string = 'ru'): string {
   return String(value)
 }
 
+/** Some older homework was saved as «Домашнее задание по [object Object]»: show the subject instead. */
+export function homeworkTitle(title: string, subject: string): string {
+  return title.replaceAll('[object Object]', subject)
+}
+
+/** Today in Bishkek (UTC+6), wherever the server runs, for DATE columns. */
+export function schoolToday(): Date {
+  return new Date(`${new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10)}T00:00:00.000Z`)
+}
+
 /** Normalize admin input into { ru, kg, en } (empty translations fall back to ru when read). */
 export function toLocalizedText(input: unknown): LocalizedText | null {
   if (typeof input === 'string') return input.trim() ? { ru: input.trim() } : null

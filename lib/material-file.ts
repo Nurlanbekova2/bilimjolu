@@ -5,6 +5,8 @@
  * Lists must never select externalUrl for these rows: it holds the whole file.
  */
 export const FILE_TYPE = 'file'
+/** Files of homework, see lib/work-files.ts. Not study materials. */
+export const WORK_TYPE = 'homework'
 export const MAX_FILE_BYTES = 4 * 1024 * 1024 // Vercel rejects requests above 4.5 MB
 
 const MIME: Record<string, string> = {

@@ -66,7 +66,7 @@ export async function GET() {
         },
       }),
       // Ожидающих заявок на поступление
-      prisma.admissionApplication.count({
+      prisma.student.count({
         where: {
           status: 'pending',
         },

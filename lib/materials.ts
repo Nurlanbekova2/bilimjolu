@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { ADMIN_AUTHOR_ID } from '@/lib/admin-author'
 import { pickText } from '@/lib/content'
-import { FILE_TYPE, MAX_FILE_BYTES, decodeFile, encodeFile, fileMime } from '@/lib/material-file'
+import { FILE_TYPE, MAX_FILE_BYTES, WORK_TYPE, decodeFile, encodeFile, fileMime } from '@/lib/material-file'
 
 /**
  * Study materials for all three cabinets. classSubjectId = null means "for the whole school".
@@ -25,7 +25,7 @@ export const WHOLE_SCHOOL = 'school'
 /** Newest first. fileBase is where this cabinet downloads attached files from. */
 export async function listMaterials(where: Prisma.LearningMaterialWhereInput, lang: string, fileBase = '/api/materials') {
   const rows = await prisma.learningMaterial.findMany({
-    where, orderBy: { createdAt: 'desc' }, take: 200,
+    where: { AND: [{ materialType: { not: WORK_TYPE } }, where] }, orderBy: { createdAt: 'desc' }, take: 200,
     // Not externalUrl: for attached files it holds the whole file.
     select: {
       id: true, title: true, description: true, materialType: true, createdAt: true, authorUserId: true,
@@ -87,7 +87,12 @@ export async function createMaterial(request: NextRequest, authorUserId: string,
 /** The attached file itself, if the filter allows this visitor to see the material. */
 export async function materialFile(id: string, where: Prisma.LearningMaterialWhereInput) {
   const row = await prisma.learningMaterial.findFirst({ where: { AND: [{ id, materialType: FILE_TYPE }, where] }, select: { externalUrl: true } })
-  const file = row?.externalUrl ? decodeFile(row.externalUrl) : null
+  return fileResponse(row?.externalUrl ?? null)
+}
+
+/** Send a stored file to the browser; pictures, PDF and audio open right there. */
+export function fileResponse(stored: string | null) {
+  const file = stored ? decodeFile(stored) : null
   if (!file) return fail('Файл не найден', 404)
   const inline = file.mime === 'application/pdf' || file.mime.startsWith('image/') || file.mime.startsWith('audio/')
   const name = encodeURIComponent(file.name).replace(/['()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)

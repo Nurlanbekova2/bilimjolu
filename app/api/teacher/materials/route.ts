@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { WORK_TYPE } from '@/lib/material-file'
 import { createMaterial, listMaterials, teacherMaterials } from '@/lib/materials'
 import { langParam, requireActiveTeacher } from '@/lib/teacher-access'
 
@@ -36,7 +37,7 @@ export async function DELETE(request: NextRequest) {
     const access = await requireActiveTeacher()
     if ('response' in access) return access.response
     const id = new URL(request.url).searchParams.get('id') ?? ''
-    const removed = await prisma.learningMaterial.deleteMany({ where: { id, authorUserId: access.userId } })
+    const removed = await prisma.learningMaterial.deleteMany({ where: { id, authorUserId: access.userId, materialType: { not: WORK_TYPE } } })
     if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Удалить можно только свой материал' }, { status: 404 })
     return NextResponse.json({ success: true })
   } catch (error) {

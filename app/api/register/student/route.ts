@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
     const grade = stringField('grade')
     const gender = stringField('gender')
     const studentEmail = stringField('studentEmail')
+    const parentPhone = stringField('parentPhone').slice(0, 32)
     const normalizedStudentEmail = studentEmail.toLowerCase()
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
         gender: gender || null,
         status: 'pending',
         admissionDate: new Date(),
-        notes: JSON.stringify({ grade, birthYear, studentEmail: normalizedStudentEmail }),
+        notes: JSON.stringify({ grade, birthYear, studentEmail: normalizedStudentEmail, parentPhone, application: true }),
       },
     })
 

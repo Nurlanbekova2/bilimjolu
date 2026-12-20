@@ -25,6 +25,7 @@ export async function getCurrentStudent() {
 
   return {
     status: 'ok' as const,
+    userId: session.user.id,
     student: { id: student.id, firstName: student.firstName, lastName: student.lastName },
     class: student.classEnrollments[0]?.class ?? null,
   }

@@ -187,7 +187,8 @@ export async function GET(request: NextRequest) {
 
     // Вычисляем средние баллы
     const subjects = Array.from(subjectMap.values()).map(s => {
-      const nums = s.grades
+      // Quarter and year grades are results, not marks to average.
+      const nums = s.grades.filter(g => g.type !== 'term' && g.type !== 'year')
         .map(g => g.numeric)
         .filter((n): n is number => n !== null && n >= 2 && n <= 5)
       s.average = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null
@@ -202,7 +203,7 @@ export async function GET(request: NextRequest) {
     })))
 
     // Вычисляем общую статистику
-    const allNums = grades
+    const allNums = grades.filter(g => g.gradeType !== 'term' && g.gradeType !== 'year')
       .map(g => g.numericValue ? Number(g.numericValue) : null)
       .filter((n): n is number => n !== null && n >= 2 && n <= 5)
 

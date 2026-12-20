@@ -31,6 +31,10 @@ const TYPE_LABEL: Record<string, string> = {
   homework: 'Домашняя', term: 'За четверть', year: 'Годовая',
 }
 
+const FINAL_LABEL = {
+  term: { ru: 'Четверть', kg: 'Чейрек', en: 'Term' }, year: { ru: 'Год', kg: 'Жыл', en: 'Year' },
+}
+
 function getGradeColor(grade: number) {
   if (grade >= 4.5) return { color: '#16a34a', bg: '#ECFDF5', label: 'Отлично' }
   if (grade >= 3.5) return { color: '#3b82f6', bg: '#EFF6FF', label: 'Хорошо' }
@@ -226,7 +230,7 @@ export default function ProgressPage() {
                             style={{ background: gs.bg, border: `2px solid ${gs.color}20` }}>
                             <span className="text-lg font-black leading-none" style={{ color: gs.color }}>{g.value}</span>
                             <span className="text-[9px] text-slate-400 mt-1 font-bold">
-                              {new Date(g.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
+                              {g.type === 'term' || g.type === 'year' ? FINAL_LABEL[g.type][lang as 'ru'] ?? FINAL_LABEL[g.type].ru : new Date(g.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                             </span>
                           </div>
                         )

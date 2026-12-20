@@ -6,7 +6,8 @@ import { langParam, pickCurrentTerm, requireActiveTeacher } from '@/lib/teacher-
 export const dynamic = 'force-dynamic'
 
 const average = (values: number[]) => values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length * 100) / 100 : null
-const numbers = (grades: { numericValue: unknown }[]) => grades.flatMap(g => g.numericValue === null ? [] : [Number(g.numericValue)])
+/** Quarter and year grades are results, so they do not count towards the average. */
+const numbers = (grades: { numericValue: unknown; gradeType: string }[]) => grades.flatMap(g => g.numericValue === null || g.gradeType === 'term' || g.gradeType === 'year' ? [] : [Number(g.numericValue)])
 
 /** GET — grades, absences, points and progress in the classes this teacher leads (all subjects). */
 export async function GET(request: NextRequest) {
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
       const [grades, marks] = await Promise.all([
         term ? prisma.grade.findMany({
           where: { studentId: { in: studentIds }, classSubjectId: { in: classSubjectIds }, academicTermId: term.id },
-          orderBy: { gradedAt: 'asc' }, select: { studentId: true, classSubjectId: true, valueDisplay: true, numericValue: true },
+          orderBy: { gradedAt: 'asc' }, select: { studentId: true, classSubjectId: true, valueDisplay: true, numericValue: true, gradeType: true },
         }) : Promise.resolve([]),
         prisma.attendance.findMany({
           where: {
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
             absent: countOf('absent'), excused: countOf('excused'), late: countOf('late'),
             subjects: c.classSubjects.flatMap(s => {
               const list = own.filter(g => g.classSubjectId === s.id)
-              return list.length ? [{ id: s.id, name: subjectName.get(s.id) ?? '', grades: list.map(g => g.valueDisplay), average: average(numbers(list)) }] : []
+              return list.length ? [{ id: s.id, name: subjectName.get(s.id) ?? '', grades: list.filter(g => g.gradeType !== 'term' && g.gradeType !== 'year').map(g => g.valueDisplay), final: list.findLast(g => g.gradeType === 'term')?.valueDisplay ?? null, average: average(numbers(list)) }] : []
             }),
             missed: missed.slice(0, 30).map(m => ({ date: m.lesson.lessonDate.toISOString().slice(0, 10), subject: subjectName.get(m.lesson.classSubjectId) ?? '', status: m.status })),
           }

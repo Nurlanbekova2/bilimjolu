@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import { pickText } from '@/lib/content'
+import { homeworkTitle, pickText } from '@/lib/content'
 import { getLinkedTeacher } from '@/lib/teacher-profile'
 import { langParam, teacherClassIds } from '@/lib/teacher-access'
 
@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
       })),
       assignments: recentAssignments.map(a => ({
         id: a.id,
-        title: a.title,
+        title: homeworkTitle(a.title, pickText(a.classSubject.subject.name, lang)),
         dueAt: a.dueAt?.toISOString() ?? null,
         className: a.classSubject.class.name,
         subject: pickText(a.classSubject.subject.name, lang),
