@@ -201,7 +201,7 @@ function Logo() {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#D4B78E] to-[#8B6F47] shadow-lg shadow-[#8B6F47]/30">
         <GraduationCap className="h-5 w-5 text-[#1A2744]" strokeWidth={2.4} />
       </span>
-      <span className="text-lg font-black max-[430px]:group-data-[compact=true]:hidden tracking-tight">Bilimjolu</span>
+      <span className="text-lg font-black max-[430px]:group-data-[compact=true]:hidden max-[359px]:group-data-[compact=false]:hidden tracking-tight">Bilimjolu</span>
     </span>
   )
 }
@@ -518,7 +518,7 @@ function RegisterContent() {
             </div>
             {signedIn
               ? <Link href={cabinetHref} className="rounded-full bg-gradient-to-r from-[#D4B78E] to-[#C4A882] whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm font-black text-[#1A2744] transition hover:brightness-105">{t.cabinet}</Link>
-              : <Link href="/auth/login" className="rounded-full px-2 py-2 text-sm font-bold text-white/80 transition hover:text-white sm:px-4">{t.login}</Link>}
+              : <Link href="/auth/login" className="shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-sm font-bold text-white/80 transition hover:text-white sm:px-4">{t.login}</Link>}
             <a href="#start" className="hidden rounded-full bg-white px-4 py-2 text-sm font-black text-[#1A2744] transition hover:bg-[#f4ecdf] sm:block">{t.start}</a>
           </div>
         </nav>
